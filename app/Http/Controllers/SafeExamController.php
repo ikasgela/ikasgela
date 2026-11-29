@@ -125,7 +125,7 @@ class SafeExamController extends Controller
 
         $domain = (string)$this->get_domain(request()->getHost());
         $xml_allowed_urls_regex_fragments = [
-            '^.*?:\/\/((((' . preg_quote($domain) . ')|(.*?\.' . preg_quote($domain) . ')))|(((' . preg_quote($domain) . ')|(.*?\.' . preg_quote($domain) . '))\/.*?))(()|(\?.*?))$;',
+            '^.*?:\/\/((((' . preg_quote($domain) . ')|(.*?\.' . preg_quote($domain) . ')))|(((' . preg_quote($domain) . ')|(.*?\.' . preg_quote($domain) . '))\/.*?))(()|(\?.*?))$',
         ];
         foreach ($allowed_urls as $url) {
             if (!$url->disabled) {
@@ -139,16 +139,16 @@ class SafeExamController extends Controller
 
                 if (!empty($protocol) && !Str::startsWith($protocol, 'http') && $host == '*') {
                     // app://*
-                    $regex_template = '^PROTOCOL:\/\/((((.*?)|(.*?\..*?)))|(((.*?)|(.*?\..*?))\/.*?))(()|(\?.*?))$;';
+                    $regex_template = '^PROTOCOL:\/\/((((.*?)|(.*?\..*?)))|(((.*?)|(.*?\..*?))\/.*?))(()|(\?.*?))$';
                     $regex_template = Str::replace("PROTOCOL", $protocol, $regex_template);
                 } else if (!empty($host) && !empty($path)) {
                     // https://host/path/*
-                    $regex_template = '^.*?:\/\/((HOST)|(.*?\.HOST))\/((PATH.*?)|(PATH.*?))(()|(\?.*?))$;';
+                    $regex_template = '^.*?:\/\/((HOST)|(.*?\.HOST))\/((PATH.*?)|(PATH.*?))(()|(\?.*?))$';
                     $regex_template = Str::replace("HOST", preg_quote($host), $regex_template);
                     $regex_template = Str::replace("PATH", preg_quote($path), $regex_template);
                 } else if (!empty($host)) {
                     // https://host/*
-                    $regex_template = '^.*?:\/\/((((HOST)|(.*?\.HOST)))|(((HOST)|(.*?\.HOST))\/.*?))(()|(\?.*?))$;';
+                    $regex_template = '^.*?:\/\/((((HOST)|(.*?\.HOST)))|(((HOST)|(.*?\.HOST))\/.*?))(()|(\?.*?))$';
                     $regex_template = Str::replace("HOST", preg_quote($host), $regex_template);
                 } else {
                     continue;
@@ -156,8 +156,8 @@ class SafeExamController extends Controller
                 $xml_allowed_urls_regex_fragments[] = $regex_template;
             }
         }
-        // Un regex por línea: el filtro de whitelist de SEB los parsea como lista
-        $xml_whitelist_regex = implode("\n", $xml_allowed_urls_regex_fragments);
+        // Un solo string con los regex unidos por ';', como hace la herramienta de configuración del SEB
+        $xml_whitelist_regex = implode(';', $xml_allowed_urls_regex_fragments);
         $xml = Str::replace("SAFE_EXAM_WHITELIST_REGEX", $xml_whitelist_regex, $xml);
 
         $xml_allowed_urls = '';

@@ -1499,9 +1499,7 @@
         <key>useTemporaryDownUploadDirectory</key>
         <false/>
         <key>whitelistURLFilter</key>
-        <string>
-SAFE_EXAM_WHITELIST_REGEX
-        </string>
+        <string>SAFE_EXAM_WHITELIST_REGEX</string>
         <key>zoomMode</key>
         <integer>0</integer>
     </dict>
