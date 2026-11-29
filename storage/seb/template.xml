@@ -1500,8 +1500,7 @@
         <false/>
         <key>whitelistURLFilter</key>
         <string>
-            ^.*?:\/\/((((SAFE_EXAM_HOST_REGEX)|(.*?\.SAFE_EXAM_HOST_REGEX)))|(((SAFE_EXAM_HOST_REGEX)|(.*?\.SAFE_EXAM_HOST_REGEX))\/.*?))(()|(\?.*?))$;
-            SAFE_EXAM_ALLOWED_URLS_REGEX
+SAFE_EXAM_WHITELIST_REGEX
         </string>
         <key>zoomMode</key>
         <integer>0</integer>
