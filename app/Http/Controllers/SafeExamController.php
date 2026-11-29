@@ -7,6 +7,7 @@ use App\Models\SafeExam;
 use App\Models\Tarea;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Mcamara\LaravelLocalization\Facades\LaravelLocalization;
@@ -66,22 +67,18 @@ class SafeExamController extends Controller
         return back();
     }
 
-    public function config_seb(Curso $curso, Request $request)
+    public function config_seb(Curso $curso)
     {
         $safe_exam = $curso->safe_exam;
 
         if (is_null($safe_exam))
             abort('404');
 
-        // El banner de SEB de un alumno pasa el id de usuario en la URL: así se
-        // cargan las URLs de las actividades que tiene asignadas. Si el valor no
-        // llega (o no existe el usuario), solo se añaden las URLs del curso.
-        $usuario = null;
-        $user_id = $request->query('user_id');
-
-        if ($user_id) {
-            $usuario = User::find($user_id);
-        }
+        // El usuario se reconoce por la sesión (no por la URL): si la petición no
+        // viene de una sesión autenticada (p. ej. el navegador SEB, que no lleva
+        // sesión), no se añaden restricciones extra y se devuelve la configuración
+        // del curso, que es la que se ha pedido genérica.
+        $usuario = Auth::user();
 
         $ruta = Storage::disk('seb')->path("/");
 
@@ -108,7 +105,7 @@ class SafeExamController extends Controller
             $xml = Str::replace("IKASGELA_TOOLBAR", 'false', $xml);
         }
 
-        $allowed_apps = $safe_exam->allowed_apps->filter(fn ($app) => !$app->disabled)->values();
+        $allowed_apps = $this->allowedApps($curso, $safe_exam, $usuario);
 
         $xml_allowed_apps = '';
         foreach ($allowed_apps as $app) {
@@ -177,9 +174,34 @@ class SafeExamController extends Controller
     }
 
     /**
-     * Devuelve las URLs permitidas del curso más las de las actividades que tiene
-     * asignadas el usuario (propia + plantilla de cada actividad), sin duplicados
-     * y sin deshabilitadas.
+     * Devuelve las apps permitidas del curso más las de las actividades seb
+     * asignadas al usuario (propia + plantilla), sin duplicados y sin deshabilitadas.
+     */
+    private function allowedApps(Curso $curso, SafeExam $safe_exam, ?User $usuario)
+    {
+        $apps = $safe_exam->allowed_apps;
+
+        if ($usuario !== null) {
+            foreach ($this->actividadesAsignadas($usuario, $curso) as $actividad) {
+                foreach (array_filter([$actividad->safe_exam, $actividad->original?->safe_exam]) as $config) {
+                    foreach ($config->allowed_apps as $app) {
+                        $key = $app->title . '|' . $app->executable;
+                        $ya_existia = $apps->first(fn ($a) => $a->title . '|' . $a->executable === $key);
+
+                        if (is_null($ya_existia)) {
+                            $apps->push($app);
+                        }
+                    }
+                }
+            }
+        }
+
+        return $apps->filter(fn ($app) => !$app->disabled)->values();
+    }
+
+    /**
+     * Devuelve las URLs permitidas del curso más las de las actividades seb
+     * asignadas al usuario (propia + plantilla), sin duplicados y sin deshabilitadas.
      */
     private function allowedUrls(Curso $curso, SafeExam $safe_exam, ?User $usuario)
     {
@@ -203,15 +225,20 @@ class SafeExamController extends Controller
     }
 
     /**
-     * Actividades asignadas al usuario dentro del curso (instancias y plantillas).
+     * Actividades seb asignadas al usuario dentro del curso (instancias y
+     * plantillas) que aún no han sido enviadas para revisar.
      */
     private function actividadesAsignadas(User $usuario, Curso $curso)
     {
         return Tarea::where('user_id', $usuario->id)
             ->whereNull('deleted_at')
+            ->whereIn('estado', [10, 20, 21])
             ->whereHas('actividad.unidad.curso', fn ($q) => $q->where('id', $curso->id))
+            ->whereHas('actividad', fn ($q) => $q->tag('seb'))
             ->with(['actividad' => fn ($q) => $q->with([
+                'original.safe_exam.allowed_apps',
                 'original.safe_exam.allowed_urls',
+                'safe_exam.allowed_apps',
                 'safe_exam.allowed_urls',
             ])])
             ->get()

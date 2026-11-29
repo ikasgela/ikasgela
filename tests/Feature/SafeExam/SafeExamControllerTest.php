@@ -329,7 +329,7 @@ class SafeExamControllerTest extends TestCase
         $this->assertEquals('example.com', $result);
     }
 
-    // --- config_seb con user_id: URLs de las actividades asignadas al alumno ---
+    // --- config_seb con la sesión activa: URLs de las actividades asignadas ---
 
     private function plantillaConUrl(\App\Models\Curso $curso, string $url): \App\Models\Actividad
     {
@@ -337,6 +337,7 @@ class SafeExamControllerTest extends TestCase
         $plantilla = \App\Models\Actividad::factory()->create([
             'unidad_id' => $unidad->id,
             'plantilla' => true,
+            'tags' => 'seb',
         ]);
         $safe_exam_plantilla = \App\Models\SafeExam::create(['actividad_id' => $plantilla->id]);
         \App\Models\AllowedUrl::factory()->create([
@@ -354,14 +355,15 @@ class SafeExamControllerTest extends TestCase
             'unidad_id' => $plantilla->unidad_id,
             'plantilla' => false,
             'plantilla_id' => $plantilla->id,
+            'tags' => 'seb',
         ]);
         $usuario = \App\Models\User::factory()->create();
-        $usuario->actividades()->attach($actividad);
+        $usuario->actividades()->attach($actividad, ['estado' => 20]);
 
         return $usuario;
     }
 
-    public function testConfigSebConUserIdIncluyeUrlsDeActividadesAsignadas()
+    public function testConfigSebConSesionIncluyeUrlsDeActividadesAsignadas()
     {
         $curso = \App\Models\Curso::factory()->create();
         $safe_exam = \App\Models\SafeExam::create(['curso_id' => $curso->id]);
@@ -373,7 +375,9 @@ class SafeExamControllerTest extends TestCase
         $plantilla = $this->plantillaConUrl($curso, 'https://plantilla.example.com/');
         $usuario = $this->alumnoConActividad($plantilla);
 
-        $response = $this->get(route('safe_exam.config_seb', ['curso' => $curso, 'user_id' => $usuario->id]));
+        $this->actingAs($usuario);
+
+        $response = $this->get(route('safe_exam.config_seb', $curso));
 
         $response->assertSuccessful();
         $content = $response->streamedContent();
@@ -381,7 +385,7 @@ class SafeExamControllerTest extends TestCase
         $this->assertStringContainsString('https://plantilla.example.com/', $content);
     }
 
-    public function testConfigSebSinUserIdSoloUrlsDelCurso()
+    public function testConfigSebSinSesionSoloUrlsDelCurso()
     {
         $curso = \App\Models\Curso::factory()->create();
         $safe_exam = \App\Models\SafeExam::create(['curso_id' => $curso->id]);
@@ -391,8 +395,9 @@ class SafeExamControllerTest extends TestCase
             'disabled' => false,
         ]);
         $plantilla = $this->plantillaConUrl($curso, 'https://plantilla.example.com/');
-        $usuario = $this->alumnoConActividad($plantilla);
+        $this->alumnoConActividad($plantilla);
 
+        // sin sesión → solo URLs del curso (comportamiento por defecto del SEB)
         $response = $this->get(route('safe_exam.config_seb', $curso));
 
         $response->assertSuccessful();
@@ -401,27 +406,7 @@ class SafeExamControllerTest extends TestCase
         $this->assertStringNotContainsString('https://plantilla.example.com/', $content);
     }
 
-    public function testConfigSebConUserIdInexistenteSoloUrlsDelCurso()
-    {
-        $curso = \App\Models\Curso::factory()->create();
-        $safe_exam = \App\Models\SafeExam::create(['curso_id' => $curso->id]);
-        \App\Models\AllowedUrl::factory()->create([
-            'safe_exam_id' => $safe_exam->id,
-            'url' => 'https://curso.example.com/',
-            'disabled' => false,
-        ]);
-        $plantilla = $this->plantillaConUrl($curso, 'https://plantilla.example.com/');
-        $usuario = $this->alumnoConActividad($plantilla);
-
-        $response = $this->get(route('safe_exam.config_seb', ['curso' => $curso, 'user_id' => 999999]));
-
-        $response->assertSuccessful();
-        $content = $response->streamedContent();
-        $this->assertStringContainsString('https://curso.example.com/', $content);
-        $this->assertStringNotContainsString('https://plantilla.example.com/', $content);
-    }
-
-    public function testConfigSebConUserIdNoIncluyePlantillasDeOtrosCursos()
+    public function testConfigSebConSesionNoIncluyePlantillasDeOtrosCursos()
     {
         $curso = \App\Models\Curso::factory()->create();
         $safe_exam = \App\Models\SafeExam::create(['curso_id' => $curso->id]);
@@ -430,13 +415,15 @@ class SafeExamControllerTest extends TestCase
         $plantilla_otro = $this->plantillaConUrl($otro_curso, 'https://otro.example.com/');
         $usuario = $this->alumnoConActividad($plantilla_otro);
 
-        $response = $this->get(route('safe_exam.config_seb', ['curso' => $curso, 'user_id' => $usuario->id]));
+        $this->actingAs($usuario);
+
+        $response = $this->get(route('safe_exam.config_seb', $curso));
 
         $response->assertSuccessful();
         $this->assertStringNotContainsString('https://otro.example.com/', $response->streamedContent());
     }
 
-    public function testConfigSebConUserIdIncluyeUrlsPropiaDeActividad()
+    public function testConfigSebConSesionIncluyeUrlsPropiaDeActividad()
     {
         $curso = \App\Models\Curso::factory()->create();
         $safe_exam = \App\Models\SafeExam::create(['curso_id' => $curso->id]);
@@ -445,6 +432,7 @@ class SafeExamControllerTest extends TestCase
         $actividad = \App\Models\Actividad::factory()->create([
             'unidad_id' => $unidad->id,
             'plantilla' => false,
+            'tags' => 'seb',
         ]);
         $safe_exam_actividad = \App\Models\SafeExam::create(['actividad_id' => $actividad->id]);
         \App\Models\AllowedUrl::factory()->create([
@@ -454,15 +442,17 @@ class SafeExamControllerTest extends TestCase
         ]);
 
         $usuario = \App\Models\User::factory()->create();
-        $usuario->actividades()->attach($actividad);
+        $usuario->actividades()->attach($actividad, ['estado' => 20]);
 
-        $response = $this->get(route('safe_exam.config_seb', ['curso' => $curso, 'user_id' => $usuario->id]));
+        $this->actingAs($usuario);
+
+        $response = $this->get(route('safe_exam.config_seb', $curso));
 
         $response->assertSuccessful();
         $this->assertStringContainsString('https://propia.example.com/', $response->streamedContent());
     }
 
-    public function testConfigSebConUserIdOmiteUrlsDeshabilitadas()
+    public function testConfigSebConSesionIncluyeAppsDeActividad()
     {
         $curso = \App\Models\Curso::factory()->create();
         $safe_exam = \App\Models\SafeExam::create(['curso_id' => $curso->id]);
@@ -471,30 +461,7 @@ class SafeExamControllerTest extends TestCase
         $plantilla = \App\Models\Actividad::factory()->create([
             'unidad_id' => $unidad->id,
             'plantilla' => true,
-        ]);
-        $safe_exam_plantilla = \App\Models\SafeExam::create(['actividad_id' => $plantilla->id]);
-        \App\Models\AllowedUrl::factory()->create([
-            'safe_exam_id' => $safe_exam_plantilla->id,
-            'url' => 'https://deshabilitada.example.com/',
-            'disabled' => true,
-        ]);
-        $usuario = $this->alumnoConActividad($plantilla);
-
-        $response = $this->get(route('safe_exam.config_seb', ['curso' => $curso, 'user_id' => $usuario->id]));
-
-        $response->assertSuccessful();
-        $this->assertStringNotContainsString('https://deshabilitada.example.com/', $response->streamedContent());
-    }
-
-    public function testConfigSebNoIncluyeAppsDePlantillas()
-    {
-        $curso = \App\Models\Curso::factory()->create();
-        $safe_exam = \App\Models\SafeExam::create(['curso_id' => $curso->id]);
-
-        $unidad = \App\Models\Unidad::factory()->create(['curso_id' => $curso->id]);
-        $plantilla = \App\Models\Actividad::factory()->create([
-            'unidad_id' => $unidad->id,
-            'plantilla' => true,
+            'tags' => 'seb',
         ]);
         $safe_exam_plantilla = \App\Models\SafeExam::create(['actividad_id' => $plantilla->id]);
         \App\Models\AllowedApp::factory()->create([
@@ -505,10 +472,97 @@ class SafeExamControllerTest extends TestCase
         ]);
         $usuario = $this->alumnoConActividad($plantilla);
 
-        $response = $this->get(route('safe_exam.config_seb', ['curso' => $curso, 'user_id' => $usuario->id]));
+        $this->actingAs($usuario);
+
+        $response = $this->get(route('safe_exam.config_seb', $curso));
 
         $response->assertSuccessful();
-        $this->assertStringNotContainsString('AppPlantilla', $response->streamedContent());
+        $this->assertStringContainsString('AppPlantilla', $response->streamedContent());
+    }
+
+    public function testConfigSebConSesionOmiteActividadesNoSeb()
+    {
+        $curso = \App\Models\Curso::factory()->create();
+        $safe_exam = \App\Models\SafeExam::create(['curso_id' => $curso->id]);
+
+        $unidad = \App\Models\Unidad::factory()->create(['curso_id' => $curso->id]);
+        $actividad = \App\Models\Actividad::factory()->create([
+            'unidad_id' => $unidad->id,
+            'plantilla' => false,
+            'tags' => 'examen', // sin etiqueta seb
+        ]);
+        $safe_exam_actividad = \App\Models\SafeExam::create(['actividad_id' => $actividad->id]);
+        \App\Models\AllowedUrl::factory()->create([
+            'safe_exam_id' => $safe_exam_actividad->id,
+            'url' => 'https://no-seb.example.com/',
+            'disabled' => false,
+        ]);
+
+        $usuario = \App\Models\User::factory()->create();
+        $usuario->actividades()->attach($actividad, ['estado' => 20]);
+
+        $this->actingAs($usuario);
+
+        $response = $this->get(route('safe_exam.config_seb', $curso));
+
+        $response->assertSuccessful();
+        $this->assertStringNotContainsString('https://no-seb.example.com/', $response->streamedContent());
+    }
+
+    public function testConfigSebConSesionOmiteActividadesEnviadas()
+    {
+        $curso = \App\Models\Curso::factory()->create();
+        $safe_exam = \App\Models\SafeExam::create(['curso_id' => $curso->id]);
+
+        $unidad = \App\Models\Unidad::factory()->create(['curso_id' => $curso->id]);
+        $actividad = \App\Models\Actividad::factory()->create([
+            'unidad_id' => $unidad->id,
+            'plantilla' => false,
+            'tags' => 'seb',
+        ]);
+        $safe_exam_actividad = \App\Models\SafeExam::create(['actividad_id' => $actividad->id]);
+        \App\Models\AllowedUrl::factory()->create([
+            'safe_exam_id' => $safe_exam_actividad->id,
+            'url' => 'https://enviada.example.com/',
+            'disabled' => false,
+        ]);
+
+        $usuario = \App\Models\User::factory()->create();
+        $usuario->actividades()->attach($actividad, ['estado' => 30]); // ya enviada
+
+        $this->actingAs($usuario);
+
+        $response = $this->get(route('safe_exam.config_seb', $curso));
+
+        $response->assertSuccessful();
+        $this->assertStringNotContainsString('https://enviada.example.com/', $response->streamedContent());
+    }
+
+    public function testConfigSebConSesionOmiteUrlsDeshabilitadas()
+    {
+        $curso = \App\Models\Curso::factory()->create();
+        $safe_exam = \App\Models\SafeExam::create(['curso_id' => $curso->id]);
+
+        $unidad = \App\Models\Unidad::factory()->create(['curso_id' => $curso->id]);
+        $plantilla = \App\Models\Actividad::factory()->create([
+            'unidad_id' => $unidad->id,
+            'plantilla' => true,
+            'tags' => 'seb',
+        ]);
+        $safe_exam_plantilla = \App\Models\SafeExam::create(['actividad_id' => $plantilla->id]);
+        \App\Models\AllowedUrl::factory()->create([
+            'safe_exam_id' => $safe_exam_plantilla->id,
+            'url' => 'https://deshabilitada.example.com/',
+            'disabled' => true,
+        ]);
+        $usuario = $this->alumnoConActividad($plantilla);
+
+        $this->actingAs($usuario);
+
+        $response = $this->get(route('safe_exam.config_seb', $curso));
+
+        $response->assertSuccessful();
+        $this->assertStringNotContainsString('https://deshabilitada.example.com/', $response->streamedContent());
     }
 
     public function testConfigSebNoDuplicaUrlsDeCursoYActividad()
@@ -525,6 +579,7 @@ class SafeExamControllerTest extends TestCase
         $plantilla = \App\Models\Actividad::factory()->create([
             'unidad_id' => $unidad->id,
             'plantilla' => true,
+            'tags' => 'seb',
         ]);
         $safe_exam_plantilla = \App\Models\SafeExam::create(['actividad_id' => $plantilla->id]);
         \App\Models\AllowedUrl::factory()->create([
@@ -534,7 +589,9 @@ class SafeExamControllerTest extends TestCase
         ]);
         $usuario = $this->alumnoConActividad($plantilla);
 
-        $response = $this->get(route('safe_exam.config_seb', ['curso' => $curso, 'user_id' => $usuario->id]));
+        $this->actingAs($usuario);
+
+        $response = $this->get(route('safe_exam.config_seb', $curso));
 
         $response->assertSuccessful();
         $this->assertSame(1, substr_count($response->streamedContent(), 'https://curso.example.com/'), 'la URL del curso debe aparecer solo una vez');

@@ -68,7 +68,7 @@ class AlumnoControllerTest extends TestCase
         $response->assertRedirect(route('login'));
     }
 
-    public function testTareasBannerSeBIncluyeUserId()
+    public function testTareasBannerSeBNoIncluyeUserId()
     {
         // Auth
         $this->actingAs($this->alumno);
@@ -90,9 +90,10 @@ class AlumnoControllerTest extends TestCase
         // When
         $response = $this->get(route('users.home'));
 
-        // Then
+        // Then — el banner seb no contiene el id de usuario (el servidor lo reconoce por la sesión)
         $response->assertSuccessful();
-        $response->assertSee('user_id=' . $this->alumno->id);
+        $response->assertSee('Open Safe Exam Browser');
+        $response->assertDontSee('user_id=' . $this->alumno->id);
     }
 
     public function testTareas()
