@@ -135,9 +135,12 @@ class IntellijProjectController extends Controller
         return redirect(route('intellij_projects.actividad', ['actividad' => $actividad->id]));
     }
 
-    public function desasociar(Actividad $actividad, IntellijProject $intellij_project)
+    public function desasociar(Actividad $actividad, IntellijProject $intellij_project, Request $request)
     {
         $actividad->intellij_projects()->detach($intellij_project);
+        if ($request->boolean('volver_preview')) {
+            return redirect(route('actividades.preview', ['actividad' => $actividad->id]));
+        }
         return redirect(route('intellij_projects.actividad', ['actividad' => $actividad->id]));
     }
 

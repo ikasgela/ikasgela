@@ -109,9 +109,12 @@ class LinkCollectionController extends Controller
         return redirect(route('link_collections.actividad', ['actividad' => $actividad->id]));
     }
 
-    public function desasociar(Actividad $actividad, LinkCollection $link_collection)
+    public function desasociar(Actividad $actividad, LinkCollection $link_collection, Request $request)
     {
         $actividad->link_collections()->detach($link_collection);
+        if ($request->boolean('volver_preview')) {
+            return redirect(route('actividades.preview', ['actividad' => $actividad->id]));
+        }
         return redirect(route('link_collections.actividad', ['actividad' => $actividad->id]));
     }
 

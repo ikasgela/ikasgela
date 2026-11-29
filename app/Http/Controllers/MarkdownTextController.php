@@ -121,9 +121,12 @@ class MarkdownTextController extends Controller
         return redirect(route('markdown_texts.actividad', ['actividad' => $actividad->id]));
     }
 
-    public function desasociar(Actividad $actividad, MarkdownText $markdown_text)
+    public function desasociar(Actividad $actividad, MarkdownText $markdown_text, Request $request)
     {
         $actividad->markdown_texts()->detach($markdown_text);
+        if ($request->boolean('volver_preview')) {
+            return redirect(route('actividades.preview', ['actividad' => $actividad->id]));
+        }
         return redirect(route('markdown_texts.actividad', ['actividad' => $actividad->id]));
     }
 

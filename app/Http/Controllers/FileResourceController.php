@@ -113,9 +113,12 @@ class FileResourceController extends Controller
         return redirect(route('file_resources.actividad', ['actividad' => $actividad->id]));
     }
 
-    public function desasociar(Actividad $actividad, FileResource $file_resource)
+    public function desasociar(Actividad $actividad, FileResource $file_resource, Request $request)
     {
         $actividad->file_resources()->detach($file_resource);
+        if ($request->boolean('volver_preview')) {
+            return redirect(route('actividades.preview', ['actividad' => $actividad->id]));
+        }
         return redirect(route('file_resources.actividad', ['actividad' => $actividad->id]));
     }
 

@@ -114,6 +114,42 @@ class MarkdownTextsAsociarActividadTest extends TestCase
         $this->assertCount(1, $actividad->markdown_texts()->get());
     }
 
+    public function testDesasociarDesdePreviewVuelveAPreview()
+    {
+        // Auth
+        $this->actingAs($this->profesor);
+
+        // Given
+        $actividad = Actividad::factory()->create();
+        $markdown_text = MarkdownText::factory()->create();
+        $actividad->markdown_texts()->attach($markdown_text);
+
+        // When
+        $response = $this->delete(route('markdown_texts.desasociar', [$actividad, $markdown_text]), ['volver_preview' => '1']);
+
+        // Then
+        $this->assertCount(0, $actividad->markdown_texts()->get());
+        $response->assertRedirect(route('actividades.preview', $actividad));
+    }
+
+    public function testDesasociarDesdeGestionVuelveAGestion()
+    {
+        // Auth
+        $this->actingAs($this->profesor);
+
+        // Given
+        $actividad = Actividad::factory()->create();
+        $markdown_text = MarkdownText::factory()->create();
+        $actividad->markdown_texts()->attach($markdown_text);
+
+        // When
+        $response = $this->delete(route('markdown_texts.desasociar', [$actividad, $markdown_text]));
+
+        // Then
+        $this->assertCount(0, $actividad->markdown_texts()->get());
+        $response->assertRedirect(route('markdown_texts.actividad', $actividad));
+    }
+
     public function testPreviewMuestraBotonDesasociar()
     {
         // Auth

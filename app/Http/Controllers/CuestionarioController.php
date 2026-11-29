@@ -117,9 +117,12 @@ class CuestionarioController extends Controller
         return redirect(route('cuestionarios.actividad', ['actividad' => $actividad->id]));
     }
 
-    public function desasociar(Actividad $actividad, Cuestionario $cuestionario)
+    public function desasociar(Actividad $actividad, Cuestionario $cuestionario, Request $request)
     {
         $actividad->cuestionarios()->detach($cuestionario);
+        if ($request->boolean('volver_preview')) {
+            return redirect(route('actividades.preview', ['actividad' => $actividad->id]));
+        }
         return redirect(route('cuestionarios.actividad', ['actividad' => $actividad->id]));
     }
 

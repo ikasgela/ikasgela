@@ -113,9 +113,12 @@ class FileUploadController extends Controller
         return redirect(route('file_uploads.actividad', ['actividad' => $actividad->id]));
     }
 
-    public function desasociar(Actividad $actividad, FileUpload $file_upload)
+    public function desasociar(Actividad $actividad, FileUpload $file_upload, Request $request)
     {
         $actividad->file_uploads()->detach($file_upload);
+        if ($request->boolean('volver_preview')) {
+            return redirect(route('actividades.preview', ['actividad' => $actividad->id]));
+        }
         return redirect(route('file_uploads.actividad', ['actividad' => $actividad->id]));
     }
 

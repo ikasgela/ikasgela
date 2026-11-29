@@ -112,9 +112,12 @@ class SelectorController extends Controller
         return redirect(route('selectors.actividad', ['actividad' => $actividad->id]));
     }
 
-    public function desasociar(Actividad $actividad, Selector $selector)
+    public function desasociar(Actividad $actividad, Selector $selector, Request $request)
     {
         $actividad->selectors()->detach($selector);
+        if ($request->boolean('volver_preview')) {
+            return redirect(route('actividades.preview', ['actividad' => $actividad->id]));
+        }
         return redirect(route('selectors.actividad', ['actividad' => $actividad->id]));
     }
 

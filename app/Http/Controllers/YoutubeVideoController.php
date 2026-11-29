@@ -106,9 +106,12 @@ class YoutubeVideoController extends Controller
         return redirect(route('youtube_videos.actividad', ['actividad' => $actividad->id]));
     }
 
-    public function desasociar(Actividad $actividad, YoutubeVideo $youtube_video)
+    public function desasociar(Actividad $actividad, YoutubeVideo $youtube_video, Request $request)
     {
         $actividad->youtube_videos()->detach($youtube_video);
+        if ($request->boolean('volver_preview')) {
+            return redirect(route('actividades.preview', ['actividad' => $actividad->id]));
+        }
         return redirect(route('youtube_videos.actividad', ['actividad' => $actividad->id]));
     }
 

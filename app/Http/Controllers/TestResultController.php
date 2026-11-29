@@ -128,9 +128,12 @@ class TestResultController extends Controller
         return redirect(route('test_results.actividad', ['actividad' => $actividad->id]));
     }
 
-    public function desasociar(Actividad $actividad, TestResult $test_result)
+    public function desasociar(Actividad $actividad, TestResult $test_result, Request $request)
     {
         $actividad->test_results()->detach($test_result);
+        if ($request->boolean('volver_preview')) {
+            return redirect(route('actividades.preview', ['actividad' => $actividad->id]));
+        }
         return redirect(route('test_results.actividad', ['actividad' => $actividad->id]));
     }
 

@@ -118,9 +118,12 @@ class RubricController extends Controller
         return redirect(route('rubrics.actividad', ['actividad' => $actividad->id]));
     }
 
-    public function desasociar(Actividad $actividad, Rubric $rubric)
+    public function desasociar(Actividad $actividad, Rubric $rubric, Request $request)
     {
         $actividad->rubrics()->detach($rubric);
+        if ($request->boolean('volver_preview')) {
+            return redirect(route('actividades.preview', ['actividad' => $actividad->id]));
+        }
         return redirect(route('rubrics.actividad', ['actividad' => $actividad->id]));
     }
 
