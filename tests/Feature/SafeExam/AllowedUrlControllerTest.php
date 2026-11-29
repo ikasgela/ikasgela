@@ -274,7 +274,7 @@ class AllowedUrlControllerTest extends TestCase
     public function testNotAuthNotDuplicate()
     {
         // Auth
-        $this->actingAs($this->not_admin);
+        $this->actingAs($this->alumno);
 
         // Given
         $allowed_url = AllowedUrl::factory()->create();

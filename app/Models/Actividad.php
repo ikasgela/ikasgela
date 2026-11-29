@@ -310,6 +310,11 @@ class Actividad extends Model
         return $this->belongsTo(Actividad::class, 'plantilla_id');
     }
 
+    public function safe_exam()
+    {
+        return $this->hasOne(SafeExam::class);
+    }
+
     public function qualification()
     {
         return $this->belongsTo(Qualification::class);

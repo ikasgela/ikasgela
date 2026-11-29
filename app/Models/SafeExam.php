@@ -13,7 +13,7 @@ class SafeExam extends Model
     use HasFactory;
 
     protected $fillable = [
-        'token', 'quit_password', 'curso_id',
+        'token', 'quit_password', 'curso_id', 'actividad_id',
         'full_screen', 'show_toolbar',
         '__import_id',
     ];
@@ -21,6 +21,11 @@ class SafeExam extends Model
     public function curso()
     {
         return $this->belongsTo(Curso::class);
+    }
+
+    public function actividad()
+    {
+        return $this->belongsTo(Actividad::class);
     }
 
     public function allowed_apps()

@@ -11,7 +11,6 @@ class AllowedUrlController extends Controller
     public function __construct()
     {
         $this->middleware('auth');
-        $this->middleware('role:admin');
     }
 
     public function create(SafeExam $safe_exam)

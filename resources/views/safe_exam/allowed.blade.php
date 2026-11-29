@@ -2,7 +2,10 @@
 
 @section('content')
 
-    @include('partials.titular', ['titular' => __('Allowed apps and URLs'), 'subtitulo' => $safe_exam->curso->pretty_name])
+    @include('partials.titular', [
+        'titular' => __('Allowed apps and URLs'),
+        'subtitulo' => $safe_exam->curso?->pretty_name ?? $safe_exam->actividad->pretty_name,
+    ])
 
     <h2>{{ __('Allowed apps') }}</h2>
 
@@ -113,6 +116,7 @@
     </div>
 
     <div class="mb-3">
-        <a class="btn btn-secondary" href="{{ route('safe_exam.index') }}">{{ __('Back') }}</a>
+        <a class="btn btn-secondary"
+           href="{{ $safe_exam->curso ? route('safe_exam.index') : route('actividades.preview', [$safe_exam->actividad->id]) }}">{{ __('Back') }}</a>
     </div>
 @endsection

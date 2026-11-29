@@ -15,7 +15,6 @@ class SafeExamController extends Controller
     public function __construct()
     {
         $this->middleware('auth')->except(['config_seb']);
-        $this->middleware('role:admin')->except(['config_seb', 'exit_seb']);
     }
 
     public function index()

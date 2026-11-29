@@ -193,7 +193,7 @@ class SafeExamControllerTest extends TestCase
     public function testNotAuthNotAllowed()
     {
         // Auth
-        $this->actingAs($this->not_admin);
+        $this->actingAs($this->alumno);
 
         // Given
         $safe_exam = SafeExam::factory()->create();
