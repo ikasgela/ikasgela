@@ -328,4 +328,136 @@ class SafeExamControllerTest extends TestCase
         $result = $controller->get_domain('www.example.com');
         $this->assertEquals('example.com', $result);
     }
+
+    // --- Unión de apps/URLs de plantillas en config_seb ---
+
+    public function testConfigSebIncluyeAppsYUrlsDePlantillas()
+    {
+        $curso = \App\Models\Curso::factory()->create();
+        $safe_exam = \App\Models\SafeExam::create(['curso_id' => $curso->id]);
+
+        $unidad = \App\Models\Unidad::factory()->create(['curso_id' => $curso->id]);
+        $plantilla = \App\Models\Actividad::factory()->create([
+            'unidad_id' => $unidad->id,
+            'plantilla' => true,
+        ]);
+        $safe_exam_plantilla = \App\Models\SafeExam::create(['actividad_id' => $plantilla->id]);
+        \App\Models\AllowedApp::factory()->create([
+            'safe_exam_id' => $safe_exam_plantilla->id,
+            'title' => 'AppPlantilla',
+            'executable' => 'app.exe',
+            'disabled' => false,
+        ]);
+        \App\Models\AllowedUrl::factory()->create([
+            'safe_exam_id' => $safe_exam_plantilla->id,
+            'url' => 'https://plantilla.example.com/path',
+            'disabled' => false,
+        ]);
+
+        $response = $this->get(route('safe_exam.config_seb', $curso));
+
+        $response->assertSuccessful();
+        $content = $response->streamedContent();
+        $this->assertStringContainsString('AppPlantilla', $content);
+        $this->assertStringContainsString('plantilla.example.com', $content);
+    }
+
+    public function testConfigSebOmiteAppsYUrlsDePlantillasDisabled()
+    {
+        $curso = \App\Models\Curso::factory()->create();
+        $safe_exam = \App\Models\SafeExam::create(['curso_id' => $curso->id]);
+
+        $unidad = \App\Models\Unidad::factory()->create(['curso_id' => $curso->id]);
+        $plantilla = \App\Models\Actividad::factory()->create([
+            'unidad_id' => $unidad->id,
+            'plantilla' => true,
+        ]);
+        $safe_exam_plantilla = \App\Models\SafeExam::create(['actividad_id' => $plantilla->id]);
+        \App\Models\AllowedApp::factory()->create([
+            'safe_exam_id' => $safe_exam_plantilla->id,
+            'title' => 'AppDeshabilitada',
+            'executable' => 'app.exe',
+            'disabled' => true,
+        ]);
+        \App\Models\AllowedUrl::factory()->create([
+            'safe_exam_id' => $safe_exam_plantilla->id,
+            'url' => 'https://deshabilitada.example.com/',
+            'disabled' => true,
+        ]);
+
+        $response = $this->get(route('safe_exam.config_seb', $curso));
+
+        $response->assertSuccessful();
+        $content = $response->streamedContent();
+        $this->assertStringNotContainsString('AppDeshabilitada', $content);
+        $this->assertStringNotContainsString('deshabilitada.example.com', $content);
+    }
+
+    public function testConfigSebNoDuplicaAppsYUrlsDeCursoYPlantilla()
+    {
+        $curso = \App\Models\Curso::factory()->create();
+        $safe_exam = \App\Models\SafeExam::create(['curso_id' => $curso->id]);
+        \App\Models\AllowedApp::factory()->create([
+            'safe_exam_id' => $safe_exam->id,
+            'title' => 'AppCurso',
+            'executable' => 'curso.exe',
+            'disabled' => false,
+        ]);
+        \App\Models\AllowedUrl::factory()->create([
+            'safe_exam_id' => $safe_exam->id,
+            'url' => 'https://curso.example.com/',
+            'disabled' => false,
+        ]);
+
+        $unidad = \App\Models\Unidad::factory()->create(['curso_id' => $curso->id]);
+        $plantilla = \App\Models\Actividad::factory()->create([
+            'unidad_id' => $unidad->id,
+            'plantilla' => true,
+        ]);
+        $safe_exam_plantilla = \App\Models\SafeExam::create(['actividad_id' => $plantilla->id]);
+        \App\Models\AllowedApp::factory()->create([
+            'safe_exam_id' => $safe_exam_plantilla->id,
+            'title' => 'AppCurso',
+            'executable' => 'curso.exe',
+            'disabled' => false,
+        ]);
+        \App\Models\AllowedUrl::factory()->create([
+            'safe_exam_id' => $safe_exam_plantilla->id,
+            'url' => 'https://curso.example.com/',
+            'disabled' => false,
+        ]);
+
+        $response = $this->get(route('safe_exam.config_seb', $curso));
+
+        $response->assertSuccessful();
+        $content = $response->streamedContent();
+        $this->assertSame(1, substr_count($content, 'AppCurso'), 'la app del curso debe aparecer solo una vez');
+        $this->assertSame(1, substr_count($content, 'https://curso.example.com/'), 'la URL del curso debe aparecer solo una vez');
+    }
+
+    public function testConfigSebIgnoraPlantillasDeOtrosCursos()
+    {
+        $curso = \App\Models\Curso::factory()->create();
+        $safe_exam = \App\Models\SafeExam::create(['curso_id' => $curso->id]);
+
+        $otro_curso = \App\Models\Curso::factory()->create();
+        $otro_unidad = \App\Models\Unidad::factory()->create(['curso_id' => $otro_curso->id]);
+        $plantilla_otro = \App\Models\Actividad::factory()->create([
+            'unidad_id' => $otro_unidad->id,
+            'plantilla' => true,
+        ]);
+        $safe_exam_otro = \App\Models\SafeExam::create(['actividad_id' => $plantilla_otro->id]);
+        \App\Models\AllowedApp::factory()->create([
+            'safe_exam_id' => $safe_exam_otro->id,
+            'title' => 'AppDeOtroCurso',
+            'executable' => 'otro.exe',
+            'disabled' => false,
+        ]);
+
+        $response = $this->get(route('safe_exam.config_seb', $curso));
+
+        $response->assertSuccessful();
+        $content = $response->streamedContent();
+        $this->assertStringNotContainsString('AppDeOtroCurso', $content);
+    }
 }

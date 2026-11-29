@@ -96,24 +96,24 @@ class SafeExamController extends Controller
             $xml = Str::replace("IKASGELA_TOOLBAR", 'false', $xml);
         }
 
-        $xml_allowed_apps = '';
-        foreach ($safe_exam->allowed_apps()->get() as $app) {
-            if (!$app->disabled) {
-                $xml_fragment = file_get_contents($ruta . "/allowed_app_template.xml");
-                $xml_fragment = Str::replace("SAFE_EXAM_APP_TITLE", $app->title, $xml_fragment);
-                $xml_fragment = Str::replace("SAFE_EXAM_APP_EXECUTABLE", $app->executable, $xml_fragment);
-                $xml_fragment = Str::replace("SAFE_EXAM_APP_PATH", $app->path, $xml_fragment);
-                $xml_fragment = Str::replace("SAFE_EXAM_APP_ICON", $app->show_icon ? 'true' : 'false', $xml_fragment);
-                $xml_fragment = Str::replace("SAFE_EXAM_APP_FORCE_CLOSE", $app->force_close ? 'true' : 'false', $xml_fragment);
-                $xml_fragment = Str::replace("SAFE_EXAM_APP_IDENTIFIER", $app->identifier, $xml_fragment);
-                $xml_fragment = Str::replace("SAFE_EXAM_APP_OS", $app->os, $xml_fragment); // 1 Windows, 0 macOS
+        $allowed_apps = $this->allowedApps($curso, $safe_exam);
 
-                $xml_allowed_apps .= $xml_fragment;
-            }
+        $xml_allowed_apps = '';
+        foreach ($allowed_apps as $app) {
+            $xml_fragment = file_get_contents($ruta . "/allowed_app_template.xml");
+            $xml_fragment = Str::replace("SAFE_EXAM_APP_TITLE", $app->title, $xml_fragment);
+            $xml_fragment = Str::replace("SAFE_EXAM_APP_EXECUTABLE", $app->executable, $xml_fragment);
+            $xml_fragment = Str::replace("SAFE_EXAM_APP_PATH", $app->path, $xml_fragment);
+            $xml_fragment = Str::replace("SAFE_EXAM_APP_ICON", $app->show_icon ? 'true' : 'false', $xml_fragment);
+            $xml_fragment = Str::replace("SAFE_EXAM_APP_FORCE_CLOSE", $app->force_close ? 'true' : 'false', $xml_fragment);
+            $xml_fragment = Str::replace("SAFE_EXAM_APP_IDENTIFIER", $app->identifier, $xml_fragment);
+            $xml_fragment = Str::replace("SAFE_EXAM_APP_OS", $app->os, $xml_fragment); // 1 Windows, 0 macOS
+
+            $xml_allowed_apps .= $xml_fragment;
         }
         $xml = Str::replace("SAFE_EXAM_ALLOWED_APPS", $xml_allowed_apps, $xml);
 
-        $allowed_urls = $safe_exam->allowed_urls()->get();
+        $allowed_urls = $this->allowedUrls($curso, $safe_exam);
 
         $xml_allowed_urls_regex = '';
         foreach ($allowed_urls as $url) {
@@ -162,6 +162,57 @@ class SafeExamController extends Controller
         return response()->streamDownload(function () use ($xml) {
             echo $xml;
         }, 'config.seb');
+    }
+
+    /**
+     * Devuelve las apps permitidas del curso más las de sus plantillas de actividad
+     * (union, sin duplicados, sin deshabilitadas).
+     */
+    private function allowedApps(Curso $curso, SafeExam $safe_exam)
+    {
+        $apps = $safe_exam->allowed_apps;
+
+        foreach ($this->plantillas($curso) as $plantilla) {
+            foreach ($plantilla->safe_exam?->allowed_apps ?? [] as $app) {
+                $key = $app->title . '|' . $app->executable;
+                $ya_existia = $apps->first(fn ($a) => $a->title . '|' . $a->executable === $key);
+
+                if (is_null($ya_existia)) {
+                    $apps->push($app);
+                }
+            }
+        }
+
+        return $apps->filter(fn ($app) => !$app->disabled)->values();
+    }
+
+    /**
+     * Devuelve las URLs permitidas del curso más las de sus plantillas de actividad
+     * (union, sin duplicados, sin deshabilitadas).
+     */
+    private function allowedUrls(Curso $curso, SafeExam $safe_exam)
+    {
+        $urls = $safe_exam->allowed_urls;
+
+        foreach ($this->plantillas($curso) as $plantilla) {
+            foreach ($plantilla->safe_exam?->allowed_urls ?? [] as $url) {
+                $ya_existia = $urls->first(fn ($u) => $u->url === $url->url);
+
+                if (is_null($ya_existia)) {
+                    $urls->push($url);
+                }
+            }
+        }
+
+        return $urls->filter(fn ($url) => !$url->disabled)->values();
+    }
+
+    private function plantillas(Curso $curso)
+    {
+        return $curso->actividades()
+            ->where('plantilla', true)
+            ->with(['safe_exam.allowed_apps', 'safe_exam.allowed_urls'])
+            ->get();
     }
 
     public function exit_seb()
