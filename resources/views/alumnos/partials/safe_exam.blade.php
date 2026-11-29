@@ -11,7 +11,7 @@
                     <a href="{{ $sebs_url }}"
                        class="btn btn-primary">{{ __('Open Safe Exam Browser') }}</a>
                     @if(Auth::user()->isImpersonated())
-                        <a href="{{ route('safe_exam.config_seb', [$user->curso_actual()->safe_exam?->id ?: App\Models\SafeExam::create(['curso_id' => $user->curso_actual()->id])->id]) }}"
+                        <a href="{{ route('safe_exam.config_seb', [$user->curso_actual()->id]) }}"
                            title="{{ __('Download SEB configuration file') }}"
                            class="btn btn-light ms-2" role="button">
                             <i class="bi bi-download"></i>
