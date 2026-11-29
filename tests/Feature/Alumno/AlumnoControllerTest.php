@@ -2,9 +2,12 @@
 
 namespace Tests\Feature\Alumno;
 
+use App\Models\Actividad;
+use App\Models\Curso;
 use App\Models\Organization;
 use App\Models\Period;
-use App\Models\Curso;
+use App\Models\SafeExam;
+use App\Models\Unidad;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Override;
 use Tests\TestCase;
@@ -63,6 +66,33 @@ class AlumnoControllerTest extends TestCase
 
         // Then
         $response->assertRedirect(route('login'));
+    }
+
+    public function testTareasBannerSeBIncluyeUserId()
+    {
+        // Auth
+        $this->actingAs($this->alumno);
+
+        // Given
+        $curso = Curso::factory()->create();
+        $this->alumno->cursos()->syncWithoutDetaching($curso);
+        setting_usuario(['curso_actual' => $curso->id]);
+
+        $safe_exam = SafeExam::factory()->create(['curso_id' => $curso->id]);
+
+        $actividad = Actividad::factory()->create([
+            'plantilla' => false,
+            'tags' => 'seb',
+            'unidad_id' => Unidad::factory()->create(['curso_id' => $curso->id])->id,
+        ]);
+        $this->alumno->actividades()->attach($actividad);
+
+        // When
+        $response = $this->get(route('users.home'));
+
+        // Then
+        $response->assertSuccessful();
+        $response->assertSee('user_id=' . $this->alumno->id);
     }
 
     public function testTareas()

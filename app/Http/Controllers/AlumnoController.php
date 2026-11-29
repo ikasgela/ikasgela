@@ -36,7 +36,8 @@ class AlumnoController extends Controller
         $sebs_url = "";
         $sebs_exit_url = "";
         if (!is_null($user->curso_actual())) {
-            $sebs_url = LaravelLocalization::getNonLocalizedURL(route('safe_exam.config_seb', $user->curso_actual()));
+            $sebs_url = LaravelLocalization::getNonLocalizedURL(route('safe_exam.config_seb', $user->curso_actual()))
+                . '?user_id=' . $user->id;
             $sebs_url = Str::replace("http", "seb", $sebs_url);
             $sebs_exit_url = LaravelLocalization::getNonLocalizedURL(route('safe_exam.exit_seb', hash("sha256", (string)$user->curso_actual()->safe_exam?->quit_password)));
         }

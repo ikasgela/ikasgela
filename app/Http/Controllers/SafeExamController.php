@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\Curso;
 use App\Models\SafeExam;
+use App\Models\Tarea;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -64,12 +66,22 @@ class SafeExamController extends Controller
         return back();
     }
 
-    public function config_seb(Curso $curso)
+    public function config_seb(Curso $curso, Request $request)
     {
         $safe_exam = $curso->safe_exam;
 
         if (is_null($safe_exam))
             abort('404');
+
+        // El banner de SEB de un alumno pasa el id de usuario en la URL: así se
+        // cargan las URLs de las actividades que tiene asignadas. Si el valor no
+        // llega (o no existe el usuario), solo se añaden las URLs del curso.
+        $usuario = null;
+        $user_id = $request->query('user_id');
+
+        if ($user_id) {
+            $usuario = User::find($user_id);
+        }
 
         $ruta = Storage::disk('seb')->path("/");
 
@@ -96,7 +108,7 @@ class SafeExamController extends Controller
             $xml = Str::replace("IKASGELA_TOOLBAR", 'false', $xml);
         }
 
-        $allowed_apps = $this->allowedApps($curso, $safe_exam);
+        $allowed_apps = $safe_exam->allowed_apps->filter(fn ($app) => !$app->disabled)->values();
 
         $xml_allowed_apps = '';
         foreach ($allowed_apps as $app) {
@@ -113,7 +125,7 @@ class SafeExamController extends Controller
         }
         $xml = Str::replace("SAFE_EXAM_ALLOWED_APPS", $xml_allowed_apps, $xml);
 
-        $allowed_urls = $this->allowedUrls($curso, $safe_exam);
+        $allowed_urls = $this->allowedUrls($curso, $safe_exam, $usuario);
 
         $xml_allowed_urls_regex = '';
         foreach ($allowed_urls as $url) {
@@ -165,41 +177,24 @@ class SafeExamController extends Controller
     }
 
     /**
-     * Devuelve las apps permitidas del curso más las de sus plantillas de actividad
-     * (union, sin duplicados, sin deshabilitadas).
+     * Devuelve las URLs permitidas del curso más las de las actividades que tiene
+     * asignadas el usuario (propia + plantilla de cada actividad), sin duplicados
+     * y sin deshabilitadas.
      */
-    private function allowedApps(Curso $curso, SafeExam $safe_exam)
-    {
-        $apps = $safe_exam->allowed_apps;
-
-        foreach ($this->plantillas($curso) as $plantilla) {
-            foreach ($plantilla->safe_exam?->allowed_apps ?? [] as $app) {
-                $key = $app->title . '|' . $app->executable;
-                $ya_existia = $apps->first(fn ($a) => $a->title . '|' . $a->executable === $key);
-
-                if (is_null($ya_existia)) {
-                    $apps->push($app);
-                }
-            }
-        }
-
-        return $apps->filter(fn ($app) => !$app->disabled)->values();
-    }
-
-    /**
-     * Devuelve las URLs permitidas del curso más las de sus plantillas de actividad
-     * (union, sin duplicados, sin deshabilitadas).
-     */
-    private function allowedUrls(Curso $curso, SafeExam $safe_exam)
+    private function allowedUrls(Curso $curso, SafeExam $safe_exam, ?User $usuario)
     {
         $urls = $safe_exam->allowed_urls;
 
-        foreach ($this->plantillas($curso) as $plantilla) {
-            foreach ($plantilla->safe_exam?->allowed_urls ?? [] as $url) {
-                $ya_existia = $urls->first(fn ($u) => $u->url === $url->url);
+        if ($usuario !== null) {
+            foreach ($this->actividadesAsignadas($usuario, $curso) as $actividad) {
+                foreach (array_filter([$actividad->safe_exam, $actividad->original?->safe_exam]) as $config) {
+                    foreach ($config->allowed_urls as $url) {
+                        $ya_existia = $urls->first(fn ($u) => $u->url === $url->url);
 
-                if (is_null($ya_existia)) {
-                    $urls->push($url);
+                        if (is_null($ya_existia)) {
+                            $urls->push($url);
+                        }
+                    }
                 }
             }
         }
@@ -207,12 +202,24 @@ class SafeExamController extends Controller
         return $urls->filter(fn ($url) => !$url->disabled)->values();
     }
 
-    private function plantillas(Curso $curso)
+    /**
+     * Actividades asignadas al usuario dentro del curso (instancias y plantillas).
+     */
+    private function actividadesAsignadas(User $usuario, Curso $curso)
     {
-        return $curso->actividades()
-            ->where('plantilla', true)
-            ->with(['safe_exam.allowed_apps', 'safe_exam.allowed_urls'])
-            ->get();
+        return Tarea::where('user_id', $usuario->id)
+            ->whereNull('deleted_at')
+            ->whereHas('actividad.unidad.curso', fn ($q) => $q->where('id', $curso->id))
+            ->with(['actividad' => fn ($q) => $q->with([
+                'original.safe_exam.allowed_urls',
+                'safe_exam.allowed_urls',
+            ])])
+            ->get()
+            ->map(fn ($tarea) => $tarea->actividad)
+            ->filter()
+            ->unique('id')
+            ->values()
+            ->all();
     }
 
     public function exit_seb()
