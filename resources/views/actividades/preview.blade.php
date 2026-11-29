@@ -74,7 +74,7 @@
                                        class='btn btn-light btn-sm'><i class="bi bi-arrow-down-up"></i></a>
                                 </div>
                                 @if($actividad->plantilla)
-                                    <div class='btn-group ms-2'>
+                                    <div class='btn-group ms-3'>
                                         <a title="{{ __('Allowed apps and URLs') }}"
                                            href="{{ route('safe_exam.allowed', [$actividad->safe_exam?->id ?: App\Models\SafeExam::create(['actividad_id' => $actividad->id])->id]) }}"
                                            class='btn btn-light btn-sm'><i class="bi bi-shield-check"></i></a>
