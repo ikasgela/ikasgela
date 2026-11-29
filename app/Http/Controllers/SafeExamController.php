@@ -8,6 +8,7 @@ use App\Models\Tarea;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Mcamara\LaravelLocalization\Facades\LaravelLocalization;
@@ -67,18 +68,32 @@ class SafeExamController extends Controller
         return back();
     }
 
-    public function config_seb(Curso $curso)
+    public function config_seb(Curso $curso, Request $request)
     {
         $safe_exam = $curso->safe_exam;
 
         if (is_null($safe_exam))
             abort('404');
 
-        // El usuario se reconoce por la sesión (no por la URL): si la petición no
-        // viene de una sesión autenticada (p. ej. el navegador SEB, que no lleva
-        // sesión), no se añaden restricciones extra y se devuelve la configuración
-        // del curso, que es la que se ha pedido genérica.
-        $usuario = Auth::user();
+        // El usuario se identifica por un token opaco en la URL (generado por el
+        // banner del alumno). Si no hay token válido, se intenta con la sesión web
+        // (p. ej. la administración impersonando al alumno). Si tampoco se identifica,
+        // se devuelve la configuración del curso, que es la petición genérica.
+        $usuario = null;
+
+        $token = $request->query('token');
+
+        if ($token) {
+            $entry = Cache::get("seb_config_token:$token");
+
+            if ($entry && (int)$entry['curso_id'] === $curso->id) {
+                $usuario = User::find($entry['user_id']);
+            }
+        }
+
+        if ($usuario === null) {
+            $usuario = Auth::user();
+        }
 
         $ruta = Storage::disk('seb')->path("/");
 

@@ -9,6 +9,7 @@ use App\Models\Organization;
 use App\Models\Period;
 use App\Models\SafeExam;
 use App\Models\Unidad;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Override;
 use Tests\TestCase;
@@ -91,10 +92,20 @@ class AlumnoControllerTest extends TestCase
         // When
         $response = $this->get(route('users.home'));
 
-        // Then — el banner seb no contiene el id de usuario (el servidor lo reconoce por la sesión)
+        // Then — el banner seb no contiene el id de usuario, sino un token opaco
         $response->assertSuccessful();
         $response->assertSee('Open Safe Exam Browser');
         $response->assertDontSee('user_id=' . $this->alumno->id);
+        $response->assertDontSee('?' . $this->alumno->id);
+
+        // And — el banner incluye un token opaco cuyo contenido se valida en config_seb
+        $href = $response->baseResponse->getContent();
+        preg_match("/sebs?:\/\/[^\s\"']+?config_seb\?token=([a-f0-9]{64})/", $href, $matches);
+        $this->assertNotEmpty($matches, 'el banner seb debería incluir un token de 64 hex');
+
+        $entry = Cache::get('seb_config_token:' . $matches[1]);
+        $this->assertSame($this->alumno->id, $entry['user_id']);
+        $this->assertSame($curso->id, $entry['curso_id']);
     }
 
     public function testBannerDescargaConfigImpersonated()

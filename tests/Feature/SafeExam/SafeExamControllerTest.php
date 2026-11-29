@@ -329,6 +329,85 @@ class SafeExamControllerTest extends TestCase
         $this->assertEquals('example.com', $result);
     }
 
+    // --- config_seb con token en la URL: identidad opaca del alumno ---
+
+    private function tokenPara(\App\Models\User $usuario, \App\Models\Curso $curso): string
+    {
+        $token = hash('sha256', random_bytes(32));
+        \Illuminate\Support\Facades\Cache::put("seb_config_token:$token", [
+            'user_id' => $usuario->id,
+            'curso_id' => $curso->id,
+        ], now()->addMinutes(15));
+
+        return $token;
+    }
+
+    public function testConfigSebConTokenIncluyeUrlsDeActividadesAsignadas()
+    {
+        $curso = \App\Models\Curso::factory()->create();
+        $safe_exam = \App\Models\SafeExam::create(['curso_id' => $curso->id]);
+        \App\Models\AllowedUrl::factory()->create([
+            'safe_exam_id' => $safe_exam->id,
+            'url' => 'https://curso.example.com/',
+            'disabled' => false,
+        ]);
+        $plantilla = $this->plantillaConUrl($curso, 'https://plantilla.example.com/');
+        $usuario = $this->alumnoConActividad($plantilla);
+
+        $token = $this->tokenPara($usuario, $curso);
+
+        $response = $this->get(route('safe_exam.config_seb', ['curso' => $curso->id]) . '?token=' . $token);
+
+        $response->assertSuccessful();
+        $content = $response->streamedContent();
+        $this->assertStringContainsString('https://curso.example.com/', $content);
+        $this->assertStringContainsString('https://plantilla.example.com/', $content);
+    }
+
+    public function testConfigSebConTokenInvalidoSoloUrlsDelCurso()
+    {
+        $curso = \App\Models\Curso::factory()->create();
+        $safe_exam = \App\Models\SafeExam::create(['curso_id' => $curso->id]);
+        \App\Models\AllowedUrl::factory()->create([
+            'safe_exam_id' => $safe_exam->id,
+            'url' => 'https://curso.example.com/',
+            'disabled' => false,
+        ]);
+        $plantilla = $this->plantillaConUrl($curso, 'https://plantilla.example.com/');
+        $usuario = $this->alumnoConActividad($plantilla);
+
+        $response = $this->get(route('safe_exam.config_seb', ['curso' => $curso->id]) . '?token=' . str_repeat('a', 64));
+
+        $response->assertSuccessful();
+        $content = $response->streamedContent();
+        $this->assertStringContainsString('https://curso.example.com/', $content);
+        $this->assertStringNotContainsString('https://plantilla.example.com/', $content);
+    }
+
+    public function testConfigSebConTokenDeOtroCursoSoloUrlsDelCurso()
+    {
+        $curso = \App\Models\Curso::factory()->create();
+        $safe_exam = \App\Models\SafeExam::create(['curso_id' => $curso->id]);
+        \App\Models\AllowedUrl::factory()->create([
+            'safe_exam_id' => $safe_exam->id,
+            'url' => 'https://curso.example.com/',
+            'disabled' => false,
+        ]);
+        $otro_curso = \App\Models\Curso::factory()->create();
+        $plantilla_otro = $this->plantillaConUrl($otro_curso, 'https://otro.example.com/');
+        $usuario = $this->alumnoConActividad($plantilla_otro);
+
+        // token creado para otro curso; se pide el de curso
+        $token = $this->tokenPara($usuario, $otro_curso);
+
+        $response = $this->get(route('safe_exam.config_seb', ['curso' => $curso->id]) . '?token=' . $token);
+
+        $response->assertSuccessful();
+        $content = $response->streamedContent();
+        $this->assertStringContainsString('https://curso.example.com/', $content);
+        $this->assertStringNotContainsString('https://otro.example.com/', $content);
+    }
+
     // --- config_seb con la sesión activa: URLs de las actividades asignadas ---
 
     private function plantillaConUrl(\App\Models\Curso $curso, string $url): \App\Models\Actividad
