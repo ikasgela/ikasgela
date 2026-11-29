@@ -5,6 +5,7 @@
             @include('partials.ver_recurso', ['recurso' => $selector, 'ruta' => 'selectors'])
             @include('partials.modificar_recursos', ['ruta' => 'selectors'])
             @include('partials.editar_recurso', ['recurso' => $selector, 'ruta' => 'selectors'])
+            @include('partials.desasociar_recurso', ['recurso' => $selector, 'ruta' => 'selectors', 'parametro' => 'selector'])
         </div>
     </div>
     <div class="card-body">

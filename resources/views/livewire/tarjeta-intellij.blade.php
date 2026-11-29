@@ -21,6 +21,7 @@
             <div>
                 @include('partials.modificar_recursos', ['ruta' => 'intellij_projects'])
                 @include('partials.editar_recurso', ['recurso' => $intellij_project, 'ruta' => 'intellij_projects'])
+                @include('partials.desasociar_recurso', ['recurso' => $intellij_project, 'ruta' => 'intellij_projects', 'parametro' => 'intellij_project'])
                 @if(Auth::user()->hasAnyRole(['admin','profesor']) && Route::currentRouteName() == 'profesor.revisar')
                     <a title="{{ __('Edit') }}"
                        href="{{ route('intellij_projects.edit_fork', ['intellij_project' => $intellij_project->id, 'actividad' => $actividad->id]) }}"

@@ -5,6 +5,7 @@
             @include('partials.borrar_cache_recurso', ['recurso' => $markdown_text, 'ruta' => 'markdown_texts'])
             @include('partials.modificar_recursos', ['ruta' => 'markdown_texts'])
             @include('partials.editar_recurso', ['recurso' => $markdown_text, 'ruta' => 'markdown_texts'])
+            @include('partials.desasociar_recurso', ['recurso' => $markdown_text, 'ruta' => 'markdown_texts', 'parametro' => 'markdown_text'])
         </div>
     </div>
     <div class="card-body pb-0 line-numbers">

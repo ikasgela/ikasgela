@@ -8,6 +8,7 @@
         <div>
             @include('partials.modificar_recursos', ['ruta' => 'file_uploads'])
             @include('partials.editar_recurso', ['recurso' => $file_upload, 'ruta' => 'file_uploads'])
+            @include('partials.desasociar_recurso', ['recurso' => $file_upload, 'ruta' => 'file_uploads', 'parametro' => 'file_upload'])
         </div>
     </div>
     <div class="card-body">

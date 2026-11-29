@@ -7,6 +7,7 @@
             @include('partials.ver_recurso', ['recurso' => $file_resource, 'ruta' => 'file_resources'])
             @include('partials.modificar_recursos', ['ruta' => 'file_resources'])
             @include('partials.editar_recurso', ['recurso' => $file_resource, 'ruta' => 'file_resources'])
+            @include('partials.desasociar_recurso', ['recurso' => $file_resource, 'ruta' => 'file_resources', 'parametro' => 'file_resource'])
         </div>
     </div>
     <div class="card-body">

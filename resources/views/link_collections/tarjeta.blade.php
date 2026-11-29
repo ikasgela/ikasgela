@@ -5,6 +5,7 @@
             @include('partials.ver_recurso', ['recurso' => $link_collection, 'ruta' => 'link_collections'])
             @include('partials.modificar_recursos', ['ruta' => 'link_collections'])
             @include('partials.editar_recurso', ['recurso' => $link_collection, 'ruta' => 'link_collections'])
+            @include('partials.desasociar_recurso', ['recurso' => $link_collection, 'ruta' => 'link_collections', 'parametro' => 'link_collection'])
         </div>
     </div>
     <div class="card-body">

@@ -4,6 +4,7 @@
         <div>
             @include('partials.modificar_recursos', ['ruta' => 'test_results'])
             @include('partials.editar_recurso', ['recurso' => $test_result, 'ruta' => 'test_results'])
+            @include('partials.desasociar_recurso', ['recurso' => $test_result, 'ruta' => 'test_results', 'parametro' => 'test_result'])
         </div>
     </div>
     <div class="card-body">

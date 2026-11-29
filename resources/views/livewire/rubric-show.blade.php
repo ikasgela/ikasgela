@@ -28,6 +28,7 @@
                            wire:click.prevent="toggle_edit"
                            class='text-link-light'><i class="bi bi-pencil-square"></i></a>
                     @endif
+                    @include('partials.desasociar_recurso', ['recurso' => $rubric, 'ruta' => 'rubrics', 'parametro' => 'rubric'])
                 </div>
             @endif
         </div>

@@ -11,6 +11,7 @@ $en_blanco = $total - $respondidas;
         <div>
             @include('partials.modificar_recursos', ['ruta' => 'cuestionarios'])
             @include('partials.editar_recurso', ['recurso' => $cuestionario, 'ruta' => 'cuestionarios'])
+            @include('partials.desasociar_recurso', ['recurso' => $cuestionario, 'ruta' => 'cuestionarios', 'parametro' => 'cuestionario'])
         </div>
     </div>
 

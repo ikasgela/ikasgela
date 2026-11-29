@@ -4,6 +4,7 @@
         <div>
             @include('partials.modificar_recursos', ['ruta' => 'youtube_videos'])
             @include('partials.editar_recurso', ['recurso' => $youtube_video, 'ruta' => 'youtube_videos'])
+            @include('partials.desasociar_recurso', ['recurso' => $youtube_video, 'ruta' => 'youtube_videos', 'parametro' => 'youtube_video'])
         </div>
     </div>
     <div class="card-body">
