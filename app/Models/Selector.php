@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Traits\PivoteRecurso;
 use Bkwld\Cloner\Cloneable;
 use GeneaLabs\LaravelModelCaching\Traits\Cachable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -16,6 +17,7 @@ use Illuminate\Support\Str;
 class Selector extends Model
 {
     use HasFactory;
+    use PivoteRecurso;
     use Cloneable;
     use Cachable;
 
@@ -45,7 +47,7 @@ class Selector extends Model
 
     public function pivote(Actividad $actividad)
     {
-        return $actividad->selectors()->find($this->id)->pivot;
+        return $this->pivoteDe($actividad, 'selectors');
     }
 
     public function calcularResultado(Actividad $actividad, Tarea $tarea)

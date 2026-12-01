@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Traits\PivoteRecurso;
 use Bkwld\Cloner\Cloneable;
 use GeneaLabs\LaravelModelCaching\Traits\Cachable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -14,6 +15,7 @@ use Illuminate\Database\Eloquent\Model;
 class LinkCollection extends Model
 {
     use HasFactory;
+    use PivoteRecurso;
     use Cloneable;
     use Cachable;
 
@@ -43,7 +45,7 @@ class LinkCollection extends Model
 
     public function pivote(Actividad $actividad)
     {
-        return $actividad->link_collections()->find($this->id)->pivot;
+        return $this->pivoteDe($actividad, 'link_collections');
     }
 
     public function duplicar(?Curso $curso_destino)

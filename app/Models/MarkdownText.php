@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Traits\ClonarRepoGitea;
+use App\Traits\PivoteRecurso;
 use Bkwld\Cloner\Cloneable;
 use Exception;
 use GeneaLabs\LaravelModelCaching\Traits\Cachable;
@@ -19,6 +20,7 @@ use Illuminate\Support\Facades\Cache;
 class MarkdownText extends Model
 {
     use HasFactory;
+    use PivoteRecurso;
     use Cloneable;
     use ClonarRepoGitea;
     use Cachable;
@@ -105,7 +107,7 @@ class MarkdownText extends Model
 
     public function pivote(Actividad $actividad)
     {
-        return $actividad->markdown_texts()->find($this->id)->pivot;
+        return $this->pivoteDe($actividad, 'markdown_texts');
     }
 
     public function duplicar(?Curso $curso_destino)

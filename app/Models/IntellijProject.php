@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Traits\ClonarRepoGitea;
+use App\Traits\PivoteRecurso;
 use Bkwld\Cloner\Cloneable;
 use Exception;
 use GeneaLabs\LaravelModelCaching\Traits\Cachable;
@@ -22,6 +23,7 @@ use Jenssegers\Agent\Facades\Agent;
 class IntellijProject extends Model
 {
     use HasFactory;
+    use PivoteRecurso;
     use Cloneable;
     use ClonarRepoGitea;
     use Cachable;
@@ -267,7 +269,10 @@ class IntellijProject extends Model
 
     public function pivote(?Actividad $actividad)
     {
-        return $actividad?->intellij_projects()->find($this->id)->pivot ?? null;
+        if (is_null($actividad)) {
+            return null;
+        }
+        return $this->pivoteDe($actividad, 'intellij_projects');
     }
 
     public function isSafeExamOnMac(): bool

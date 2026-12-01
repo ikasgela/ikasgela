@@ -1,5 +1,9 @@
 @extends('layouts.app')
 
+@php
+    use App\Models\Actividad;
+@endphp
+
 @include('partials.prismjs')
 
 @include('partials.reload_position')
@@ -110,7 +114,7 @@
                  id="examen-tab-pane" aria-labelledby="examen-tab"
                  role="tabpanel">
                 @include('alumnos.partials.panel_actividades', [
-                    'actividades' => $user->actividades_en_curso_examen()->get(),
+                    'actividades' => $user->actividades_en_curso_examen()->with(Actividad::eagerLoadListas())->get(),
                     'mensaje_ninguna' => __('There are no exam activities in progress.')
                 ])
             </div>
@@ -120,7 +124,7 @@
              id="en-curso-tab-pane" aria-labelledby="en-curso-tab"
              role="tabpanel">
             @include('alumnos.partials.panel_actividades', [
-                'actividades' => $user->actividades_en_curso_no_extra_examen()->get(),
+                'actividades' => $user->actividades_en_curso_no_extra_examen()->with(Actividad::eagerLoadListas())->get(),
                 'mensaje_ninguna' => __('There are no activities in progress.')
             ])
         </div>
@@ -130,7 +134,7 @@
                  id="extra-tab-pane" aria-labelledby="extra-tab"
                  role="tabpanel">
                 @include('alumnos.partials.panel_actividades', [
-                    'actividades' => $user->actividades_en_curso_extra()->get(),
+                    'actividades' => $user->actividades_en_curso_extra()->with(Actividad::eagerLoadListas())->get(),
                     'mensaje_ninguna' => __('There are no extra activities in progress.')
                 ])
             </div>
@@ -141,7 +145,7 @@
                  id="enviadas-tab-pane" aria-labelledby="enviadas-tab"
                  role="tabpanel">
                 @include('alumnos.partials.panel_actividades', [
-                    'actividades' => $user->actividades_en_curso_enviadas()->get(),
+                    'actividades' => $user->actividades_en_curso_enviadas()->with(Actividad::eagerLoadListas())->get(),
                     'mensaje_ninguna' => __('There are no sent activities.')
                 ])
             </div>

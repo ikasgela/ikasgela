@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Traits\PivoteRecurso;
 use Bkwld\Cloner\Cloneable;
 use Cohensive\OEmbed\Facades\OEmbed;
 use GeneaLabs\LaravelModelCaching\Traits\Cachable;
@@ -15,6 +16,7 @@ use Illuminate\Database\Eloquent\Model;
 class YoutubeVideo extends Model
 {
     use HasFactory;
+    use PivoteRecurso;
     use Cloneable;
     use Cachable;
 
@@ -47,7 +49,7 @@ class YoutubeVideo extends Model
 
     public function pivote(Actividad $actividad)
     {
-        return $actividad->youtube_videos()->find($this->id)->pivot;
+        return $this->pivoteDe($actividad, 'youtube_videos');
     }
 
     public function duplicar(?Curso $curso_destino)

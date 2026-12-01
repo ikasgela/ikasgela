@@ -125,7 +125,7 @@ class ProfesorController extends Controller
                     $query->where('auto_avance', false)
                         ->tag('examen', false)
                         ->wherePivotIn('estado', [10, 11, 20, 21])
-                        ->with(['unidad.curso']);
+                        ->with(Actividad::eagerLoadListas());
                 }]);
             }
         } else {
@@ -200,7 +200,7 @@ class ProfesorController extends Controller
 
         $actividades = $this->getActividadesFiltradas($request, $user);
 
-        $actividades = $actividades->with(['unidad.curso']);
+        $actividades = $actividades->with(Actividad::eagerLoadListas());
 
         $actividades = $this->paginate_ultima($actividades, config('ikasgela.pagination_short'), 'asignadas');
 
@@ -512,6 +512,8 @@ class ProfesorController extends Controller
 
         // No mostrar las etiquetadas como trabajo en equipo en la vista de usuarios
         $disponibles = $disponibles->tags('trabajo en equipo', false);
+
+        $disponibles = $disponibles->with(Actividad::eagerLoadListas());
 
         return $this->paginate_ultima($disponibles, config('ikasgela.pagination_short'), 'disponibles', 'profesor.disponibles');
     }

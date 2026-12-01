@@ -44,6 +44,32 @@ class Actividad extends Model
 
     protected $clone_exempt_attributes = ['plantilla', 'siguiente_overriden'];
 
+    /**
+     * Relaciones de recursos renderizables en una actividad (tablas y tarjetas).
+     * Se usa para el eager-load en una sola consulta.
+     */
+    public const RECURSOS = [
+        'youtube_videos',
+        'intellij_projects',
+        'markdown_texts',
+        'file_resources',
+        'file_uploads',
+        'link_collections',
+        'cuestionarios',
+        'selectors',
+        'rubrics',
+        'flash_decks',
+        'test_results',
+    ];
+
+    /**
+     * Eager-load común para las consultas de actividades renderizables en listas.
+     */
+    public static function eagerLoadListas(array $extra = []): array
+    {
+        return array_values(array_unique(array_merge(['unidad.curso', 'siguiente'], self::RECURSOS, $extra)));
+    }
+
     protected $table = 'actividades';
 
     protected $fillable = [
@@ -556,6 +582,19 @@ class Actividad extends Model
             ->merge($this->rubrics)
             ->merge($this->test_results)
             ->sortBy('pivot.orden');
+    }
+
+    /**
+     * Cuenta los recursos de la relación indicada sin disparar una consulta extra
+     * si la relación ya está cargada en el modelo.
+     */
+    public function contarRecursos(string $relation): int
+    {
+        if ($this->relationLoaded($relation)) {
+            return $this->{$relation}->count();
+        }
+
+        return $this->{$relation}()->count();
     }
 
     public function establecerFechaEntrega($fecha_override = null): void

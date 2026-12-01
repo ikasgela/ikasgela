@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Traits\PivoteRecurso;
 use Bkwld\Cloner\Cloneable;
 use GeneaLabs\LaravelModelCaching\Traits\Cachable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -15,6 +16,7 @@ use Illuminate\Database\Eloquent\Model;
 class FlashDeck extends Model
 {
     use HasFactory;
+    use PivoteRecurso;
     use Cloneable;
     use Cachable;
 
@@ -56,7 +58,7 @@ class FlashDeck extends Model
 
     public function pivote(Actividad $actividad)
     {
-        return $actividad->flash_decks()->find($this->id)->pivot;
+        return $this->pivoteDe($actividad, 'flash_decks');
     }
 
     public function duplicar(?Curso $curso_destino)

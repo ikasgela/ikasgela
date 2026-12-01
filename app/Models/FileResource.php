@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Traits\PivoteRecurso;
 use Bkwld\Cloner\Cloneable;
 use GeneaLabs\LaravelModelCaching\Traits\Cachable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -16,6 +17,7 @@ use Illuminate\Support\Str;
 class FileResource extends Model
 {
     use HasFactory;
+    use PivoteRecurso;
     use Cloneable;
     use Cachable;
 
@@ -46,7 +48,7 @@ class FileResource extends Model
 
     public function pivote(Actividad $actividad)
     {
-        return $actividad->file_resources()->find($this->id)->pivot;
+        return $this->pivoteDe($actividad, 'file_resources');
     }
 
     public function duplicar(?Curso $curso_destino)

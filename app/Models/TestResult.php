@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Traits\PivoteRecurso;
 use Bkwld\Cloner\Cloneable;
 use GeneaLabs\LaravelModelCaching\Traits\Cachable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -15,6 +16,7 @@ use Illuminate\Database\Eloquent\Model;
 class TestResult extends Model
 {
     use HasFactory;
+    use PivoteRecurso;
     use Cloneable;
     use Cachable;
 
@@ -59,7 +61,7 @@ class TestResult extends Model
 
     public function pivote(Actividad $actividad)
     {
-        return $actividad->test_results()->find($this->id)->pivot;
+        return $this->pivoteDe($actividad, 'test_results');
     }
 
     public function duplicar(?Curso $curso_destino)
