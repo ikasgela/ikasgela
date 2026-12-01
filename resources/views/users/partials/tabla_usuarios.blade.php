@@ -115,11 +115,18 @@
                placeholder="{{ __('Tags, separated by commas') }}"/>
     </div>
     <div class="col-12">
-        <button title="{{ __('Add tags') }}"
-                type="submit"
-                name="action" value="tag"
-                class="btn btn-light btn-sm"><i class="bi bi-tag"></i>
-        </button>
+        <div class="btn-group">
+            <button title="{{ __('Add tags') }}"
+                    type="submit"
+                    name="action" value="tag"
+                    class="btn btn-light btn-sm"><i class="bi bi-tag"></i>
+            </button>
+            <button title="{{ __('Remove tags') }}"
+                    type="submit"
+                    name="action" value="untag"
+                    class="btn btn-light btn-sm"><i class="bi bi-tag-fill text-danger"></i>
+            </button>
+        </div>
     </div>
 </div>
 {{ html()->form()->close() }}

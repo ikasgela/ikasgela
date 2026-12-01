@@ -254,6 +254,48 @@ class UsersExtraTest extends TestCase
         $response->assertRedirect();
     }
 
+    public function testAccionesGrupoUntag()
+    {
+        // Auth
+        $this->actingAs($this->admin);
+
+        // Given
+        $user = User::factory()->create(['tags' => 'a,b,c']);
+
+        // When
+        $response = $this->post(route('users.acciones_grupo'), [
+            'action' => 'untag',
+            'usuarios_seleccionados' => [$user->id],
+            'tags' => 'a,b',
+        ]);
+
+        // Then
+        $response->assertRedirect();
+        $user->refresh();
+        $this->assertSame(['c'], $user->etiquetas());
+    }
+
+    public function testAccionesGrupoUntagConservaResto()
+    {
+        // Auth
+        $this->actingAs($this->admin);
+
+        // Given
+        $user = User::factory()->create(['tags' => 'avanzado,extra']);
+
+        // When
+        $response = $this->post(route('users.acciones_grupo'), [
+            'action' => 'untag',
+            'usuarios_seleccionados' => [$user->id],
+            'tags' => 'avanzado',
+        ]);
+
+        // Then
+        $response->assertRedirect();
+        $user->refresh();
+        $this->assertSame(['extra'], $user->etiquetas());
+    }
+
     public function testAccionesGrupoEnroll()
     {
         // Auth

@@ -325,6 +325,20 @@ class UserController extends Controller
         }
     }
 
+    public function quitar_etiquetas_grupo(Request $request)
+    {
+        $this->validate($request, [
+            'usuarios_seleccionados' => 'required',
+            'tags' => 'required',
+        ]);
+
+        foreach (request('usuarios_seleccionados') as $user_id) {
+            $user = User::findOrFail($user_id);
+            $user->removeEtiqueta(request('tags'));
+            $user->save();
+        }
+    }
+
     public function verificar_email_grupo(Request $request)
     {
         $this->validate($request, [
@@ -341,7 +355,7 @@ class UserController extends Controller
     public function acciones_grupo(Request $request)
     {
         $this->validate($request, [
-            'action' => 'required|in:enroll,block,unblock,delete,tag,verify',
+            'action' => 'required|in:enroll,block,unblock,delete,tag,untag,verify',
         ]);
 
         switch (request('action')) {
@@ -359,6 +373,9 @@ class UserController extends Controller
                 break;
             case 'tag':
                 $this->etiquetar_grupo($request);
+                break;
+            case 'untag':
+                $this->quitar_etiquetas_grupo($request);
                 break;
             case 'verify':
                 $this->verificar_email_grupo($request);

@@ -1185,6 +1185,27 @@ class ModelTest extends TestCase
         $this->assertFalse($actividad->hasEtiquetas(['java']));
     }
 
+    // ===== Etiquetas::removeEtiqueta =====
+    public function testEtiquetasRemoveEtiqueta()
+    {
+        $actividad = Actividad::factory()->create(['tags' => 'php,laravel,symfony']);
+
+        $actividad->removeEtiqueta('php,laravel');
+        $this->assertSame(['symfony'], $actividad->etiquetas());
+
+        $actividad->removeEtiqueta('symfony');
+        $this->assertSame([], $actividad->etiquetas());
+    }
+
+    // ===== Etiquetas::addEtiqueta — no añade entradas vacías =====
+    public function testEtiquetasAddEtiquetaSinVacios()
+    {
+        $actividad = Actividad::factory()->create(['tags' => '']);
+
+        $actividad->addEtiqueta('php, ,laravel');
+        $this->assertSame(['php', 'laravel'], $actividad->etiquetas());
+    }
+
     // ===== Scope methods via query builder =====
     public function testCriteriaScopePlantilla()
     {

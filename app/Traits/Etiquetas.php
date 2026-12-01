@@ -2,16 +2,13 @@
 
 namespace App\Traits;
 
-use Illuminate\Support\Str;
-
 trait Etiquetas
 {
     public function etiquetas()
     {
-        $limit = 1024;
-        if (Str::length($this->tags) == 0)
-            $limit = -1;
-        return array_map('trim', explode(',', $this->tags, $limit));
+        $etiquetas = array_map('trim', explode(',', (string)$this->tags));
+
+        return array_values(array_filter($etiquetas, fn($etiqueta) => $etiqueta !== ''));
     }
 
     public function hasEtiqueta($etiqueta)
@@ -87,12 +84,29 @@ trait Etiquetas
 
     public function addEtiqueta($etiqueta)
     {
-        $tags = array_map('trim', explode(',', (string)$etiqueta));
+        $a_anadir = array_filter(array_map('trim', explode(',', (string)$etiqueta)), fn($tag) => $tag !== '');
 
-        foreach ($tags as $tag) {
-            if (!$this->hasEtiqueta($tag)) {
-                $this->tags .= ",$tag";
+        $actuales = $this->etiquetas();
+
+        foreach ($a_anadir as $tag) {
+            if (!in_array($tag, $actuales, true)) {
+                $actuales[] = $tag;
             }
         }
+
+        $this->tags = implode(',', $actuales);
+    }
+
+    /**
+     * Quita las etiquetas indicadas (acepta CSV) conservando el resto.
+     * Normaliza el CSV resultante (sin entradas vacías ni comas iniciales).
+     */
+    public function removeEtiqueta($etiqueta)
+    {
+        $a_quitar = array_filter(array_map('trim', explode(',', (string)$etiqueta)), fn($tag) => $tag !== '');
+
+        $restantes = array_values(array_filter($this->etiquetas(), fn($tag) => !in_array($tag, $a_quitar, true)));
+
+        $this->tags = implode(',', $restantes);
     }
 }
