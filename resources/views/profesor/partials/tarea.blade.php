@@ -24,7 +24,13 @@
                             @include('actividades.partials.encabezado_con_etiquetas')
                             <p>{{ $actividad->descripcion }}&nbsp;</p>
                         </div>
-                        <div>
+                        <div class="d-flex align-items-top gap-2">
+                            @if(isset($actividad->original))
+                                <a href="{{ route('actividades.preview', [$actividad->original->id]) }}"
+                                   target="_blank"
+                                   rel="noopener noreferrer"
+                                   class="small">{{ __('View template') }}</a>
+                            @endif
                             <span class="small">
                                 {{ $actividad->fecha_finalizacion
                                         ? __('Completion date') . ': ' . $actividad->fecha_finalizacion->isoFormat('L LT')
