@@ -733,4 +733,28 @@ class SafeExamControllerTest extends TestCase
         $this->assertStringContainsString('AppCompartida', $content);
         $this->assertStringContainsString('https://misma.example.com/', $content);
     }
+
+    public function testTemplateSafeExamNotConfigure()
+    {
+        $this->actingAs($this->admin);
+        $actividad = \App\Models\Actividad::factory()->create(['plantilla' => true]);
+        $safe_exam = \App\Models\SafeExam::create(['actividad_id' => $actividad->id]);
+
+        $response = $this->get(route('safe_exam.configure', $safe_exam));
+
+        $response->assertNotFound();
+    }
+
+    public function testTemplateSafeExamNotUpdate()
+    {
+        $this->actingAs($this->admin);
+        $actividad = \App\Models\Actividad::factory()->create(['plantilla' => true]);
+        $safe_exam = \App\Models\SafeExam::create(['actividad_id' => $actividad->id]);
+
+        $response = $this->put(route('safe_exam.update', $safe_exam), [
+            'full_screen' => 'on',
+        ]);
+
+        $response->assertNotFound();
+    }
 }

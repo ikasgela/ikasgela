@@ -287,11 +287,17 @@ class SafeExamController extends Controller
 
     public function edit(SafeExam $safe_exam)
     {
+        // A nivel de plantilla solo se configura URLs/apps (no token/flags).
+        abort_if($safe_exam->actividad_id !== null, 404);
+
         return view('safe_exam.configure', compact('safe_exam'));
     }
 
     public function update(Request $request, SafeExam $safe_exam)
     {
+        // A nivel de plantilla solo se configura URLs/apps (no token/flags).
+        abort_if($safe_exam->actividad_id !== null, 404);
+
         $safe_exam->update([
             'full_screen' => $request->has('full_screen'),
             'show_toolbar' => $request->has('show_toolbar'),
