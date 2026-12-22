@@ -198,12 +198,12 @@ class SafeExamController extends Controller
      */
     private function allowedApps(Curso $curso, SafeExam $safe_exam, ?User $usuario)
     {
-        $apps = $safe_exam->allowed_apps;
+        $apps = $safe_exam->allowed_apps->filter(fn ($app) => !$app->disabled)->values();
 
         if ($usuario !== null) {
             foreach ($this->actividadesAsignadas($usuario, $curso) as $actividad) {
                 foreach (array_filter([$actividad->safe_exam, $actividad->original?->safe_exam]) as $config) {
-                    foreach ($config->allowed_apps as $app) {
+                    foreach ($config->allowed_apps->filter(fn ($app) => !$app->disabled) as $app) {
                         $key = $app->title . '|' . $app->executable;
                         $ya_existia = $apps->first(fn ($a) => $a->title . '|' . $a->executable === $key);
 
@@ -215,7 +215,7 @@ class SafeExamController extends Controller
             }
         }
 
-        return $apps->filter(fn ($app) => !$app->disabled)->values();
+        return $apps->values();
     }
 
     /**
@@ -224,12 +224,12 @@ class SafeExamController extends Controller
      */
     private function allowedUrls(Curso $curso, SafeExam $safe_exam, ?User $usuario)
     {
-        $urls = $safe_exam->allowed_urls;
+        $urls = $safe_exam->allowed_urls->filter(fn ($url) => !$url->disabled)->values();
 
         if ($usuario !== null) {
             foreach ($this->actividadesAsignadas($usuario, $curso) as $actividad) {
                 foreach (array_filter([$actividad->safe_exam, $actividad->original?->safe_exam]) as $config) {
-                    foreach ($config->allowed_urls as $url) {
+                    foreach ($config->allowed_urls->filter(fn ($url) => !$url->disabled) as $url) {
                         $ya_existia = $urls->first(fn ($u) => $u->url === $url->url);
 
                         if (is_null($ya_existia)) {
@@ -240,7 +240,7 @@ class SafeExamController extends Controller
             }
         }
 
-        return $urls->filter(fn ($url) => !$url->disabled)->values();
+        return $urls->values();
     }
 
     /**

@@ -686,4 +686,51 @@ class SafeExamControllerTest extends TestCase
         $response->assertSuccessful();
         $response->assertSee('href="' . route('safe_exam.config_seb', [$curso->id]) . '"', false);
     }
+
+    public function testConfigSebCursoDisabledYActividadHabilitadaMismaClave()
+    {
+        $curso = \App\Models\Curso::factory()->create();
+        $safe_exam = \App\Models\SafeExam::create(['curso_id' => $curso->id]);
+        \App\Models\AllowedApp::factory()->create([
+            'safe_exam_id' => $safe_exam->id,
+            'title' => 'AppCompartida',
+            'executable' => 'app.exe',
+            'disabled' => true,
+        ]);
+        \App\Models\AllowedUrl::factory()->create([
+            'safe_exam_id' => $safe_exam->id,
+            'url' => 'https://misma.example.com/',
+            'disabled' => true,
+        ]);
+
+        $unidad = \App\Models\Unidad::factory()->create(['curso_id' => $curso->id]);
+        $plantilla = \App\Models\Actividad::factory()->create([
+            'unidad_id' => $unidad->id,
+            'plantilla' => true,
+            'tags' => 'seb',
+        ]);
+        $safe_exam_plantilla = \App\Models\SafeExam::create(['actividad_id' => $plantilla->id]);
+        \App\Models\AllowedApp::factory()->create([
+            'safe_exam_id' => $safe_exam_plantilla->id,
+            'title' => 'AppCompartida',
+            'executable' => 'app.exe',
+            'disabled' => false,
+        ]);
+        \App\Models\AllowedUrl::factory()->create([
+            'safe_exam_id' => $safe_exam_plantilla->id,
+            'url' => 'https://misma.example.com/',
+            'disabled' => false,
+        ]);
+
+        $usuario = $this->alumnoConActividad($plantilla);
+
+        $this->actingAs($usuario);
+
+        $response = $this->get(route('safe_exam.config_seb', $curso));
+
+        $response->assertSuccessful();
+        $content = $response->streamedContent();
+        $this->assertStringContainsString('AppCompartida', $content);
+        $this->assertStringContainsString('https://misma.example.com/', $content);
+    }
 }
