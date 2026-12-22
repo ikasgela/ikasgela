@@ -11,7 +11,7 @@ return new class extends Migration {
     public function up(): void
     {
         Schema::table('safe_exams', function (Blueprint $table) {
-            $table->bigInteger('actividad_id')->unsigned()->nullable()->after('curso_id');
+            $table->bigInteger('actividad_id')->unsigned()->index()->nullable()->after('curso_id');
             $table->foreign('actividad_id')->references('id')->on('actividades')->onDelete('cascade');
         });
     }
