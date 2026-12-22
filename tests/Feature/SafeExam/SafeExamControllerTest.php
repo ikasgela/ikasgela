@@ -675,4 +675,15 @@ class SafeExamControllerTest extends TestCase
         $response->assertSuccessful();
         $this->assertSame(1, substr_count($response->streamedContent(), 'https://curso.example.com/'), 'la URL del curso debe aparecer solo una vez');
     }
+
+    public function testIndexDownloadConfigApuntaAlCurso()
+    {
+        $this->actingAs($this->admin);
+        $curso = \App\Models\Curso::factory()->create();
+
+        $response = $this->get(route('safe_exam.index'));
+
+        $response->assertSuccessful();
+        $response->assertSee('href="' . route('safe_exam.config_seb', [$curso->id]) . '"', false);
+    }
 }

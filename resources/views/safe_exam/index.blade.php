@@ -72,7 +72,7 @@
                     </td>
                     <td>
                         <div class='btn-toolbar'>
-                            <a href="{{ route('safe_exam.config_seb', [$curso->safe_exam?->id ?: App\Models\SafeExam::create(['curso_id' => $curso->id])->id]) }}"
+                            <a href="{{ route('safe_exam.config_seb', [$curso->id]) }}"
                                title="{{ __('Download SEB configuration file') }}"
                                class="btn btn-sm btn-light me-2" role="button">
                                 <i class="bi bi-download"></i>
