@@ -115,7 +115,18 @@ class TeamController extends Controller
     {
         $this->validate($request, [
             'group_id' => 'required',
-            'name' => 'required',
+            'name' => [
+                'required',
+                function ($attribute, $value, $fail) use ($team) {
+                    $exists = Team::whereGroupId(request('group_id'))
+                        ->whereSlug(Str::slug(request('name')))
+                        ->where('id', '!=', $team->id)
+                        ->exists();
+                    if ($exists) {
+                        $fail(__('The team name is not unique.'));
+                    }
+                },
+            ],
         ]);
 
         $team->update([

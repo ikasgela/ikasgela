@@ -60,6 +60,11 @@ class ProfileController extends Controller
         $user->gravatar_email = $request->gravatar_email;
         $user->save();
 
+        activity()
+            ->causedBy($user)
+            ->performedOn($user)
+            ->log('Perfil actualizado');
+
         if (config('ikasgela.gitea_enabled')) {
             $nombre_completo = $request->name . ' ' . $request->surname;
             GiteaClient::full_name($user->email, $user->username, $nombre_completo);

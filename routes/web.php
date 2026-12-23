@@ -15,6 +15,7 @@ use App\Http\Controllers\FileUploadController;
 use App\Http\Controllers\FlashDeckController;
 use App\Http\Controllers\GroupController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\ImpersonateController;
 use App\Http\Controllers\IntellijProjectController;
 use App\Http\Controllers\ItemController;
 use App\Http\Controllers\LinkCollectionController;
@@ -110,8 +111,9 @@ Route::group(['prefix' => LaravelLocalization::setLocale(), 'middleware' => ['lo
         Route::put('/notifications', [NotificationController::class, 'update'])
             ->name('notifications.update');
 
-        // Impersonar
-        Route::impersonate();
+        // Impersonar (destino prohibido → 403, ver app/Http/Controllers/ImpersonateController)
+        Route::get('/impersonate/take/{id}/{guardName?}', [ImpersonateController::class, 'take'])->name('impersonate');
+        Route::get('/impersonate/leave', [ImpersonateController::class, 'leave'])->name('impersonate.leave');
 
         // Subir ficheros a TinyMCE
         Route::post('/tinymce_upload', [TinymceUploadController::class, 'uploadImage'])->name('tinymce.upload.image');
