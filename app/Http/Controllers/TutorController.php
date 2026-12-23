@@ -28,6 +28,10 @@ class TutorController extends Controller
 
     public function export()
     {
+        if (!config('ikasgela.excel_report_enabled')) {
+            abort(404);
+        }
+
         $fecha = now()->format('Ymd-His');
 
         return Excel::download(new InformeGrupoExport, 'informegrupo-' . $fecha . '.xlsx');

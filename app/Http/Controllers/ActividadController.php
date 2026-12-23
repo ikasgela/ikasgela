@@ -70,6 +70,10 @@ class ActividadController extends Controller
 
     public function export()
     {
+        if (!config('ikasgela.excel_report_enabled')) {
+            abort(404);
+        }
+
         return Excel::download(new ActividadesCursoExport, 'actividades.xlsx');
     }
 

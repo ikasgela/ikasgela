@@ -7,59 +7,43 @@
         <thead class="thead-dark">
         <tr>
             <th>{{ __('Unit') }}</th>
-            <th>{{ __('Name') }}</th>
-            <th colspan="2">{{ __('Resources') }}</th>
-            <th>{{ __('Tags') }}</th>
+            <th>{{ __('Activity') }}</th>
+            @foreach($alumnos as $alumno)
+                <th class="text-center">{{ $alumno->surname }} {{ $alumno->name }}</th>
+            @endforeach
         </tr>
         </thead>
         <tbody>
         @php($alterna = true)
-        @php($actividad_anterior = null)
-        @php($recurso_anterior = null)
-        @foreach($actividades as $actividad)
-            @foreach($actividad->recursos as $recurso)
-                @php($fondo = $actividad->destacada || $actividad->divisor ? 'background-color: #ffc107' : ($alterna ? 'background-color: #cccccc' : ''))
+        @php($unidad_anterior = null)
+        @foreach($unidades as $unidad)
+            @foreach($plantillas->where('unidad_id', $unidad->id) as $plantilla)
+                @php($fondo = $plantilla->destacada || $plantilla->divisor ? 'background-color: #ffc107' : ($alterna ? 'background-color: #cccccc' : ''))
                 <tr>
+                    <td style="{{ $fondo }}">{{ $unidad_anterior == null || $unidad_anterior->id != $unidad->id ? $unidad->nombre : '' }}</td>
                     <td style="{{ $fondo }}">
-                        {{ $actividad->unidad->id != $actividad_anterior?->unidad->id ? $actividad->unidad->nombre : '' }}
+                        {{ $plantilla->nombre }}
+                        @if($plantilla->tags)
+                            <br><small class="text-muted">{{ $plantilla->tags }}</small>
+                        @endif
                     </td>
-                    <td style="{{ $fondo }}">
-                        {{ $recurso->pivot->actividad_id != $recurso_anterior?->pivot->actividad_id ? $actividad->nombre : '' }}
-                    </td>
-                    <td style="{{ $fondo }}">
-                        @switch($recurso::class)
-                            @case('App\Models\IntellijProject')
-                            IJ
-                            @break
-                            @case('App\Models\MarkdownText')
-                            MD
-                            @break
-                            @case('App\Models\YoutubeVideo')
-                            YT
-                            @break
-                            @case('App\Models\FileUpload')
-                            UP
-                            @break
-                            @case('App\Models\FileResource')
-                            F
-                            @break
-                            @case('App\Models\Cuestionario')
-                            C
-                            @break
-                        @endswitch
-                        &nbsp;&nbsp;
-                    </td>
-                    <td style="{{ $fondo }}">
-                        {{ $recurso->titulo }}
-                    </td>
-                    <td style="{{ $fondo }}">
-                        {{ $recurso->pivot->actividad_id != $recurso_anterior?->pivot->actividad_id ? $actividad->tags : '' }}
-                    </td>
+                    @foreach($alumnos as $alumno)
+                        @php($tarea = $tareas_mapa[$plantilla->id][$alumno->id] ?? null)
+                        <td class="text-center" style="{{ $fondo }}">
+                            @if($tarea)
+                                <span class="badge bg-secondary">{{ $tarea->estado }}</span>
+                                @if(!is_null($tarea->puntuacion))
+                                    <br><small>{{ $tarea->puntuacion }}</small>
+                                @endif
+                            @else
+                                <span class="text-muted">—</span>
+                            @endif
+                        </td>
+                    @endforeach
                 </tr>
-                @php($recurso_anterior = $recurso)
-                @php($actividad_anterior = $actividad)
+                @php($alterna = !$alterna)
             @endforeach
-            @php($alterna = !$alterna)
+            @php($unidad_anterior = $unidad)
         @endforeach
         </tbody>
     </table>
