@@ -22,7 +22,6 @@ use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 use Maatwebsite\Excel\Facades\Excel;
@@ -340,16 +339,13 @@ class ActividadController extends Controller
                 break;
             case 20:
                 if (!in_array($estado_anterior, [10]) && !$override_allowed) {
-                    Log::error(__('Invalid task state.'), [
-                        'usuario' => $usuario->id,
-                        'tarea' => $tarea->id,
-                    ]);
-                } else {
-                    $actividad->fecha_comienzo = now();
-                    $actividad->save();
-
-                    $tarea->estado = $nuevoestado;
+                    abort(400, __('Invalid task state.'));
                 }
+
+                $actividad->fecha_comienzo = now();
+                $actividad->save();
+
+                $tarea->estado = $nuevoestado;
                 break;
             case 21:
                 if (!in_array($estado_anterior, [41]) && !$override_allowed) {
@@ -582,6 +578,11 @@ class ActividadController extends Controller
                 return back();
                 break;
             case 71:
+                // Solo el docente puede revertir la tarea
+                if (!$override_allowed) {
+                    abort(403);
+                }
+
                 $tarea->estado = $estado_anterior;
 
                 $this->mostrarSiguienteActividad($actividad, $tarea, $usuario, true);
@@ -616,6 +617,10 @@ class ActividadController extends Controller
                 }
             }
         }
+
+        // El registro refleja el estado resultante de la tarea (p. ej. una
+        // reapertura `31`/`32` termina en `20`), no el `nuevoestado` transitorio.
+        $registro->estado = $tarea->estado;
 
         $tarea->save();
 
