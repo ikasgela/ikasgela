@@ -273,7 +273,8 @@ class SafeExamControllerTest extends TestCase
         // Auth
         $this->actingAs($this->alumno);
 
-        // Given a quit_password hash (no admin needed)
+        // Given a quit_password hash matching a real SafeExam
+        SafeExam::factory()->create(['quit_password' => 'some_password']);
         $hash = hash('sha256', 'some_password');
 
         // When
@@ -281,6 +282,21 @@ class SafeExamControllerTest extends TestCase
 
         // Then
         $response->assertSuccessful()->assertSeeInOrder([__('Exiting Safe Exam Browser')]);
+    }
+
+    public function testExitSebInvalidHash()
+    {
+        // Auth
+        $this->actingAs($this->alumno);
+
+        // Given a hash that does not match any SafeExam
+        $hash = hash('sha256', 'no_existe');
+
+        // When
+        $response = $this->get(route('safe_exam.exit_seb', $hash));
+
+        // Then
+        $response->assertForbidden();
     }
 
     public function testConfigSeb()

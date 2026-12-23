@@ -268,8 +268,18 @@ class SafeExamController extends Controller
             ->all();
     }
 
-    public function exit_seb()
+    public function exit_seb(string $quit_password_hash)
     {
+        // Validar el hash contra la quit_password de los SafeExams del sistema:
+        // sin coincidencia no hay salida posible (R-ALU-13)
+        $valid = SafeExam::whereNotNull('quit_password')
+            ->get()
+            ->contains(fn (SafeExam $safe_exam) => hash('sha256', (string) $safe_exam->quit_password) === $quit_password_hash);
+
+        if (!$valid) {
+            abort(403);
+        }
+
         return view('safe_exam.exit');
     }
 
