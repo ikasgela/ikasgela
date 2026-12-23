@@ -52,7 +52,7 @@ class GiteaArchiveProjects extends Command
                 foreach ($actividades as $actividad) {
                     $proyectos = $actividad->intellij_projects()->get();
                     foreach ($proyectos as $proyecto) {
-                        if ($proyecto->isForked() && $proyecto->isArchivado()) {
+                        if ($proyecto->isForked() && !$proyecto->isArchivado()) {
                             try {
                                 $proyecto->archive();
                                 echo '.';
