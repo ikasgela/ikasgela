@@ -52,7 +52,7 @@
         </div>
     </div>
 
-    @if($cursos_finalizados > 0 || Auth::user()->hasAnyRole(['admin']))
+    @if($cursos_finalizados > 0)
         @livewire('exportar-usuario', ['user' => $user])
     @endif
 
