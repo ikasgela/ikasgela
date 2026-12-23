@@ -7,6 +7,7 @@ use App\Models\Curso;
 use App\Models\Organization;
 use App\Models\Role;
 use App\Models\User;
+use App\Traits\FiltroUsuario;
 use App\Traits\PaginarUltima;
 use App\Traits\TareaBienvenida;
 use Carbon\Carbon;
@@ -19,6 +20,7 @@ use Illuminate\Support\Facades\Log;
 
 class UserController extends Controller
 {
+    use FiltroUsuario;
     use PaginarUltima;
     use TareaBienvenida;
 
@@ -121,7 +123,7 @@ class UserController extends Controller
         if (config('ikasgela.gitea_enabled')) {
             try {
                 $nombre_completo = $user->full_name;
-                GiteaClient::user($user->email, $nombre_usuario, $nombre_completo, request('password'));
+                GiteaClient::user($user->email, $nombre_usuario, $nombre_completo);
             } catch (Exception $e) {
                 Log::error('Gitea: Error al crear el usuario.', [
                     'username' => $nombre_usuario,
@@ -184,8 +186,13 @@ class UserController extends Controller
         $user->organizations()->sync($request->input('organizations_seleccionados'));
 
         setting()->setExtraColumns(['user_id' => $user->id]);
-        if (!is_null($request->input('curso_id')) && $request->has('cursos_seleccionados')) {
-            setting(['curso_actual' => $request->input('curso_id')]);
+
+        // Solo fija o descarta curso_actual si el usuario sigue matriculado
+        // en ese curso (R-USER-4/E3)
+        $curso_id = $request->input('curso_id');
+        $matriculado = !is_null($curso_id) && $user->cursos()->where('cursos.id', $curso_id)->exists();
+        if ($matriculado) {
+            setting(['curso_actual' => $curso_id]);
         } else {
             setting()->forget('curso_actual');
         }
@@ -414,6 +421,12 @@ class UserController extends Controller
 
     public function limpiar_cache(User $user)
     {
+        // Filtro por curso: un no-admin solo puede operar sobre usuarios de su curso
+        // (si no, el filtro lo ignora y no hay efecto — spec gestion-de-usuarios E7)
+        if (!$this->usuarioPerteneceAlCursoActual($user)) {
+            return back();
+        }
+
         $user->clearCache();
 
         return back();

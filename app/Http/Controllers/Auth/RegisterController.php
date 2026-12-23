@@ -111,7 +111,7 @@ class RegisterController extends Controller
         if (config('ikasgela.gitea_enabled')) {
             try {
                 $nombre_completo = $data['name'] . ' ' . $data['surname'];
-                GiteaClient::user($data['email'], $nombre_usuario, $nombre_completo, $data['password']);
+                GiteaClient::user($data['email'], $nombre_usuario, $nombre_completo);
                 GiteaClient::block($data['email'], $nombre_usuario);
             } catch (Exception $e) {
                 Log::error('Gitea: Error al crear el usuario.', [

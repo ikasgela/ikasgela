@@ -35,7 +35,7 @@ trait FiltroUsuario
         return $user;
     }
 
-    private function usuarioPerteneceAlCursoActual(User $user): bool
+    protected function usuarioPerteneceAlCursoActual(User $user): bool
     {
         if (Auth::user()->hasRole('admin')) {
             return true;
