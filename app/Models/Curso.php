@@ -350,7 +350,7 @@ class Curso extends Model
                     $query->where('cursos.id', $this->id);
                 })->whereHas('actividad', function ($query) {
                     $query->whereNull('deleted_at')->where('fecha_limite', '<', now());
-                })->usuarioNoBloqueado()->noAutoAvance()->whereNotIn('estado', [30, 40, 60, 62, 64])->count();
+                })->usuarioNoBloqueado()->noAutoAvance()->whereNotIn('estado', [30, 40, 60, 61, 64])->count();
             });
     }
 
