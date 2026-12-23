@@ -38,6 +38,13 @@ class Milestone extends Model
         return $this->belongsTo(Curso::class);
     }
 
+    public function users()
+    {
+        return $this
+            ->belongsToMany(User::class)
+            ->withPivot('nota');
+    }
+
     /**
      * Cualificación propia del milestone (R-EVAL-20). Si existe, el cálculo de
      * la nota la usa como cualificación base en lugar de la del curso.

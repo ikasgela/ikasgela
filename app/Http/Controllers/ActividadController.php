@@ -887,7 +887,9 @@ class ActividadController extends Controller
             if ($hay_siguiente && is_null($siguiente_id)) {
                 $plantilla = Actividad::find($actividad->plantilla_id);
 
-                if ($plantilla->siguiente_id != $actividad->siguiente_id && !$actividad->siguiente_overriden) {
+                // Si la plantilla original difiere en `siguiente` o la instancia
+                // lo ha sobrescripto, clonar la siguiente plantilla; si no, la propia
+                if ($plantilla->siguiente_id != $actividad->siguiente_id || $actividad->siguiente_overriden) {
                     $clon = $this->clonarActividad($plantilla->siguiente);
                 } else {
                     $clon = $this->clonarActividad($actividad->siguiente);
