@@ -123,7 +123,7 @@ class UserController extends Controller
         if (config('ikasgela.gitea_enabled')) {
             try {
                 $nombre_completo = $user->full_name;
-                GiteaClient::user($user->email, $nombre_usuario, $nombre_completo);
+                GiteaClient::user($user->email, $nombre_usuario, $nombre_completo, request('password'));
             } catch (Exception $e) {
                 Log::error('Gitea: Error al crear el usuario.', [
                     'username' => $nombre_usuario,
