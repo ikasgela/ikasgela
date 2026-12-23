@@ -17,6 +17,7 @@ class Skill extends Model
 
     protected $fillable = [
         'name', 'description', 'curso_id', 'peso_examen', 'minimo_competencias',
+        'minimo_examenes', 'examenes_obligatorios',
         '__import_id',
     ];
 

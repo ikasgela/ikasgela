@@ -80,6 +80,7 @@ class Curso extends Model
     {
         return $this
             ->belongsToMany(User::class)
+            ->withPivot('nota')
             ->withTimestamps();
     }
 
