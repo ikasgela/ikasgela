@@ -7,6 +7,7 @@ use App\Models\Actividad;
 use App\Models\Curso;
 use App\Models\Cuestionario;
 use App\Models\FileResource;
+use App\Models\FlashDeck;
 use App\Models\FileUpload;
 use App\Models\IntellijProject;
 use App\Models\LinkCollection;
@@ -29,11 +30,11 @@ class ActividadesExtraTest extends TestCase
         parent::crearUsuarios();
     }
 
-    // --- plantillas (requires role:admin due to controller __construct middleware) ---
+    // --- plantillas (route group + controller middleware: role:profesor|admin) ---
 
     public function testPlantillas()
     {
-        // Auth - requires admin (controller __construct adds role:admin to all except actualizarEstado and preview)
+        // Auth - profesor o admin
         $this->actingAs($this->admin);
 
         // Given
@@ -47,16 +48,20 @@ class ActividadesExtraTest extends TestCase
         $response->assertSuccessful();
     }
 
-    public function testNotAdminNotPlantillas()
+    public function testProfesorNotPlantillas()
     {
-        // Auth
+        // Auth - not_admin (alumno+profesor+tutor) es profesor: puede
         $this->actingAs($this->not_admin);
+
+        // Given
+        $actividad = Actividad::factory()->create(['plantilla' => true]);
+        setting_usuario(['curso_actual' => $actividad->unidad->curso_id]);
 
         // When
         $response = $this->get(route('actividades.plantillas'));
 
         // Then
-        $response->assertForbidden();
+        $response->assertSuccessful();
     }
 
     public function testNotAuthNotPlantillas()
@@ -90,7 +95,7 @@ class ActividadesExtraTest extends TestCase
         // Auth
         $this->actingAs($this->alumno);
 
-        // Given - actividad that is NOT a plantilla
+        // Given - actividad that is NOT a plantilla and the alumno has no tarea
         $actividad = Actividad::factory()->create(['plantilla' => false]);
 
         // When
@@ -98,6 +103,22 @@ class ActividadesExtraTest extends TestCase
 
         // Then
         $response->assertNotFound();
+    }
+
+    public function testAlumnoWithTareaPreview()
+    {
+        // Auth
+        $this->actingAs($this->alumno);
+
+        // Given - actividad that is NOT a plantilla but the alumno has a tarea for it
+        $actividad = Actividad::factory()->create(['plantilla' => false]);
+        $this->alumno->actividades()->attach($actividad, ['estado' => 10]);
+
+        // When
+        $response = $this->get(route('actividades.preview', $actividad));
+
+        // Then
+        $response->assertSuccessful();
     }
 
     public function testNotAuthNotPreview()
@@ -112,7 +133,7 @@ class ActividadesExtraTest extends TestCase
         $response->assertRedirect(route('login'));
     }
 
-    // --- reordenar (requires role:admin via controller __construct) ---
+    // --- reordenar (profesor|admin: route group + controller middleware) ---
 
     public function testReordenar()
     {
@@ -136,21 +157,25 @@ class ActividadesExtraTest extends TestCase
 
     public function testNotAdminNotReordenar()
     {
-        // Auth
+        // Auth - not_admin (alumno+profesor+tutor) es profesor: puede
         $this->actingAs($this->not_admin);
 
-        // Given
-        $a1 = Actividad::factory()->create(['orden' => 1]);
-        $a2 = Actividad::factory()->create(['orden' => 2]);
+        // Given - la factory fija orden=id al crear; se sobreescribe a mano
+        $a1 = Actividad::factory()->create();
+        $a2 = Actividad::factory()->create();
+        $a1->update(['orden' => 1]);
+        $a2->update(['orden' => 2]);
 
         // When
         $response = $this->post(route('actividades.reordenar', [$a1, $a2]));
 
         // Then
-        $response->assertForbidden();
+        $response->assertRedirect();
+        $this->assertDatabaseHas('actividades', ['id' => $a1->id, 'orden' => 2]);
+        $this->assertDatabaseHas('actividades', ['id' => $a2->id, 'orden' => 1]);
     }
 
-    // --- reordenar_recursos (requires role:admin via controller __construct) ---
+    // --- reordenar_recursos (profesor|admin: route group + controller middleware) ---
 
     public function testReordenarRecursos()
     {
@@ -180,11 +205,15 @@ class ActividadesExtraTest extends TestCase
 
     public function testNotAdminNotReordenarRecursos()
     {
-        // Auth
+        // Auth - not_admin (alumno+profesor+tutor) es profesor: puede
         $this->actingAs($this->not_admin);
 
         // Given
         $actividad = Actividad::factory()->create();
+        $v1 = YoutubeVideo::factory()->create();
+        $v2 = YoutubeVideo::factory()->create();
+        $actividad->youtube_videos()->attach($v1, ['orden' => 1, 'titulo_visible' => true, 'descripcion_visible' => true, 'columnas' => 12]);
+        $actividad->youtube_videos()->attach($v2, ['orden' => 2, 'titulo_visible' => true, 'descripcion_visible' => true, 'columnas' => 12]);
 
         // When
         $response = $this->post(route('actividades.reordenar_recursos', $actividad), [
@@ -193,7 +222,7 @@ class ActividadesExtraTest extends TestCase
         ]);
 
         // Then
-        $response->assertForbidden();
+        $response->assertRedirect();
     }
 
     public function testReordenarRecursosNoYoutubeVideos()
@@ -224,7 +253,7 @@ class ActividadesExtraTest extends TestCase
         $this->assertDatabaseHas('actividad_markdown_text', ['markdown_text_id' => $mt->id, 'orden' => 2]);
     }
 
-    // --- recurso_modificar_columnas (requires role:admin via controller __construct) ---
+    // --- recurso_modificar_columnas (profesor|admin: route group + controller middleware) ---
 
     public function testRecursoModificarColumnasSumar()
     {
@@ -270,11 +299,13 @@ class ActividadesExtraTest extends TestCase
 
     public function testNotAdminNotRecursoModificarColumnas()
     {
-        // Auth
+        // Auth - not_admin (alumno+profesor+tutor) es profesor: puede
         $this->actingAs($this->not_admin);
 
         // Given
         $actividad = Actividad::factory()->create();
+        $video = YoutubeVideo::factory()->create();
+        $actividad->youtube_videos()->attach($video, ['orden' => 1, 'titulo_visible' => true, 'descripcion_visible' => true, 'columnas' => 6]);
 
         // When
         $response = $this->post(route('actividades.recurso_modificar_columnas', $actividad), [
@@ -283,10 +314,11 @@ class ActividadesExtraTest extends TestCase
         ]);
 
         // Then
-        $response->assertForbidden();
+        $response->assertRedirect();
+        $this->assertDatabaseHas('actividad_youtube_video', ['youtube_video_id' => $video->id, 'columnas' => 7]);
     }
 
-    // --- revisar (in role:profesor|admin group, but __construct adds role:admin → requires admin) ---
+    // --- revisar (role:profesor|admin) ---
 
     public function testRevisar()
     {
@@ -306,7 +338,7 @@ class ActividadesExtraTest extends TestCase
 
     public function testNotAdminNotRevisar()
     {
-        // Auth
+        // Auth - not_admin (alumno+profesor+tutor) es profesor: puede
         $this->actingAs($this->not_admin);
 
         // Given
@@ -316,7 +348,7 @@ class ActividadesExtraTest extends TestCase
         $response = $this->post(route('actividades.revisar', $actividad));
 
         // Then
-        $response->assertForbidden();
+        $response->assertRedirect();
     }
 
     public function testNotAuthNotRevisar()
@@ -718,6 +750,7 @@ class ActividadesExtraTest extends TestCase
         $rubric = Rubric::factory()->create();
         $test_result = TestResult::factory()->create();
         $selector = Selector::factory()->create();
+        $flash_deck = FlashDeck::factory()->create();
 
         $actividad->file_resources()->attach($file_resource, $pivot);
         $actividad->file_uploads()->attach($file_upload, $pivot);
@@ -729,6 +762,7 @@ class ActividadesExtraTest extends TestCase
         $actividad->rubrics()->attach($rubric, $pivot);
         $actividad->test_results()->attach($test_result, $pivot);
         $actividad->selectors()->attach($selector, $pivot);
+        $actividad->flash_decks()->attach($flash_deck, $pivot);
 
         $actividad->duplicar_recursos(null);
 
@@ -743,6 +777,7 @@ class ActividadesExtraTest extends TestCase
         $this->assertCount(1, $fresh->rubrics);
         $this->assertCount(1, $fresh->test_results);
         $this->assertCount(1, $fresh->selectors);
+        $this->assertCount(1, $fresh->flash_decks);
     }
 }
 

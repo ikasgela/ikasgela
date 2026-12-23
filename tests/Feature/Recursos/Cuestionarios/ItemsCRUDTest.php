@@ -83,7 +83,7 @@ class ItemsCRUDTest extends TestCase
     public function testNotProfesorNotCreate()
     {
         // Auth
-        $this->actingAs($this->not_profesor);
+        $this->actingAs($this->not_admin_profesor);
 
         // Given
         // When
@@ -123,7 +123,7 @@ class ItemsCRUDTest extends TestCase
     public function testNotProfesorNotStore()
     {
         // Auth
-        $this->actingAs($this->not_profesor);
+        $this->actingAs($this->not_admin_profesor);
 
         // Given
         $item = Item::factory()->make();
@@ -208,7 +208,7 @@ class ItemsCRUDTest extends TestCase
     public function testNotProfesorNotShow()
     {
         // Auth
-        $this->actingAs($this->not_profesor);
+        $this->actingAs($this->not_admin_profesor);
 
         // Given
         $item = Item::factory()->create();
@@ -251,7 +251,7 @@ class ItemsCRUDTest extends TestCase
     public function testNotProfesorNotEdit()
     {
         // Auth
-        $this->actingAs($this->not_profesor);
+        $this->actingAs($this->not_admin_profesor);
 
         // Given
         $item = Item::factory()->create();
@@ -296,7 +296,7 @@ class ItemsCRUDTest extends TestCase
     public function testNotProfesorNotUpdate()
     {
         // Auth
-        $this->actingAs($this->not_profesor);
+        $this->actingAs($this->not_admin_profesor);
 
         // Given
         $item = Item::factory()->create();
@@ -387,7 +387,7 @@ class ItemsCRUDTest extends TestCase
     public function testNotProfesorNotDelete()
     {
         // Auth
-        $this->actingAs($this->not_profesor);
+        $this->actingAs($this->not_admin_profesor);
 
         // Given
         $item = Item::factory()->create();
@@ -431,7 +431,7 @@ class ItemsCRUDTest extends TestCase
     public function testNotProfesorNotDuplicar()
     {
         // Auth
-        $this->actingAs($this->not_profesor);
+        $this->actingAs($this->not_admin_profesor);
 
         // Given
         $item = Item::factory()->create();
@@ -478,7 +478,7 @@ class ItemsCRUDTest extends TestCase
     public function testNotProfesorNotReordenar()
     {
         // Auth
-        $this->actingAs($this->not_profesor);
+        $this->actingAs($this->not_admin_profesor);
 
         // Given
         $a1 = Item::factory()->create();

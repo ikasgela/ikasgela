@@ -82,7 +82,7 @@ class PreguntasCRUDTest extends TestCase
     public function testNotProfesorNotCreate()
     {
         // Auth
-        $this->actingAs($this->not_profesor);
+        $this->actingAs($this->not_admin_profesor);
 
         // Given
         // When
@@ -138,7 +138,7 @@ class PreguntasCRUDTest extends TestCase
     public function testNotProfesorNotStore()
     {
         // Auth
-        $this->actingAs($this->not_profesor);
+        $this->actingAs($this->not_admin_profesor);
 
         // Given
         $pregunta = Pregunta::factory()->make();
@@ -223,7 +223,7 @@ class PreguntasCRUDTest extends TestCase
     public function testNotProfesorNotShow()
     {
         // Auth
-        $this->actingAs($this->not_profesor);
+        $this->actingAs($this->not_admin_profesor);
 
         // Given
         $pregunta = Pregunta::factory()->create();
@@ -266,7 +266,7 @@ class PreguntasCRUDTest extends TestCase
     public function testNotProfesorNotEdit()
     {
         // Auth
-        $this->actingAs($this->not_profesor);
+        $this->actingAs($this->not_admin_profesor);
 
         // Given
         $pregunta = Pregunta::factory()->create();
@@ -311,7 +311,7 @@ class PreguntasCRUDTest extends TestCase
     public function testNotProfesorNotUpdate()
     {
         // Auth
-        $this->actingAs($this->not_profesor);
+        $this->actingAs($this->not_admin_profesor);
 
         // Given
         $pregunta = Pregunta::factory()->create();
@@ -402,7 +402,7 @@ class PreguntasCRUDTest extends TestCase
     public function testNotProfesorNotDelete()
     {
         // Auth
-        $this->actingAs($this->not_profesor);
+        $this->actingAs($this->not_admin_profesor);
 
         // Given
         $pregunta = Pregunta::factory()->create();
@@ -446,7 +446,7 @@ class PreguntasCRUDTest extends TestCase
     public function testNotProfesorNotDuplicar()
     {
         // Auth
-        $this->actingAs($this->not_profesor);
+        $this->actingAs($this->not_admin_profesor);
 
         // Given
         $pregunta = Pregunta::factory()->create();
@@ -493,7 +493,7 @@ class PreguntasCRUDTest extends TestCase
     public function testNotProfesorNotReordenar()
     {
         // Auth
-        $this->actingAs($this->not_profesor);
+        $this->actingAs($this->not_admin_profesor);
 
         // Given
         $a1 = Pregunta::factory()->create();

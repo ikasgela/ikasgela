@@ -35,7 +35,7 @@ class ActividadController extends Controller
     public function __construct()
     {
         $this->middleware('auth');
-        $this->middleware('role:admin')->except(['actualizarEstado', 'preview']);
+        $this->middleware('role:profesor|admin')->except(['actualizarEstado', 'preview']);
     }
 
     public function index(Request $request)

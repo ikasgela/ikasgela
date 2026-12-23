@@ -12,7 +12,7 @@ class PreguntaController extends Controller
     public function __construct()
     {
         $this->middleware('auth');
-        $this->middleware('role:profesor');
+        $this->middleware('role:profesor|admin');
     }
 
     public function index()
