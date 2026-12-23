@@ -188,6 +188,11 @@ class Actividad extends Model
             $copia = $selector->duplicar($curso_destino);
             $this->reconectar($this->selectors(), $selector, $copia);
         }
+
+        foreach ($this->flash_decks as $flash_deck) {
+            $copia = $flash_deck->duplicar($curso_destino);
+            $this->reconectar($this->flash_decks(), $flash_deck, $copia);
+        }
     }
 
     public function trasladar_recursos(?Curso $curso_destino)
@@ -254,6 +259,11 @@ class Actividad extends Model
         foreach ($this->selectors as $selector) {
             $selector->curso_id = $curso_destino->id;
             $selector->save();
+        }
+
+        foreach ($this->flash_decks as $flash_deck) {
+            $flash_deck->curso_id = $curso_destino->id;
+            $flash_deck->save();
         }
     }
 
@@ -568,6 +578,7 @@ class Actividad extends Model
             'youtube_videos', 'intellij_projects', 'markdown_texts',
             'file_resources', 'file_uploads', 'link_collections',
             'cuestionarios', 'selectors', 'rubrics', 'test_results',
+            'flash_decks',
         ]);
 
         return collect()
@@ -581,6 +592,7 @@ class Actividad extends Model
             ->merge($this->selectors)
             ->merge($this->rubrics)
             ->merge($this->test_results)
+            ->merge($this->flash_decks)
             ->sortBy('pivot.orden');
     }
 

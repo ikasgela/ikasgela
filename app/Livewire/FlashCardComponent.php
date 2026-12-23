@@ -29,10 +29,10 @@ class FlashCardComponent extends Component
     public $orden_vecinos;
 
     #[Reactive]
-    public $rubric_is_editing = false;
+    public $flash_deck_is_editing = false;
 
     #[Reactive]
-    public $rubric_is_qualifying = false;
+    public $flash_deck_is_qualifying = false;
 
     public $is_editing = false;
 
