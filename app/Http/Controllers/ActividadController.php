@@ -177,7 +177,13 @@ class ActividadController extends Controller
     {
         $user = Auth::user();
 
-        if ($user->hasAnyRole(['admin', 'profesor']) || $user->hasRole('alumno') && $actividad->plantilla) {
+        // El alumno solo ve plantillas o su propia instancia (tarea); los otros roles, libremente
+        $tieneTarea = $user->hasRole('alumno') && Tarea::where('user_id', $user->id)
+            ->where('actividad_id', $actividad->id)
+            ->whereNull('deleted_at')
+            ->exists();
+
+        if ($user->hasAnyRole(['admin', 'profesor']) || $actividad->plantilla || $tieneTarea) {
 
             $feedbacks = $actividad->feedbacks()->orderBy('orden')->get();
             $ids = $feedbacks->pluck('id')->toArray();
