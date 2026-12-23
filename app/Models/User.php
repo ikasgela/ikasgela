@@ -337,7 +337,7 @@ class User extends Authenticatable implements MustVerifyEmail, HasLocalePreferen
     public function actividades_archivadas()
     {
         return $this->actividades()
-            ->wherePivotIn('estado', [60, 64]);
+            ->wherePivotIn('estado', [60, 62, 64]);
     }
 
     public function num_actividades_archivadas(?Curso $curso = null)
