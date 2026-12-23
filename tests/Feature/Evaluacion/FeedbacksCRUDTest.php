@@ -471,13 +471,14 @@ class FeedbacksCRUDTest extends TestCase
         $this->assertSame($count + 1, Feedback::count());
     }
 
-    public function testNotAdminNotSave()
+    public function testProfesorNotSave()
     {
-        // Auth
+        // Auth - not_admin (alumno+profesor+tutor) es profesor: puede usar feedbacks.save
         $this->actingAs($this->not_admin);
 
         // Given
         $feedback = Feedback::factory()->make();
+        $count = Feedback::count();
 
         // When
         $response = $this->post(route('feedbacks.save'), [
@@ -488,7 +489,8 @@ class FeedbacksCRUDTest extends TestCase
         ]);
 
         // Then
-        $response->assertForbidden();
+        $response->assertRedirect();
+        $this->assertSame($count + 1, Feedback::count());
     }
 
     public function testNotAuthNotSave()

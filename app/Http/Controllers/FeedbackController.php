@@ -12,7 +12,8 @@ class FeedbackController extends Controller
     public function __construct()
     {
         $this->middleware('auth');
-        $this->middleware('role:admin');
+        // CRUD solo admin; save (vista de revisión) lo comparten profesor y admin
+        $this->middleware('role:admin')->except(['save']);
     }
 
     public function index()
@@ -110,7 +111,7 @@ class FeedbackController extends Controller
         ]);
 
         // Quitar los delimitadores tipo === Comentarios (v1) ===
-        $feedback->mensaje = preg_replace('/\<p\>===.*===\<\/p\>(\\r\\n)*/', '', (string)$feedback->mensaje);
+        $feedback->mensaje = preg_replace('/<p>===.*===<\/p>(\r\n)*/', '', (string)$feedback->mensaje);
 
         $feedback->orden = $feedback->id;
         $feedback->save();

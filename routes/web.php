@@ -542,6 +542,10 @@ Route::group(['prefix' => LaravelLocalization::setLocale(), 'middleware' => ['lo
             Route::post('/actividades/{actividad}/revisar', [ActividadController::class, 'revisar'])
                 ->name('actividades.revisar');
 
+            // Guardar feedback (creación de feedback desde la vista de revisión)
+            Route::post('/feedback_mensaje', [FeedbackController::class, 'save'])
+                ->name('feedbacks.save');
+
             // Descargar los repositorios de un usuario
             Route::post('/intellij_projects/descargar', [IntellijProjectController::class, 'descargar_repos_usuario'])
                 ->name('archivo.descargar');
@@ -690,8 +694,6 @@ Route::group(['prefix' => LaravelLocalization::setLocale(), 'middleware' => ['lo
 
             // CRUD - Feedbacks
             Route::resource('feedbacks', FeedbackController::class);
-            Route::post('/feedback_mensaje', [FeedbackController::class, 'save'])
-                ->name('feedbacks.save');
             Route::get('/feedbacks/{actividad}/create_actividad', [FeedbackController::class, 'create_actividad'])
                 ->name('feedbacks.create_actividad');
 
