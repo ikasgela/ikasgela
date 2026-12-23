@@ -1036,21 +1036,24 @@ class ActividadController extends Controller
 
         $recurso = $recursos->get(request('recurso'));
 
+        $columnas = $recurso->pivot->columnas;
+
         switch (request('accion')) {
             case 'sumar':
-                if ($recurso->pivot->columnas < 12) {
-                    $recurso->pivot->columnas += 1;
+                if ($columnas < 12) {
+                    $columnas += 1;
                 }
                 break;
             case 'restar':
-                if ($recurso->pivot->columnas > 1) {
-                    $recurso->pivot->columnas -= 1;
+                if ($columnas > 1) {
+                    $columnas -= 1;
                 }
                 break;
         }
 
-        $recurso->pivot->save();
-        $recurso->save();
+        // updateExistingPivot dispara pivotUpdated para invalidar la caché de modelo
+        $relacion = Str::plural(Str::snake(class_basename($recurso)));
+        $actividad->{$relacion}()->updateExistingPivot($recurso->id, ['columnas' => $columnas]);
 
         return back();
     }
