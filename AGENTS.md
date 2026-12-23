@@ -1,5 +1,37 @@
 # AGENTS.md — Ikasgela
 
+
+## Base de verdad: store `ikasgela-specs`
+
+Los requisitos funcionales y de dominio de esta aplicación viven en el store standalone
+`ikasgela-specs` (carpeta `../specs/`, registrada en la máquina del agente). La spec manda sobre
+el código nuevo: si una regla no cuadra entre la spec y la implementación, la spec manda
+(actualiza primero la spec con el asistente del store) o se corrige la spec según la realidad.
+
+Specs de los que depende esta aplicación:
+
+- `autenticacion` — registro, login, verificación, bloqueo, impersonación
+- `perfil-y-preferencias` — perfil, notificaciones, export RGPD
+- `estructura-organizativa` — organizaciones, periodos, categorías, grupos, equipos, roles
+- `gestion-de-usuarios` — CRUD de usuarios/admin
+- `curriculo` — cursos, unidades, actividades, plantillas, slugs
+- `asignacion` — asignación a alumno/grupo/equipo
+- `ciclo-de-vida-de-tarea` — máquina de estados, plazos, intentos, JPlag
+- `recursos-de-actividad` — los 12 recursos + pivotes
+- `escritorio-del-alumno` — portada, ejecución de recursos, SEB
+- `panel-del-profesor` — revisión, notas, ampliación, informes
+- `informe-del-tutor` — informes de grupo
+- `evaluacion-y-calificacion` — competencias, milestones, nota y publicación
+- `modelo-de-datos` / `eventos-de-dominio` / `lenguaje-comun` — esquema, eventos, glosario
+
+Comandos:
+
+```bash
+openspec show "autenticacion" --type spec --store ikasgela-specs
+```
+
+---
+
 ## Descripción del proyecto
 
 **Ikasgela** es una plataforma de gestión del aprendizaje (LMS) construida con **Laravel 13** y **PHP 8.5**. Permite a profesores crear cursos con unidades y actividades, asignarlas a alumnos, hacer seguimiento del progreso, evaluar con rúbricas, y gestionar recursos educativos variados.
