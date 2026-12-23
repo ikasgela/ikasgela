@@ -835,9 +835,17 @@ class User extends Authenticatable implements MustVerifyEmail, HasLocalePreferen
 
             // Resolver competencias: Actividad > Unidad > Curso
             // (cualificación/unidad en colgante → null → se omite la actividad)
-            if (!is_null($actividad->qualification_id) && !is_null($actividad->qualification)) {
+            if (!is_null($actividad->qualification_id)) {
+                if (is_null($actividad->qualification)) {
+                    // FK en colgante: la actividad se omite en el cálculo
+                    continue;
+                }
                 $skills = $actividad->qualification->skills;
-            } elseif (!is_null($actividad->unidad?->qualification_id) && !is_null($actividad->unidad?->qualification)) {
+            } elseif (!is_null($actividad->unidad?->qualification_id)) {
+                if (is_null($actividad->unidad?->qualification)) {
+                    // FK en colgante: la actividad se omite en el cálculo
+                    continue;
+                }
                 $skills = $actividad->unidad->qualification->skills;
             } else {
                 $skills = $r->skills_curso;

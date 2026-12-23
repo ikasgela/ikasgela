@@ -130,8 +130,8 @@ class QualificationsCRUDTest extends TestCase
             'skills_seleccionados' => [
                 $skill1->id, $skill2->id
             ],
-            'percentage_' . $skill1->id => 100,
-            'percentage_' . $skill2->id => 50,
+            'percentage_' . $skill1->id => 60,
+            'percentage_' . $skill2->id => 40,
         ];
 
         // When
@@ -328,8 +328,8 @@ class QualificationsCRUDTest extends TestCase
             'skills_seleccionados' => [
                 $skill1->id, $skill2->id
             ],
-            'percentage_' . $skill1->id => 100,
-            'percentage_' . $skill2->id => 50,
+            'percentage_' . $skill1->id => 60,
+            'percentage_' . $skill2->id => 40,
         ];
 
         // When

@@ -93,6 +93,8 @@ class MarkdownTextController extends Controller
     {
         $markdown_text->delete();
 
+        Cache::forget($markdown_text->cacheKey());
+
         return back();
     }
 

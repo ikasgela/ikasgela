@@ -8,6 +8,7 @@ use App\Traits\FiltroCurso;
 use App\Traits\PaginarUltima;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 
 class QualificationController extends Controller
 {
@@ -46,6 +47,7 @@ class QualificationController extends Controller
             'curso_id' => 'required',
             'name' => 'required',
         ]);
+        $this->validarPorcentajes($request);
 
         $qualification = Qualification::create([
             'curso_id' => $request->input('curso_id'),
@@ -90,6 +92,7 @@ class QualificationController extends Controller
             'curso_id' => 'required',
             'name' => 'required',
         ]);
+        $this->validarPorcentajes($request);
 
         $qualification->update([
             'curso_id' => $request->input('curso_id'),
@@ -117,6 +120,34 @@ class QualificationController extends Controller
         $qualification->delete();
 
         return back();
+    }
+
+    /**
+     * R-EVAL-1: cada skill lleva un porcentaje entre 0 y 100 y el conjunto
+     * de porcentajes de la cualificación debe sumar ≈ 100.
+     */
+    private function validarPorcentajes(Request $request): void
+    {
+        $skills = $request->input('skills_seleccionados') ?? [];
+        $total = 0.0;
+        $errors = [];
+
+        foreach ($skills as $skill) {
+            $percentage = $request->input('percentage_' . $skill);
+            if (!is_numeric($percentage) || (float)$percentage < 0 || (float)$percentage > 100) {
+                $errors['percentage_' . $skill] = __('Percentage must be a number between 0 and 100.');
+            } else {
+                $total += (float)$percentage;
+            }
+        }
+
+        if (!empty($skills) && abs($total - 100) > 0.5) {
+            $errors['skills_seleccionados'] = __('The skills percentages must add up to approximately 100.');
+        }
+
+        if (!empty($errors)) {
+            throw ValidationException::withMessages($errors);
+        }
     }
 
     public function reordenar_skills(Request $request, Qualification $qualification)
