@@ -36,6 +36,12 @@
             {{ html()->hidden('filtro_alumnos', 'P') }}
             {{ html()->form()->close() }}
 
+            {{ html()->form('POST', route('profesor.index.filtro'))->open() }}
+            {{ html()->submit(trans_choice('tasks.expired', 2))
+                    ->class(['btn btn-sm mx-1 mb-3', session('profesor_filtro_alumnos') == 'C' ? 'btn-secondary' : 'btn-outline-secondary']) }}
+            {{ html()->hidden('filtro_alumnos', 'C') }}
+            {{ html()->form()->close() }}
+
             <span class="mx-1"></span>
 
             {{ html()->form('POST', route('profesor.index.filtro'))->open() }}

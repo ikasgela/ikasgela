@@ -97,6 +97,12 @@ class ProfesorController extends Controller
                     $alumnos = $alumnos->whereHas('actividades', function ($query) {
                         $query->where('auto_avance', false)->where('estado', 30);
                     });
+                } else if (session('profesor_filtro_alumnos') == 'C') {
+                    $alumnos = $alumnos->whereHas('actividades', function ($query) {
+                        $query->where('auto_avance', false)
+                            ->where('fecha_limite', '<', now())
+                            ->whereNotIn('estado', [30, 40, 60, 61, 64]);
+                    });
                 }
             } else {
                 if (session('profesor_filtro_alumnos') == 'R') {
@@ -106,6 +112,13 @@ class ProfesorController extends Controller
                 } else if (session('profesor_filtro_alumnos') == 'ACT') {
                     $alumnos = $alumnos->whereHas('actividades', function ($query) {
                         $query->where('auto_avance', false)->tag('examen', false)->whereIn('estado', [10, 11, 20, 21]);
+                    });
+                } else if (session('profesor_filtro_alumnos') == 'C') {
+                    $alumnos = $alumnos->whereHas('actividades', function ($query) {
+                        $query->where('auto_avance', false)
+                            ->tag('examen', false)
+                            ->where('fecha_limite', '<', now())
+                            ->whereNotIn('estado', [30, 40, 60, 61, 64]);
                     });
                 }
             }
@@ -420,14 +433,18 @@ class ProfesorController extends Controller
             CacheClear::create(['fecha' => $clon->fecha_limite, 'user_id' => $user->id]);
 
             $asignadas .= "- " . $clon->unidad->nombre . " - " . $clon->nombre . ".\n";
-            $user->actividades()->attach($clon);
+
+            // La tarea nace en estado 10 (o 11 si la plantilla es final)
+            $estado_inicial = $clon->final ? 11 : 10;
+
+            $user->actividades()->attach($clon, ['estado' => $estado_inicial]);
             $user->clearCache();
             $tarea = Tarea::where('user_id', $user->id)->where('actividad_id', $clon->id)->first();
 
             Registro::create([
                 'user_id' => $user->id,
                 'tarea_id' => $tarea->id,
-                'estado' => 10,
+                'estado' => $estado_inicial,
                 'timestamp' => now(),
                 'curso_id' => Auth::user()->curso_actual()->id,
             ]);
@@ -475,14 +492,17 @@ class ProfesorController extends Controller
                 CacheClear::create(['fecha' => $clon->fecha_entrega, 'user_id' => $user->id]);
                 CacheClear::create(['fecha' => $clon->fecha_limite, 'user_id' => $user->id]);
 
-                $user->actividades()->attach($clon);
+                // La tarea nace en estado 10 (o 11 si la plantilla es final)
+                $estado_inicial = $clon->final ? 11 : 10;
+
+                $user->actividades()->attach($clon, ['estado' => $estado_inicial]);
                 $user->clearCache();
                 $tarea = Tarea::where('user_id', $user->id)->where('actividad_id', $clon->id)->first();
 
                 Registro::create([
                     'user_id' => $user->id,
                     'tarea_id' => $tarea->id,
-                    'estado' => 10,
+                    'estado' => $estado_inicial,
                     'timestamp' => now(),
                     'curso_id' => Auth::user()->curso_actual()->id,
                 ]);
