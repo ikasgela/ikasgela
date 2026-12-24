@@ -351,4 +351,4 @@ Usar en todas las validaciones de email en controladores.
   ```
 
 - El repositorio de la app es el directorio `ikasgela/` — **no hacer commits en el repositorio raíz**.
-- La rama principal de desarrollo es `develop`.
+- La rama principal es `master`.
