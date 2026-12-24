@@ -96,6 +96,10 @@ make test           # migrate:fresh --env=testing + paratest (suite completa, ~2
 make coverage       # igual que test pero genera informe HTML en ikasgela/coverage/
 make dusk           # migrate:fresh --seed + tests Dusk (browser, una invocación)
 make assets         # compilar JS para entorno DEV (ver sección Vite más abajo)
+make lint           # Pint --test sobre la app (revisa formato; código de salida 1 si hay divergencias)
+make format         # Pint sobre la app (corrige formato)
+make lint-pkg       # Pint --test sobre el paquete laravel-gitea (cwd /var/www/laravel-gitea)
+make format-pkg     # Pint sobre el paquete laravel-gitea (corrige formato)
 
 # --- Dentro del contenedor ---
 
