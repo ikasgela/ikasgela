@@ -4,8 +4,8 @@ namespace Tests\Unit;
 
 use App\Models\Actividad;
 use App\Models\Category;
-use App\Models\CriteriaGroup;
 use App\Models\Criteria;
+use App\Models\CriteriaGroup;
 use App\Models\Cuestionario;
 use App\Models\Curso;
 use App\Models\File;
@@ -26,6 +26,7 @@ use App\Models\Organization;
 use App\Models\Period;
 use App\Models\Pregunta;
 use App\Models\Qualification;
+use App\Models\Registro;
 use App\Models\Resultado;
 use App\Models\ResultadoCalificaciones;
 use App\Models\Role;
@@ -40,58 +41,55 @@ use App\Models\Unidad;
 use App\Models\User;
 use App\Models\UserExport;
 use App\Models\YoutubeVideo;
-use App\Models\Registro;
 use Carbon\Carbon;
-use Cmgmyr\Messenger\Models\Message;
-use Cmgmyr\Messenger\Models\Participant;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
-use Illuminate\Support\Facades\Storage;
+use Symfony\Component\HttpKernel\Exception\HttpException;
 use Tests\TestCase;
 
 class ModelTest extends TestCase
 {
     use DatabaseTransactions;
 
-    public function setUp(): void
+    protected function setUp(): void
     {
         parent::setUp();
         $this->crearUsuarios();
     }
 
     // ===== Resultado =====
-    public function testResultadoPorcentajeTarea()
+    public function test_resultado_porcentaje_tarea()
     {
-        $r = new Resultado();
+        $r = new Resultado;
         $r->puntos_tarea = 70;
         $r->puntos_totales_tarea = 100;
         $this->assertEquals(70.0, $r->porcentaje_tarea());
     }
 
-    public function testResultadoPorcentajeTareaZero()
+    public function test_resultado_porcentaje_tarea_zero()
     {
-        $r = new Resultado();
+        $r = new Resultado;
         $r->puntos_totales_tarea = 0;
         $this->assertEquals(0, $r->porcentaje_tarea());
     }
 
-    public function testResultadoPorcentajeExamen()
+    public function test_resultado_porcentaje_examen()
     {
-        $r = new Resultado();
+        $r = new Resultado;
         $r->puntos_examen = 50;
         $r->puntos_totales_examen = 100;
         $this->assertEquals(50.0, $r->porcentaje_examen());
     }
 
-    public function testResultadoPorcentajeExamenZero()
+    public function test_resultado_porcentaje_examen_zero()
     {
-        $r = new Resultado();
+        $r = new Resultado;
         $r->puntos_totales_examen = 0;
         $this->assertEquals(0, $r->porcentaje_examen());
     }
 
-    public function testResultadoPorcentajeCompetencia()
+    public function test_resultado_porcentaje_competencia()
     {
-        $r = new Resultado();
+        $r = new Resultado;
         $r->puntos_tarea = 80;
         $r->puntos_totales_tarea = 100;
         $r->puntos_examen = 60;
@@ -104,47 +102,47 @@ class ModelTest extends TestCase
     }
 
     // ===== ResultadoCalificaciones =====
-    public function testResultadoCalificacionesNormalizarNota()
+    public function test_resultado_calificaciones_normalizar_nota()
     {
-        $rc = new ResultadoCalificaciones();
+        $rc = new ResultadoCalificaciones;
         $rango = ['min' => 0, 'max' => 10];
         $this->assertEquals(5.0, $rc->normalizar_nota($rango, 5));
     }
 
-    public function testResultadoCalificacionesNormalizarNotaNull()
+    public function test_resultado_calificaciones_normalizar_nota_null()
     {
-        $rc = new ResultadoCalificaciones();
+        $rc = new ResultadoCalificaciones;
         $this->assertEquals(7, $rc->normalizar_nota(null, 7));
     }
 
-    public function testResultadoCalificacionesNormalizarNotaMaxZero()
+    public function test_resultado_calificaciones_normalizar_nota_max_zero()
     {
-        $rc = new ResultadoCalificaciones();
+        $rc = new ResultadoCalificaciones;
         $rango = ['min' => 0, 'max' => 0];
         $this->assertEquals(5, $rc->normalizar_nota($rango, 5));
     }
 
-    public function testResultadoCalificacionesNotaNumericaNormalizada()
+    public function test_resultado_calificaciones_nota_numerica_normalizada()
     {
-        $rc = new ResultadoCalificaciones();
+        $rc = new ResultadoCalificaciones;
         $rc->nota_numerica = 8;
         $rango = ['min' => 0, 'max' => 10];
         $this->assertEquals(8.0, $rc->nota_numerica_normalizada($rango));
     }
 
-    public function testResultadoCalificacionesNotaFinal()
+    public function test_resultado_calificaciones_nota_final()
     {
-        $rc = new ResultadoCalificaciones();
+        $rc = new ResultadoCalificaciones;
         $rc->nota_numerica = 7;
         $result = $rc->nota_final();
         $this->assertNotNull($result);
     }
 
-    public function testResultadoCalificacionesNotaPublicar()
+    public function test_resultado_calificaciones_nota_publicar()
     {
-        $rc = new ResultadoCalificaciones();
+        $rc = new ResultadoCalificaciones;
         $rc->nota_numerica = 8;
-        $milestone = new Milestone();
+        $milestone = new Milestone;
         $milestone->truncate = false;
         $milestone->decimals = 2;
 
@@ -153,56 +151,56 @@ class ModelTest extends TestCase
     }
 
     // ===== User model =====
-    public function testUserAuthorizeRoles()
+    public function test_user_authorize_roles()
     {
         $this->assertTrue($this->alumno->authorizeRoles(['alumno']));
     }
 
-    public function testUserAuthorizeRolesAborts()
+    public function test_user_authorize_roles_aborts()
     {
-        $this->expectException(\Symfony\Component\HttpKernel\Exception\HttpException::class);
+        $this->expectException(HttpException::class);
         $this->alumno->authorizeRoles(['admin']);
     }
 
-    public function testUserActividadesNuevas()
+    public function test_user_actividades_nuevas()
     {
         $result = $this->alumno->actividades_nuevas();
         $this->assertNotNull($result);
     }
 
-    public function testUserNumActividadesNuevas()
+    public function test_user_num_actividades_nuevas()
     {
         $count = $this->alumno->num_actividades_nuevas();
         $this->assertIsInt($count);
     }
 
-    public function testUserActividadesOcultas()
+    public function test_user_actividades_ocultas()
     {
         $result = $this->alumno->actividades_ocultas();
         $this->assertNotNull($result);
     }
 
-    public function testUserNumActividadesOcultas()
+    public function test_user_num_actividades_ocultas()
     {
         $count = $this->alumno->num_actividades_ocultas();
         $this->assertIsInt($count);
     }
 
     // ===== Unidad model =====
-    public function testUnidadQualification()
+    public function test_unidad_qualification()
     {
         $unidad = Unidad::factory()->create();
         $this->assertNull($unidad->qualification);
     }
 
-    public function testUnidadNumActividades()
+    public function test_unidad_num_actividades()
     {
         $unidad = Unidad::factory()->create();
         $count = $unidad->num_actividades('obligatoria');
         $this->assertEquals(0, $count);
     }
 
-    public function testUnidadPuntos()
+    public function test_unidad_puntos()
     {
         $unidad = Unidad::factory()->create();
         $puntos = $unidad->puntos();
@@ -210,26 +208,26 @@ class ModelTest extends TestCase
     }
 
     // ===== Tarea model =====
-    public function testTareaRegistros()
+    public function test_tarea_registros()
     {
         $tarea = Tarea::factory()->create();
         $this->assertNotNull($tarea->registros());
     }
 
-    public function testTareaJplags()
+    public function test_tarea_jplags()
     {
         $tarea = Tarea::factory()->create();
         $this->assertNotNull($tarea->jplags());
     }
 
-    public function testTareaTiempoDedicadoNull()
+    public function test_tarea_tiempo_dedicado_null()
     {
         $tarea = Tarea::factory()->create();
         $result = $tarea->tiempoDedicado();
         $this->assertNotNull($result); // returns 'Unknown' when no registros
     }
 
-    public function testTareaArchiveFiles()
+    public function test_tarea_archive_files()
     {
         $actividad = Actividad::factory()->create();
         $tarea = Tarea::factory()->create(['actividad_id' => $actividad->id]);
@@ -238,7 +236,7 @@ class ModelTest extends TestCase
         $this->assertTrue(true);
     }
 
-    public function testTareaTiempoDedicadoConSoloAceptada()
+    public function test_tarea_tiempo_dedicado_con_solo_aceptada()
     {
         $tarea = Tarea::factory()->create();
         Registro::factory()->create(['tarea_id' => $tarea->id, 'estado' => 20]);
@@ -247,7 +245,7 @@ class ModelTest extends TestCase
         $this->assertIsString($result);
     }
 
-    public function testTareaTiempoDedicadoConAceptadaYEnviada()
+    public function test_tarea_tiempo_dedicado_con_aceptada_y_enviada()
     {
         $tarea = Tarea::factory()->create();
         Registro::factory()->create(['tarea_id' => $tarea->id, 'estado' => 20, 'timestamp' => Carbon::now()->subMinutes(10)]);
@@ -257,7 +255,7 @@ class ModelTest extends TestCase
         $this->assertIsString($result);
     }
 
-    public function testTareaArchiveFilesConFicheros()
+    public function test_tarea_archive_files_con_ficheros()
     {
         $actividad = Actividad::factory()->create();
         $tarea = Tarea::factory()->create(['actividad_id' => $actividad->id]);
@@ -271,21 +269,21 @@ class ModelTest extends TestCase
     }
 
     // ===== Category model =====
-    public function testCategoryPrettyName()
+    public function test_category_pretty_name()
     {
         $category = Category::factory()->create();
         $name = $category->pretty_name;
         $this->assertStringContainsString($category->name, $name);
     }
 
-    public function testCategoryCursos()
+    public function test_category_cursos()
     {
         $category = Category::factory()->create();
         $this->assertNotNull($category->cursos());
     }
 
     // ===== CriteriaGroup model =====
-    public function testCriteriaGroupGetTotalAttribute()
+    public function test_criteria_group_get_total_attribute()
     {
         $rubric = Rubric::factory()->create();
         $group = CriteriaGroup::factory()->create(['rubric_id' => $rubric->id]);
@@ -298,14 +296,14 @@ class ModelTest extends TestCase
     }
 
     // ===== Milestone model =====
-    public function testMilestoneFullName()
+    public function test_milestone_full_name()
     {
         $milestone = Milestone::factory()->create();
         $full_name = $milestone->full_name;
         $this->assertStringContainsString($milestone->name, $full_name);
     }
 
-    public function testMilestoneCacheKey()
+    public function test_milestone_cache_key()
     {
         $milestone = Milestone::factory()->create();
         $cache_key = $milestone->cache_key;
@@ -313,84 +311,84 @@ class ModelTest extends TestCase
     }
 
     // ===== Organization model =====
-    public function testOrganizationFullName()
+    public function test_organization_full_name()
     {
         $org = Organization::factory()->create();
         $this->assertEquals($org->name, $org->full_name);
     }
 
-    public function testOrganizationUsers()
+    public function test_organization_users()
     {
         $org = Organization::factory()->create();
         $this->assertNotNull($org->users());
     }
 
-    public function testOrganizationIsRegistrationOpen()
+    public function test_organization_is_registration_open()
     {
         $org = Organization::factory()->create(['registration_open' => true, 'seats' => 5]);
         $this->assertTrue($org->isRegistrationOpen());
     }
 
-    public function testOrganizationIsRegistrationClosed()
+    public function test_organization_is_registration_closed()
     {
         $org = Organization::factory()->create(['registration_open' => false, 'seats' => 5]);
         $this->assertFalse($org->isRegistrationOpen());
     }
 
     // ===== Period model =====
-    public function testPeriodGroups()
+    public function test_period_groups()
     {
         $period = Period::factory()->create();
         $this->assertNotNull($period->groups());
     }
 
     // ===== Group model =====
-    public function testGroupTeams()
+    public function test_group_teams()
     {
         $group = Group::factory()->create();
         $this->assertNotNull($group->teams());
     }
 
     // ===== Team model =====
-    public function testTeamFullName()
+    public function test_team_full_name()
     {
         $team = Team::factory()->create();
         $this->assertNotNull($team->full_name);
     }
 
-    public function testTeamPrettyName()
+    public function test_team_pretty_name()
     {
         $team = Team::factory()->create();
         $this->assertNotNull($team->pretty_name);
     }
 
     // ===== Skill model =====
-    public function testSkillFullName()
+    public function test_skill_full_name()
     {
         $skill = Skill::factory()->create();
         $this->assertNotNull($skill->full_name);
     }
 
     // ===== Qualification model =====
-    public function testQualificationFullName()
+    public function test_qualification_full_name()
     {
         $qualification = Qualification::factory()->create();
         $this->assertNotNull($qualification->full_name);
     }
 
-    public function testQualificationActividades()
+    public function test_qualification_actividades()
     {
         $qualification = Qualification::factory()->create();
         $this->assertNotNull($qualification->actividades());
     }
 
-    public function testQualificationUnidades()
+    public function test_qualification_unidades()
     {
         $qualification = Qualification::factory()->create();
         $this->assertNotNull($qualification->unidades());
     }
 
-    public function testQualificationPlantilla()
+    public function test_qualification_plantilla()
     {
         $qualification = Qualification::factory()->create();
         // plantilla() is a query scope, not an attribute accessor
@@ -399,77 +397,77 @@ class ModelTest extends TestCase
     }
 
     // ===== Curso model =====
-    public function testCursoSafeExam()
+    public function test_curso_safe_exam()
     {
         $curso = Curso::factory()->create();
         $this->assertNotNull($curso->safe_exam());
     }
 
-    public function testCursoProfesores()
+    public function test_curso_profesores()
     {
         $curso = Curso::factory()->create();
         $this->assertNotNull($curso->profesores());
     }
 
-    public function testCursoIntellijProjects()
+    public function test_curso_intellij_projects()
     {
         $curso = Curso::factory()->create();
         $this->assertNotNull($curso->intellij_projects());
     }
 
-    public function testCursoYoutubeVideos()
+    public function test_curso_youtube_videos()
     {
         $curso = Curso::factory()->create();
         $this->assertNotNull($curso->youtube_videos());
     }
 
-    public function testCursoMarkdownTexts()
+    public function test_curso_markdown_texts()
     {
         $curso = Curso::factory()->create();
         $this->assertNotNull($curso->markdown_texts());
     }
 
     // ===== File model =====
-    public function testFileSizeInKb()
+    public function test_file_size_in_kb()
     {
         $file = File::factory()->create(['size' => 2048]);
         $this->assertEquals('2.00', $file->size_in_kb);
     }
 
-    public function testFileUploadedTime()
+    public function test_file_uploaded_time()
     {
         $file = File::factory()->create();
         $this->assertNotNull($file->uploaded_time);
     }
 
     // ===== FileResource model =====
-    public function testFileResourceActividades()
+    public function test_file_resource_actividades()
     {
         $resource = FileResource::factory()->create();
         $this->assertNotNull($resource->actividades());
     }
 
-    public function testFileResourceCurso()
+    public function test_file_resource_curso()
     {
         $resource = FileResource::factory()->create();
         $this->assertNotNull($resource->curso);
     }
 
     // ===== FileUpload model =====
-    public function testFileUploadActividades()
+    public function test_file_upload_actividades()
     {
         $resource = FileUpload::factory()->create();
         $this->assertNotNull($resource->actividades());
     }
 
-    public function testFileUploadCurso()
+    public function test_file_upload_curso()
     {
         $resource = FileUpload::factory()->create();
         $this->assertNotNull($resource->curso);
     }
 
     // ===== FlashCard model =====
-    public function testFlashCardFlashDeck()
+    public function test_flash_card_flash_deck()
     {
         $deck = FlashDeck::factory()->create();
         $card = FlashCard::factory()->create(['flash_deck_id' => $deck->id]);
@@ -477,20 +475,20 @@ class ModelTest extends TestCase
     }
 
     // ===== FlashDeck model =====
-    public function testFlashDeckActividades()
+    public function test_flash_deck_actividades()
     {
         $deck = FlashDeck::factory()->create();
         $this->assertNotNull($deck->actividades());
     }
 
-    public function testFlashDeckCurso()
+    public function test_flash_deck_curso()
     {
         $deck = FlashDeck::factory()->create();
         $this->assertNotNull($deck->curso);
     }
 
     // ===== Hilo model =====
-    public function testHiloCurso()
+    public function test_hilo_curso()
     {
         $curso = Curso::factory()->create();
         $hilo = Hilo::create([
@@ -502,7 +500,7 @@ class ModelTest extends TestCase
     }
 
     // ===== Item model =====
-    public function testItemPlantilla()
+    public function test_item_plantilla()
     {
         $item = Item::factory()->create();
         // plantilla() is a query scope, not an attribute accessor
@@ -510,7 +508,7 @@ class ModelTest extends TestCase
     }
 
     // ===== JPlag model =====
-    public function testJPlagTarea()
+    public function test_j_plag_tarea()
     {
         $tarea = Tarea::factory()->create();
         $jplag = JPlag::factory()->create(['tarea_id' => $tarea->id]);
@@ -518,7 +516,7 @@ class ModelTest extends TestCase
     }
 
     // ===== Link model =====
-    public function testLinkLinkCollection()
+    public function test_link_link_collection()
     {
         $collection = LinkCollection::factory()->create();
         $link = Link::factory()->create(['link_collection_id' => $collection->id]);
@@ -526,26 +524,26 @@ class ModelTest extends TestCase
     }
 
     // ===== LinkCollection model =====
-    public function testLinkCollectionActividades()
+    public function test_link_collection_actividades()
     {
         $collection = LinkCollection::factory()->create();
         $this->assertNotNull($collection->actividades());
     }
 
-    public function testLinkCollectionCurso()
+    public function test_link_collection_curso()
     {
         $collection = LinkCollection::factory()->create();
         $this->assertNotNull($collection->curso);
     }
 
     // ===== MarkdownText model =====
-    public function testMarkdownTextActividades()
+    public function test_markdown_text_actividades()
     {
         $md = MarkdownText::factory()->create();
         $this->assertNotNull($md->actividades());
     }
 
-    public function testMarkdownTextCurso()
+    public function test_markdown_text_curso()
     {
         $curso = Curso::factory()->create();
         $md = MarkdownText::factory()->create(['curso_id' => $curso->id]);
@@ -553,7 +551,7 @@ class ModelTest extends TestCase
     }
 
     // ===== Pregunta model =====
-    public function testPreguntaPlantilla()
+    public function test_pregunta_plantilla()
     {
         $cuestionario = Cuestionario::factory()->create();
         $pregunta = Pregunta::factory()->create(['cuestionario_id' => $cuestionario->id]);
@@ -562,7 +560,7 @@ class ModelTest extends TestCase
     }
 
     // ===== Criteria model =====
-    public function testCriteriaPlantilla()
+    public function test_criteria_plantilla()
     {
         $group = CriteriaGroup::factory()->create();
         $criteria = Criteria::factory()->create(['criteria_group_id' => $group->id]);
@@ -571,34 +569,34 @@ class ModelTest extends TestCase
     }
 
     // ===== Qualification model (continued) =====
-    public function testQualificationPivoteRelation()
+    public function test_qualification_pivote_relation()
     {
         $qualification = Qualification::factory()->create();
         $this->assertNotNull($qualification->actividades());
     }
 
     // ===== Role model =====
-    public function testRoleUsers()
+    public function test_role_users()
     {
         $role = Role::factory()->create();
         $this->assertNotNull($role->users());
     }
 
     // ===== Rubric model =====
-    public function testRubricActividades()
+    public function test_rubric_actividades()
     {
         $rubric = Rubric::factory()->create();
         $this->assertNotNull($rubric->actividades());
     }
 
-    public function testRubricCurso()
+    public function test_rubric_curso()
     {
         $rubric = Rubric::factory()->create();
         $this->assertNotNull($rubric->curso);
     }
 
     // ===== RuleGroup model =====
-    public function testRuleGroupActividad()
+    public function test_rule_group_actividad()
     {
         $actividad = Actividad::factory()->create();
         $ruleGroup = RuleGroup::factory()->create(['resultado' => $actividad->id]);
@@ -606,39 +604,39 @@ class ModelTest extends TestCase
     }
 
     // ===== Selector model =====
-    public function testSelectorActividades()
+    public function test_selector_actividades()
     {
         $selector = Selector::factory()->create();
         $this->assertNotNull($selector->actividades());
     }
 
-    public function testSelectorCurso()
+    public function test_selector_curso()
     {
         $selector = Selector::factory()->create();
         $this->assertNotNull($selector->curso);
     }
 
     // ===== TestResult model =====
-    public function testTestResultActividades()
+    public function test_test_result_actividades()
     {
         $testResult = TestResult::factory()->create();
         $this->assertNotNull($testResult->actividades());
     }
 
-    public function testTestResultCurso()
+    public function test_test_result_curso()
     {
         $testResult = TestResult::factory()->create();
         $this->assertNotNull($testResult->curso);
     }
 
     // ===== YoutubeVideo model =====
-    public function testYoutubeVideoActividades()
+    public function test_youtube_video_actividades()
     {
         $video = YoutubeVideo::factory()->create();
         $this->assertNotNull($video->actividades());
     }
 
-    public function testYoutubeVideoCurso()
+    public function test_youtube_video_curso()
     {
         $curso = Curso::factory()->create();
         $video = YoutubeVideo::factory()->create(['curso_id' => $curso->id]);
@@ -646,41 +644,41 @@ class ModelTest extends TestCase
     }
 
     // ===== UserExport model =====
-    public function testUserExportUser()
+    public function test_user_export_user()
     {
         $user = User::factory()->create();
-        $export = \App\Models\UserExport::create(['user_id' => $user->id]);
+        $export = UserExport::create(['user_id' => $user->id]);
         $this->assertEquals($user->id, $export->user->id);
     }
 
     // ===== Cuestionario model =====
-    public function testCuestionarioActividades()
+    public function test_cuestionario_actividades()
     {
         $cuestionario = Cuestionario::factory()->create();
         $this->assertNotNull($cuestionario->actividades());
     }
 
-    public function testCuestionarioCurso()
+    public function test_cuestionario_curso()
     {
         $cuestionario = Cuestionario::factory()->create();
         $this->assertNotNull($cuestionario->curso);
     }
 
     // ===== Actividad model =====
-    public function testActividadQualification()
+    public function test_actividad_qualification()
     {
         $actividad = Actividad::factory()->create();
         $this->assertNull($actividad->qualification);
     }
 
-    public function testActividadSetCloneableRelations()
+    public function test_actividad_set_cloneable_relations()
     {
         $actividad = Actividad::factory()->create();
         $actividad->setCloneableRelations(['file_resources']);
         $this->assertTrue(true); // Just ensure no exception is thrown
     }
 
-    public function testActividadGetIsAvailableAttribute()
+    public function test_actividad_get_is_available_attribute()
     {
         $actividad = Actividad::factory()->create(['fecha_disponibilidad' => now()->subDay()]);
         $this->assertTrue($actividad->is_available);
@@ -692,27 +690,27 @@ class ModelTest extends TestCase
         $this->assertFalse($actividad3->is_available);
     }
 
-    public function testActividadAmpliarPlazo()
+    public function test_actividad_ampliar_plazo()
     {
         $actividad = Actividad::factory()->create();
         $actividad->ampliarPlazo(5);
         $this->assertNotNull($actividad->fresh()->fecha_entrega);
     }
 
-    public function testActividadTeams()
+    public function test_actividad_teams()
     {
         $actividad = Actividad::factory()->create();
         $this->assertNotNull($actividad->teams());
     }
 
-    public function testActividadEnvioPermitido()
+    public function test_actividad_envio_permitido()
     {
         $actividad = Actividad::factory()->create();
         $this->assertTrue($actividad->envioPermitido());
     }
 
     // ===== Tarea model =====
-    public function testTareaGetIsCompletadaAttribute()
+    public function test_tarea_get_is_completada_attribute()
     {
         $tarea = Tarea::factory()->create(['estado' => 40]);
         $this->assertTrue($tarea->is_completada);
@@ -721,7 +719,7 @@ class ModelTest extends TestCase
         $this->assertFalse($tarea2->is_completada);
     }
 
-    public function testTareaGetIsCompletadaArchivadaAttribute()
+    public function test_tarea_get_is_completada_archivada_attribute()
     {
         $tarea = Tarea::factory()->create(['estado' => 62]);
         $this->assertTrue($tarea->is_completada_archivada);
@@ -730,7 +728,7 @@ class ModelTest extends TestCase
         $this->assertFalse($tarea2->is_completada_archivada);
     }
 
-    public function testTareaGetIsEnviadaAttribute()
+    public function test_tarea_get_is_enviada_attribute()
     {
         $tarea = Tarea::factory()->create(['estado' => 30]);
         $this->assertTrue($tarea->is_enviada);
@@ -740,128 +738,128 @@ class ModelTest extends TestCase
     }
 
     // ===== Curso model relations =====
-    public function testCursoCuestionarios()
+    public function test_curso_cuestionarios()
     {
         $curso = Curso::factory()->create();
         $this->assertNotNull($curso->cuestionarios());
     }
 
-    public function testCursoPreguntas()
+    public function test_curso_preguntas()
     {
         $curso = Curso::factory()->create();
         $this->assertNotNull($curso->preguntas());
     }
 
-    public function testCursoItems()
+    public function test_curso_items()
     {
         $curso = Curso::factory()->create();
         $this->assertNotNull($curso->items());
     }
 
-    public function testCursoRubrics()
+    public function test_curso_rubrics()
     {
         $curso = Curso::factory()->create();
         $this->assertNotNull($curso->rubrics());
     }
 
-    public function testCursoCriteriaGroups()
+    public function test_curso_criteria_groups()
     {
         $curso = Curso::factory()->create();
         $this->assertNotNull($curso->criteria_groups());
     }
 
-    public function testCursoCriterias()
+    public function test_curso_criterias()
     {
         $curso = Curso::factory()->create();
         $this->assertNotNull($curso->criterias());
     }
 
-    public function testCursoFlashDecks()
+    public function test_curso_flash_decks()
     {
         $curso = Curso::factory()->create();
         $this->assertNotNull($curso->flash_decks());
     }
 
-    public function testCursoFlashCards()
+    public function test_curso_flash_cards()
     {
         $curso = Curso::factory()->create();
         $this->assertNotNull($curso->flash_cards());
     }
 
-    public function testCursoFileUploads()
+    public function test_curso_file_uploads()
     {
         $curso = Curso::factory()->create();
         $this->assertNotNull($curso->file_uploads());
     }
 
-    public function testCursoFileResources()
+    public function test_curso_file_resources()
     {
         $curso = Curso::factory()->create();
         $this->assertNotNull($curso->file_resources());
     }
 
-    public function testCursoFileResourcesFiles()
+    public function test_curso_file_resources_files()
     {
         $curso = Curso::factory()->create();
         $this->assertNotNull($curso->file_resources_files());
     }
 
-    public function testCursoFileUploadsFiles()
+    public function test_curso_file_uploads_files()
     {
         $curso = Curso::factory()->create();
         $this->assertNotNull($curso->file_uploads_files());
     }
 
-    public function testCursoLinkCollections()
+    public function test_curso_link_collections()
     {
         $curso = Curso::factory()->create();
         $this->assertNotNull($curso->link_collections());
     }
 
-    public function testCursoLinkCollectionsLinks()
+    public function test_curso_link_collections_links()
     {
         $curso = Curso::factory()->create();
         $this->assertNotNull($curso->link_collections_links());
     }
 
-    public function testCursoSelectors()
+    public function test_curso_selectors()
     {
         $curso = Curso::factory()->create();
         $this->assertNotNull($curso->selectors());
     }
 
-    public function testCursoRuleGroups()
+    public function test_curso_rule_groups()
     {
         $curso = Curso::factory()->create();
         $this->assertNotNull($curso->rule_groups());
     }
 
-    public function testCursoRules()
+    public function test_curso_rules()
     {
         $curso = Curso::factory()->create();
         $this->assertNotNull($curso->rules());
     }
 
-    public function testCursoGroups()
+    public function test_curso_groups()
     {
         $curso = Curso::factory()->create();
         $this->assertNotNull($curso->groups());
     }
 
-    public function testCursoTestResults()
+    public function test_curso_test_results()
     {
         $curso = Curso::factory()->create();
         $this->assertNotNull($curso->test_results());
     }
 
-    public function testCursoTokenValido()
+    public function test_curso_token_valido()
     {
         $curso = Curso::factory()->create();
         $result = $curso->token_valido();
         $this->assertTrue(is_bool($result));
     }
 
-    public function testCursoRecuentoCaducadas()
+    public function test_curso_recuento_caducadas()
     {
         $curso = Curso::factory()->create();
         $result = $curso->recuento_caducadas();
@@ -869,119 +867,119 @@ class ModelTest extends TestCase
     }
 
     // ===== User model additional methods =====
-    public function testUserActividadesAceptadas()
+    public function test_user_actividades_aceptadas()
     {
         $user = User::factory()->create();
         $this->assertNotNull($user->actividades_aceptadas());
     }
 
-    public function testUserActividadesCaducadas()
+    public function test_user_actividades_caducadas()
     {
         $user = User::factory()->create();
         $this->assertNotNull($user->actividades_caducadas());
     }
 
-    public function testUserActividadesAsignadas()
+    public function test_user_actividades_asignadas()
     {
         $user = User::factory()->create();
         $this->assertNotNull($user->actividades_asignadas());
     }
 
-    public function testUserActividadesExamen()
+    public function test_user_actividades_examen()
     {
         $user = User::factory()->create();
         $this->assertNotNull($user->actividades_examen());
     }
 
-    public function testUserRegistros()
+    public function test_user_registros()
     {
         $user = User::factory()->create();
         $this->assertNotNull($user->registros());
     }
 
-    public function testUserTeams()
+    public function test_user_teams()
     {
         $user = User::factory()->create();
         $this->assertNotNull($user->teams());
     }
 
-    public function testUserCanImpersonate()
+    public function test_user_can_impersonate()
     {
         $this->crearUsuarios();
         $this->assertFalse($this->alumno->canImpersonate());
         $this->assertTrue($this->admin->canImpersonate());
     }
 
-    public function testUserActividadesEnviadas()
+    public function test_user_actividades_enviadas()
     {
         $user = User::factory()->create();
         $this->actingAs($user);
         $this->assertNotNull($user->actividades_enviadas());
     }
 
-    public function testUserActividadesEnviadasNoAutoAvance()
+    public function test_user_actividades_enviadas_no_auto_avance()
     {
         $user = User::factory()->create();
         $this->actingAs($user);
         $this->assertNotNull($user->actividades_enviadas_noautoavance());
     }
 
-    public function testUserActividadesEnviadasNoAutoAvanceNoExamen()
+    public function test_user_actividades_enviadas_no_auto_avance_no_examen()
     {
         $user = User::factory()->create();
         $this->actingAs($user);
         $this->assertNotNull($user->actividades_enviadas_noautoavance_noexamen());
     }
 
-    public function testUserActividadesEnviadasNoAutoAvanceExamen()
+    public function test_user_actividades_enviadas_no_auto_avance_examen()
     {
         $user = User::factory()->create();
         $this->actingAs($user);
         $this->assertNotNull($user->actividades_enviadas_noautoavance_examen());
     }
 
-    public function testUserActividadesRevisadas()
+    public function test_user_actividades_revisadas()
     {
         $user = User::factory()->create();
         $this->actingAs($user);
         $this->assertNotNull($user->actividades_revisadas());
     }
 
-    public function testUserActividadesSinCompletar()
+    public function test_user_actividades_sin_completar()
     {
         $user = User::factory()->create();
         $this->actingAs($user);
         $this->assertNotNull($user->actividades_sin_completar());
     }
 
-    public function testUserActividadesEnCursoSeb()
+    public function test_user_actividades_en_curso_seb()
     {
         $user = User::factory()->create();
         $this->actingAs($user);
         $this->assertNotNull($user->actividades_en_curso_seb());
     }
 
-    public function testUserActividadesEnviadasSeb()
+    public function test_user_actividades_enviadas_seb()
     {
         $user = User::factory()->create();
         $this->actingAs($user);
         $this->assertNotNull($user->actividades_enviadas_seb());
     }
 
-    public function testUserActividadesEnCursoEnviadas()
+    public function test_user_actividades_en_curso_enviadas()
     {
         $user = User::factory()->create();
         $this->actingAs($user);
         $this->assertNotNull($user->actividades_en_curso_enviadas());
     }
 
-    public function testUserCacheClears()
+    public function test_user_cache_clears()
     {
         $user = User::factory()->create();
         $this->assertNotNull($user->cache_clears());
     }
 
-    public function testUserSiguienteActividad()
+    public function test_user_siguiente_actividad()
     {
         $user = User::factory()->create();
         $this->actingAs($user);
@@ -989,7 +987,7 @@ class ModelTest extends TestCase
         $this->assertTrue($result === null || $result instanceof Actividad);
     }
 
-    public function testUserNumActividadesAceptadas()
+    public function test_user_num_actividades_aceptadas()
     {
         $user = User::factory()->create();
         $this->actingAs($user);
@@ -997,7 +995,7 @@ class ModelTest extends TestCase
         $this->assertIsInt($result);
     }
 
-    public function testUserNumActividadesCaducadas()
+    public function test_user_num_actividades_caducadas()
     {
         $user = User::factory()->create();
         $this->actingAs($user);
@@ -1005,7 +1003,7 @@ class ModelTest extends TestCase
         $this->assertIsInt($result);
     }
 
-    public function testUserNumActividadesEnCurso()
+    public function test_user_num_actividades_en_curso()
     {
         $user = User::factory()->create();
         $this->actingAs($user);
@@ -1013,7 +1011,7 @@ class ModelTest extends TestCase
         $this->assertIsInt($result);
     }
 
-    public function testUserNumActividadesEnCursoAutoAvance()
+    public function test_user_num_actividades_en_curso_auto_avance()
     {
         $user = User::factory()->create();
         $this->actingAs($user);
@@ -1021,7 +1019,7 @@ class ModelTest extends TestCase
         $this->assertIsInt($result);
     }
 
-    public function testUserNumActividadesEnCursoEnviadas()
+    public function test_user_num_actividades_en_curso_enviadas()
     {
         $user = User::factory()->create();
         $this->actingAs($user);
@@ -1029,7 +1027,7 @@ class ModelTest extends TestCase
         $this->assertIsInt($result);
     }
 
-    public function testUserNumActividadesEnCursoSeb()
+    public function test_user_num_actividades_en_curso_seb()
     {
         $user = User::factory()->create();
         $this->actingAs($user);
@@ -1037,7 +1035,7 @@ class ModelTest extends TestCase
         $this->assertIsInt($result);
     }
 
-    public function testUserNumActividadesEnviadasNoAutoAvance()
+    public function test_user_num_actividades_enviadas_no_auto_avance()
     {
         $user = User::factory()->create();
         $this->actingAs($user);
@@ -1045,7 +1043,7 @@ class ModelTest extends TestCase
         $this->assertIsInt($result);
     }
 
-    public function testUserNumActividadesEnviadasNoAutoAvanceExamen()
+    public function test_user_num_actividades_enviadas_no_auto_avance_examen()
     {
         $user = User::factory()->create();
         $this->actingAs($user);
@@ -1053,7 +1051,7 @@ class ModelTest extends TestCase
         $this->assertIsInt($result);
     }
 
-    public function testUserNumActividadesEnviadasNoAutoAvanceNoExamen()
+    public function test_user_num_actividades_enviadas_no_auto_avance_no_examen()
     {
         $user = User::factory()->create();
         $this->actingAs($user);
@@ -1061,7 +1059,7 @@ class ModelTest extends TestCase
         $this->assertIsInt($result);
     }
 
-    public function testUserNumActividadesEnviadasSeb()
+    public function test_user_num_actividades_enviadas_seb()
     {
         $user = User::factory()->create();
         $this->actingAs($user);
@@ -1069,7 +1067,7 @@ class ModelTest extends TestCase
         $this->assertIsInt($result);
     }
 
-    public function testUserNumActividadesRevisadas()
+    public function test_user_num_actividades_revisadas()
     {
         $user = User::factory()->create();
         $this->actingAs($user);
@@ -1077,7 +1075,7 @@ class ModelTest extends TestCase
         $this->assertIsInt($result);
     }
 
-    public function testUserNumActividadesSinCompletar()
+    public function test_user_num_actividades_sin_completar()
     {
         $user = User::factory()->create();
         $this->actingAs($user);
@@ -1085,7 +1083,7 @@ class ModelTest extends TestCase
         $this->assertIsInt($result);
     }
 
-    public function testUserNumActividadesArchivadas()
+    public function test_user_num_actividades_archivadas()
     {
         $user = User::factory()->create();
         $this->actingAs($user);
@@ -1093,16 +1091,16 @@ class ModelTest extends TestCase
         $this->assertIsInt($result);
     }
 
-    public function testUserNumActividades_archivadas_num_archivadas()
+    public function test_user_num_actividades_archivadas_num_archivadas()
     {
         $user = User::factory()->create();
         // num_archivadas requires $etiqueta and $unidad args
-        $unidad = \App\Models\Unidad::factory()->create();
+        $unidad = Unidad::factory()->create();
         $result = $user->num_archivadas('base', $unidad->id);
         $this->assertIsInt($result);
     }
 
-    public function testUserNumActividadesCompletadas()
+    public function test_user_num_actividades_completadas()
     {
         $user = User::factory()->create();
         $curso = Curso::factory()->create();
@@ -1112,7 +1110,7 @@ class ModelTest extends TestCase
         $this->assertIsInt($result);
     }
 
-    public function testUserPuntuacionActividadesEnCursoExamen()
+    public function test_user_puntuacion_actividades_en_curso_examen()
     {
         $user = User::factory()->create();
         $this->actingAs($user);
@@ -1121,7 +1119,7 @@ class ModelTest extends TestCase
     }
 
     // ===== Pivote methods =====
-    public function testCuestionarioPivote()
+    public function test_cuestionario_pivote()
     {
         $actividad = Actividad::factory()->create();
         $cuestionario = Cuestionario::factory()->create();
@@ -1131,7 +1129,7 @@ class ModelTest extends TestCase
         $this->assertNotNull($pivot);
     }
 
-    public function testFlashDeckPivote()
+    public function test_flash_deck_pivote()
     {
         // FlashDeck::pivote() has a bug: uses $actividad->rubrics() instead of flash_decks()
         // Skip pivot test for FlashDeck; test that the method exists instead
@@ -1139,7 +1137,7 @@ class ModelTest extends TestCase
         $this->assertTrue(method_exists($flashDeck, 'pivote'));
     }
 
-    public function testMarkdownTextPivote()
+    public function test_markdown_text_pivote()
     {
         $actividad = Actividad::factory()->create();
         $md = MarkdownText::factory()->create();
@@ -1149,7 +1147,7 @@ class ModelTest extends TestCase
         $this->assertNotNull($pivot);
     }
 
-    public function testRubricPivote()
+    public function test_rubric_pivote()
     {
         $actividad = Actividad::factory()->create();
         $rubric = Rubric::factory()->create();
@@ -1159,7 +1157,7 @@ class ModelTest extends TestCase
         $this->assertNotNull($pivot);
     }
 
-    public function testSelectorPivote()
+    public function test_selector_pivote()
     {
         $actividad = Actividad::factory()->create();
         $selector = Selector::factory()->create();
@@ -1170,14 +1168,14 @@ class ModelTest extends TestCase
     }
 
     // ===== JPlag::match =====
-    public function testJPlagMatch()
+    public function test_j_plag_match()
     {
         $jplag = JPlag::factory()->create();
         $this->assertNotNull($jplag->match());
     }
 
     // ===== Etiquetas::hasEtiquetas =====
-    public function testEtiquetasHasEtiquetas()
+    public function test_etiquetas_has_etiquetas()
     {
         $actividad = Actividad::factory()->create(['tags' => 'php,laravel']);
         $this->assertTrue($actividad->hasEtiquetas(['php']));
@@ -1186,7 +1184,7 @@ class ModelTest extends TestCase
     }
 
     // ===== Etiquetas::removeEtiqueta =====
-    public function testEtiquetasRemoveEtiqueta()
+    public function test_etiquetas_remove_etiqueta()
     {
         $actividad = Actividad::factory()->create(['tags' => 'php,laravel,symfony']);
 
@@ -1198,7 +1196,7 @@ class ModelTest extends TestCase
     }
 
     // ===== Etiquetas::addEtiqueta — no añade entradas vacías =====
-    public function testEtiquetasAddEtiquetaSinVacios()
+    public function test_etiquetas_add_etiqueta_sin_vacios()
     {
         $actividad = Actividad::factory()->create(['tags' => '']);
 
@@ -1207,7 +1205,7 @@ class ModelTest extends TestCase
     }
 
     // ===== Scope methods via query builder =====
-    public function testCriteriaScopePlantilla()
+    public function test_criteria_scope_plantilla()
     {
         $group = CriteriaGroup::factory()->create();
         Criteria::factory()->create(['criteria_group_id' => $group->id]);
@@ -1215,7 +1213,7 @@ class ModelTest extends TestCase
         $this->assertNotNull($result);
     }
 
-    public function testPreguntaScopePlantilla()
+    public function test_pregunta_scope_plantilla()
     {
         $cuestionario = Cuestionario::factory()->create(['plantilla' => true]);
         Pregunta::factory()->create(['cuestionario_id' => $cuestionario->id]);
@@ -1224,59 +1222,59 @@ class ModelTest extends TestCase
     }
 
     // ===== Tarea::cursoActual scope =====
-    public function testTareaScopeCursoActual()
+    public function test_tarea_scope_curso_actual()
     {
         $result = Tarea::cursoActual()->get();
         $this->assertNotNull($result);
     }
 
     // ===== User scopes =====
-    public function testUserScopeOrganizacionActual()
+    public function test_user_scope_organizacion_actual()
     {
         $result = User::organizacionActual()->get();
         $this->assertNotNull($result);
     }
 
-    public function testUserScopeRolAdmin()
+    public function test_user_scope_rol_admin()
     {
         $result = User::rolAdmin()->get();
         $this->assertNotNull($result);
     }
 
     // ===== IntellijProject model =====
-    public function testIntellijProjectActividades()
+    public function test_intellij_project_actividades()
     {
         $project = IntellijProject::factory()->create();
         $this->assertNotNull($project->actividades());
     }
 
-    public function testIntellijProjectCurso()
+    public function test_intellij_project_curso()
     {
         $curso = Curso::factory()->create();
         $project = IntellijProject::factory()->create(['curso_id' => $curso->id]);
         $this->assertEquals($curso->id, $project->curso->id);
     }
 
-    public function testIntellijProjectIsForking()
+    public function test_intellij_project_is_forking()
     {
         $project = IntellijProject::factory()->create();
         $this->assertFalse($project->isForking());
     }
 
-    public function testIntellijProjectIsArchivado()
+    public function test_intellij_project_is_archivado()
     {
         $project = IntellijProject::factory()->create();
         $this->assertNull($project->isArchivado());
     }
 
-    public function testIntellijProjectIsSafeExamOnMac()
+    public function test_intellij_project_is_safe_exam_on_mac()
     {
         $project = IntellijProject::factory()->create();
         $result = $project->isSafeExamOnMac();
         $this->assertIsBool($result);
     }
 
-    public function testIntellijProjectRepositoryNoCache()
+    public function test_intellij_project_repository_no_cache()
     {
         $project = IntellijProject::factory()->create(['host' => 'unknown']);
         $result = $project->repository_no_cache();
@@ -1284,7 +1282,7 @@ class ModelTest extends TestCase
         $this->assertEquals('?', $result['id']);
     }
 
-    public function testIntellijProjectIntellijIdeaDeepLink()
+    public function test_intellij_project_intellij_idea_deep_link()
     {
         $user = User::factory()->create(['username' => 'testuser']);
         $this->actingAs($user);
@@ -1293,7 +1291,7 @@ class ModelTest extends TestCase
         $this->assertNull($result);
     }
 
-    public function testIntellijProjectPhpstormDeepLink()
+    public function test_intellij_project_phpstorm_deep_link()
     {
         $user = User::factory()->create(['username' => 'testuser']);
         $this->actingAs($user);
@@ -1302,7 +1300,7 @@ class ModelTest extends TestCase
         $this->assertNull($result);
     }
 
-    public function testIntellijProjectDatagripDeepLink()
+    public function test_intellij_project_datagrip_deep_link()
     {
         $user = User::factory()->create(['username' => 'testuser']);
         $this->actingAs($user);
@@ -1311,14 +1309,14 @@ class ModelTest extends TestCase
         $this->assertNull($result);
     }
 
-    public function testIntellijProjectDuplicar()
+    public function test_intellij_project_duplicar()
     {
         $project = IntellijProject::factory()->create(['host' => 'unknown']);
         $clon = $project->duplicar(null);
         $this->assertStringContainsString('Copy', $clon->titulo);
     }
 
-    public function testIntellijProjectArchiveAndUnarchive()
+    public function test_intellij_project_archive_and_unarchive()
     {
         $actividad = Actividad::factory()->create();
         // Must use host 'gitea' - updateArchiveStatus only processes in gitea case
@@ -1327,13 +1325,13 @@ class ModelTest extends TestCase
 
         $projectWithPivot = $actividad->intellij_projects()->first();
         $projectWithPivot->archive();
-        $this->assertTrue((bool)$actividad->intellij_projects()->first()->pivot->archivado);
+        $this->assertTrue((bool) $actividad->intellij_projects()->first()->pivot->archivado);
 
         $projectWithPivot->unarchive();
-        $this->assertFalse((bool)$actividad->intellij_projects()->first()->pivot->archivado);
+        $this->assertFalse((bool) $actividad->intellij_projects()->first()->pivot->archivado);
     }
 
-    public function testIntellijProjectSetForkStatus()
+    public function test_intellij_project_set_fork_status()
     {
         $actividad = Actividad::factory()->create();
         $project = IntellijProject::factory()->create(['host' => 'unknown']);
@@ -1345,7 +1343,7 @@ class ModelTest extends TestCase
     }
 
     // ===== Item::plantilla scope =====
-    public function testItemScopePlantilla()
+    public function test_item_scope_plantilla()
     {
         $cuestionario = Cuestionario::factory()->create(['plantilla' => true]);
         $pregunta = Pregunta::factory()->create(['cuestionario_id' => $cuestionario->id]);
@@ -1355,7 +1353,7 @@ class ModelTest extends TestCase
     }
 
     // ===== CriteriaGroup::plantilla scope =====
-    public function testCriteriaGroupScopePlantilla()
+    public function test_criteria_group_scope_plantilla()
     {
         $rubric = Rubric::factory()->create();
         CriteriaGroup::factory()->create(['rubric_id' => $rubric->id]);

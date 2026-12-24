@@ -13,17 +13,16 @@ use Illuminate\Support\Str;
 use Jenssegers\Agent\Facades\Agent;
 use Staudenmeir\EloquentHasManyDeep\HasRelationships;
 
-
 /**
  * @mixin IdeHelperCurso
  */
 class Curso extends Model
 {
-    use HasFactory;
-    use Etiquetas;
-    use HasRelationships;
     use Cachable;
     use CachedPivotOperations;
+    use Etiquetas;
+    use HasFactory;
+    use HasRelationships;
 
     protected $fillable = [
         'category_id', 'nombre', 'descripcion', 'slug', 'qualification_id', 'max_simultaneas',
@@ -328,7 +327,7 @@ class Curso extends Model
     public function token_valido()
     {
         return Str::length($this->safe_exam?->token) == 0
-            || Str::contains(Agent::getUserAgent(), "SEB/ikasgela (" . $this->safe_exam?->token . ")");
+            || Str::contains(Agent::getUserAgent(), 'SEB/ikasgela (' . $this->safe_exam?->token . ')');
     }
 
     public function recuento_enviadas()

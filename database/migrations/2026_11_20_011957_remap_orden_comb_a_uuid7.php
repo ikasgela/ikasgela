@@ -1,7 +1,6 @@
 <?php
 
 use Illuminate\Database\Migrations\Migration;
-use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
@@ -97,6 +96,6 @@ return new class extends Migration
         $ms = intdiv($ts, 100);
         $fraccion = intdiv(($ts % 100) * 4096, 100);
 
-        return sprintf('%08x-%04x-7%01x%02x-8000-000000000000', $ms >> 16, $ms & 0xffff, $fraccion >> 8, $fraccion & 0xff);
+        return sprintf('%08x-%04x-7%01x%02x-8000-000000000000', $ms >> 16, $ms & 0xFFFF, $fraccion >> 8, $fraccion & 0xFF);
     }
 };

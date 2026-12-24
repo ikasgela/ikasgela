@@ -16,13 +16,13 @@ class PlantillaGrafoTest extends TestCase
     use DatabaseTransactions;
 
     #[Override]
-    public function setUp(): void
+    protected function setUp(): void
     {
         parent::setUp();
         parent::crearUsuarios();
     }
 
-    public function testGrafoPlantillas()
+    public function test_grafo_plantillas()
     {
         // Auth
         $this->actingAs($this->admin);
@@ -41,7 +41,7 @@ class PlantillaGrafoTest extends TestCase
         $response->assertSee($plantilla->nombre);
     }
 
-    public function testNotAdminNotGrafoPlantillas()
+    public function test_not_admin_not_grafo_plantillas()
     {
         // Auth
         $this->actingAs($this->not_admin);
@@ -53,7 +53,7 @@ class PlantillaGrafoTest extends TestCase
         $response->assertForbidden();
     }
 
-    public function testNotAuthNotGrafoPlantillas()
+    public function test_not_auth_not_grafo_plantillas()
     {
         // When
         $response = $this->get(route('actividades.plantillas.grafo'));
@@ -62,7 +62,7 @@ class PlantillaGrafoTest extends TestCase
         $response->assertRedirect(route('login'));
     }
 
-    public function testDatosGrafoDevuelveNodosYEnlaces()
+    public function test_datos_grafo_devuelve_nodos_y_enlaces()
     {
         // Auth
         $this->actingAs($this->admin);
@@ -97,7 +97,7 @@ class PlantillaGrafoTest extends TestCase
         );
     }
 
-    public function testGuardarPosiciones()
+    public function test_guardar_posiciones()
     {
         // Auth
         $this->actingAs($this->admin);
@@ -123,7 +123,7 @@ class PlantillaGrafoTest extends TestCase
         ]);
     }
 
-    public function testGuardarPosicionesDeActividadDeOtroCurso()
+    public function test_guardar_posiciones_de_actividad_de_otro_curso()
     {
         // Auth
         $this->actingAs($this->admin);
@@ -152,7 +152,7 @@ class PlantillaGrafoTest extends TestCase
         ]);
     }
 
-    public function testGuardarConexiones()
+    public function test_guardar_conexiones()
     {
         // Auth
         $this->actingAs($this->admin);
@@ -176,7 +176,7 @@ class PlantillaGrafoTest extends TestCase
         $this->assertEquals($destino->id, $origen->fresh()->siguiente_id);
     }
 
-    public function testEliminarConexiones()
+    public function test_eliminar_conexiones()
     {
         // Auth
         $this->actingAs($this->admin);
@@ -202,7 +202,7 @@ class PlantillaGrafoTest extends TestCase
         $this->assertNull($origen->fresh()->siguiente_id);
     }
 
-    public function testNoGuardarConexionesConPlantillasDeOtroCurso()
+    public function test_no_guardar_conexiones_con_plantillas_de_otro_curso()
     {
         // Auth
         $this->actingAs($this->admin);
@@ -226,7 +226,7 @@ class PlantillaGrafoTest extends TestCase
         $this->assertNull($origen->fresh()->siguiente_id);
     }
 
-    public function testFiltroPorUnidad()
+    public function test_filtro_por_unidad()
     {
         // Auth
         $this->actingAs($this->admin);
@@ -248,7 +248,7 @@ class PlantillaGrafoTest extends TestCase
         $this->assertEquals($unidad->id, session('profesor_unidad_id_disponibles'));
     }
 
-    public function testRelacionGrafoEnActividad()
+    public function test_relacion_grafo_en_actividad()
     {
         // Given
         $plantilla = $this->crearPlantilla();
@@ -264,7 +264,7 @@ class PlantillaGrafoTest extends TestCase
         $this->assertEquals(15.0, $plantilla->grafo->posicion_x);
     }
 
-    public function testDatosGrafoIncluyenSelectoresYCondiciones()
+    public function test_datos_grafo_incluyen_selectores_y_condiciones()
     {
         // Auth
         $this->actingAs($this->admin);
@@ -310,7 +310,7 @@ class PlantillaGrafoTest extends TestCase
         $this->assertEquals($selector->id, $datos['enlaces_selectores'][0]['selector_id']);
     }
 
-    public function testGuardarResultadoDeCondicion()
+    public function test_guardar_resultado_de_condicion()
     {
         // Auth
         $this->actingAs($this->admin);
@@ -341,7 +341,7 @@ class PlantillaGrafoTest extends TestCase
         $this->assertEquals($nuevo->id, (int) $selector->rule_groups()->first()->resultado);
     }
 
-    public function testCrearCondicionNueva()
+    public function test_crear_condicion_nueva()
     {
         // Auth
         $this->actingAs($this->admin);
@@ -376,7 +376,7 @@ class PlantillaGrafoTest extends TestCase
         );
     }
 
-    public function testEliminarCondicionBorraGrupoDeReglas()
+    public function test_eliminar_condicion_borra_grupo_de_reglas()
     {
         // Auth
         $this->actingAs($this->admin);
@@ -407,7 +407,7 @@ class PlantillaGrafoTest extends TestCase
         $this->assertNull(RuleGroup::find($regla->id));
     }
 
-    public function testNoGuardarCondicionDeSelectorDeOtroCurso()
+    public function test_no_guardar_condicion_de_selector_de_otro_curso()
     {
         // Auth
         $this->actingAs($this->admin);
@@ -442,7 +442,7 @@ class PlantillaGrafoTest extends TestCase
         $this->assertNotNull(RuleGroup::find($regla->id));
     }
 
-    public function testNoGuardarCondicionConDestinoDeOtroCurso()
+    public function test_no_guardar_condicion_con_destino_de_otro_curso()
     {
         // Auth
         $this->actingAs($this->admin);
@@ -476,7 +476,7 @@ class PlantillaGrafoTest extends TestCase
         );
     }
 
-    public function testNotAdminNotGuardarResultados()
+    public function test_not_admin_not_guardar_resultados()
     {
         // Auth
         $this->actingAs($this->not_admin);

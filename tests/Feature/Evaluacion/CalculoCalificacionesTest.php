@@ -35,10 +35,11 @@ class CalculoCalificacionesTest extends TestCase
     use DatabaseTransactions;
 
     private Curso $curso;
+
     private Unidad $unidad;
 
     #[Override]
-    public function setUp(): void
+    protected function setUp(): void
     {
         parent::setUp();
         parent::crearUsuarios();
@@ -80,7 +81,7 @@ class CalculoCalificacionesTest extends TestCase
         $q = Qualification::factory()->create(['curso_id' => $this->curso->id]);
 
         $q->skills()->sync(
-            collect($skillsPorcentaje)->mapWithKeys(fn($pct, $id) => [
+            collect($skillsPorcentaje)->mapWithKeys(fn ($pct, $id) => [
                 $id => ['percentage' => $pct, 'orden' => Str::uuid()],
             ])
         );
@@ -95,15 +96,15 @@ class CalculoCalificacionesTest extends TestCase
     }
 
     private function crearActividad(
-        string        $tags,
-        int           $max,
-        ?int          $puntuacion,
-        bool          $plantilla        = false,
-        int           $estado           = 40,
-        ?Qualification $qualification   = null,
-        float         $multiplicador    = 1,
+        string $tags,
+        int $max,
+        ?int $puntuacion,
+        bool $plantilla = false,
+        int $estado = 40,
+        ?Qualification $qualification = null,
+        float $multiplicador = 1,
         $fechaFinalizacion = null,
-        ?Unidad       $unidad           = null,
+        ?Unidad $unidad = null,
     ): Actividad {
         $actividad = Actividad::factory()->create([
             'unidad_id' => $unidad?->id ?? $this->unidad->id,
@@ -136,7 +137,7 @@ class CalculoCalificacionesTest extends TestCase
      *
      * → nota = 10·(100·60/100 + 0·40/100) / (60+40) = 6.0
      */
-    public function testDenominadorTodasLasSkills(): void
+    public function test_denominador_todas_las_skills(): void
     {
         $s1 = $this->crearSkill(0);
         $s2 = $this->crearSkill(0);
@@ -160,7 +161,7 @@ class CalculoCalificacionesTest extends TestCase
      * → S3 (100% en Qa, pc 100) + S1 (100% del curso, pc 0):
      *   nota = 10·(0·100/100 + 100·100/100) / 200 = 5.0
      */
-    public function testSkillFueraDeLaCualificacionDelCursoNoCrasha(): void
+    public function test_skill_fuera_de_la_cualificacion_del_curso_no_crasha(): void
     {
         $s1 = $this->crearSkill(0);
         $qc = $this->crearQualification([$s1->id => 100]);
@@ -184,7 +185,7 @@ class CalculoCalificacionesTest extends TestCase
      *
      * → pc(S1) = 100; pc(S2) = 0 → nota = 10·(100·60/100 + 0·40/100)/100 = 6.0
      */
-    public function testPesoPorcentajeCualificacionActividad(): void
+    public function test_peso_porcentaje_cualificacion_actividad(): void
     {
         $s1 = $this->crearSkill(0);
         $s2 = $this->crearSkill(0);
@@ -203,7 +204,7 @@ class CalculoCalificacionesTest extends TestCase
      * Una actividad cuya cualificación fue borrada (anomalía de datos) deja
      * qualification_id en colgante: se omite sin crasar.
      */
-    public function testCualificacionBorradaEnActividadNoCrasha(): void
+    public function test_cualificacion_borrada_en_actividad_no_crasha(): void
     {
         $s1 = $this->crearSkill(0);
         $qc = $this->crearQualification([$s1->id => 100]);
@@ -231,7 +232,7 @@ class CalculoCalificacionesTest extends TestCase
      * Ajuste propio 3/2 → nota 15. nota_final muestra el valor real calculado
      * (sin topado a 10) y nota_publicar topa a 10.
      */
-    public function testNotaSobre10FinalRealYPublicarTopada(): void
+    public function test_nota_sobre10_final_real_y_publicar_topada(): void
     {
         $s1 = $this->crearSkill(0);
         $qc = $this->crearQualification([$s1->id => 100]);
@@ -264,9 +265,9 @@ class CalculoCalificacionesTest extends TestCase
      * min == max → no se normaliza (en PHP 8.5, 0.0/0.0 lanza
      * DivisionByZeroError; el guard debe ser máx > mín).
      */
-    public function testNormalizacionMinIgualMaxNoCrasha(): void
+    public function test_normalizacion_min_igual_max_no_crasha(): void
     {
-        $rc = new ResultadoCalificaciones();
+        $rc = new ResultadoCalificaciones;
         $rc->nota_numerica = 5.0;
 
         $this->assertSame('5.00', $rc->nota_publicar(null, ['min' => 5.0, 'max' => 5.0]));
@@ -277,7 +278,7 @@ class CalculoCalificacionesTest extends TestCase
      * End-to-end: dos alumnos con la misma nota + normalizar → la página
      * de resultados debe servir 200 (antes: DivisionByZeroError → 500).
      */
-    public function testNormalizacionEndToEndTodosIguales(): void
+    public function test_normalizacion_end_to_end_todos_iguales(): void
     {
         $s1 = $this->crearSkill(0);
         $qc = $this->crearQualification([$s1->id => 100]);
@@ -319,7 +320,7 @@ class CalculoCalificacionesTest extends TestCase
     // 4. CACHÉ: la referencia del grupo (media/mediana) va en la clave
     // ------------------------------------------------------------------
 
-    public function testCacheIncluyeLaReferenciaDelGrupo(): void
+    public function test_cache_incluye_la_referencia_del_grupo(): void
     {
         $s1 = $this->crearSkill(0);
         $qc = $this->crearQualification([$s1->id => 100]);
@@ -348,7 +349,7 @@ class CalculoCalificacionesTest extends TestCase
      * Con minimo_examenes_finales null, 0/100 en el final "supera"
      * (0 >= 0): comportamiento documentado (ver resumen de depuración).
      */
-    public function testExamenFinalCeroPuntosMinimoNull(): void
+    public function test_examen_final_cero_puntos_minimo_null(): void
     {
         $s1 = $this->crearSkill(0);
         $qc = $this->crearQualification([$s1->id => 100]);
@@ -380,7 +381,7 @@ class CalculoCalificacionesTest extends TestCase
      * Spec E5: dos unidades final (78% y 90%), mínimo 60%, tope 80%.
      * → máx(7.8, 9.0) = 9.0 topado a 8.0; superada (78% ≥ 60%).
      */
-    public function testExamenFinalMultiplesUnidadesConTope(): void
+    public function test_examen_final_multiples_unidades_con_tope(): void
     {
         $s1 = $this->crearSkill(0);
         $qc = $this->crearQualification([$s1->id => 100]);
@@ -412,7 +413,7 @@ class CalculoCalificacionesTest extends TestCase
     // 6. MÍNIMOS (spec R-EVAL-9/10)
     // ------------------------------------------------------------------
 
-    public function testMinimosReales(): void
+    public function test_minimos_reales(): void
     {
         $s1 = $this->crearSkill(0);
         $s2 = $this->crearSkill(0);
@@ -442,7 +443,7 @@ class CalculoCalificacionesTest extends TestCase
         $this->assertFalse($calificaciones->evaluacion_continua_superada);
     }
 
-    public function testMinimosCon50PctEntregadas(): void
+    public function test_minimos_con50_pct_entregadas(): void
     {
         $s1 = $this->crearSkill(0);
         $qc = $this->crearQualification([$s1->id => 100]);
@@ -466,7 +467,7 @@ class CalculoCalificacionesTest extends TestCase
     // 7. NOTA MANUAL (spec R-EVAL-12)
     // ------------------------------------------------------------------
 
-    public function testNotaManualCursoSinMilestone(): void
+    public function test_nota_manual_curso_sin_milestone(): void
     {
         $s1 = $this->crearSkill(0);
         $qc = $this->crearQualification([$s1->id => 100]);
@@ -484,7 +485,7 @@ class CalculoCalificacionesTest extends TestCase
         $this->assertTrue($calificaciones->nota_manual_superada);
     }
 
-    public function testNotaManualMilestoneIgnoraLaDelCurso(): void
+    public function test_nota_manual_milestone_ignora_la_del_curso(): void
     {
         $s1 = $this->crearSkill(0);
         $qc = $this->crearQualification([$s1->id => 100]);
@@ -509,7 +510,7 @@ class CalculoCalificacionesTest extends TestCase
         $this->assertFalse($calificaciones->hay_nota_manual);
     }
 
-    public function testNotaManualMilestone(): void
+    public function test_nota_manual_milestone(): void
     {
         $s1 = $this->crearSkill(0);
         $qc = $this->crearQualification([$s1->id => 100]);
@@ -538,7 +539,7 @@ class CalculoCalificacionesTest extends TestCase
     // 8. MILESTONE: FILTRO POR FECHA
     // ------------------------------------------------------------------
 
-    public function testMilestoneFiltroFechaFinalizacion(): void
+    public function test_milestone_filtro_fecha_finalizacion(): void
     {
         $s1 = $this->crearSkill(0);
         $qc = $this->crearQualification([$s1->id => 100]);
@@ -565,7 +566,7 @@ class CalculoCalificacionesTest extends TestCase
     /**
      * Ventana con start_date y date: solo [start_date, date] (R-EVAL-6).
      */
-    public function testMilestoneVentanaStartDateYDate(): void
+    public function test_milestone_ventana_start_date_y_date(): void
     {
         $s1 = $this->crearSkill(0);
         $qc = $this->crearQualification([$s1->id => 100]);
@@ -592,7 +593,7 @@ class CalculoCalificacionesTest extends TestCase
     /**
      * Milestone sin date: la ventana es [curso.fecha_inicio, ahora] (R-EVAL-6).
      */
-    public function testMilestoneSinDateHastaAhora(): void
+    public function test_milestone_sin_date_hasta_ahora(): void
     {
         $s1 = $this->crearSkill(0);
         $qc = $this->crearQualification([$s1->id => 100]);
@@ -616,7 +617,7 @@ class CalculoCalificacionesTest extends TestCase
     /**
      * Milestone con start_date y sin date: la ventana es [start_date, ahora] (R-EVAL-6).
      */
-    public function testMilestoneStartDateSinDate(): void
+    public function test_milestone_start_date_sin_date(): void
     {
         $s1 = $this->crearSkill(0);
         $qc = $this->crearQualification([$s1->id => 100]);
@@ -643,7 +644,7 @@ class CalculoCalificacionesTest extends TestCase
     /**
      * Milestone con curso_id en colgante (anomalía de datos): no crasa.
      */
-    public function testMilestoneDelCursoBorradoNoCrasha(): void
+    public function test_milestone_del_curso_borrado_no_crasha(): void
     {
         $s1 = $this->crearSkill(0);
         $qc = $this->crearQualification([$s1->id => 100]);
@@ -676,7 +677,7 @@ class CalculoCalificacionesTest extends TestCase
      * multiplicador 0.00 (string truthy "0.00") → la actividad vale 0 y se
      * excluye del cálculo (puntuacion_actividad <= 0).
      */
-    public function testMultiplicadorCeroExcluyeLaActividad(): void
+    public function test_multiplicador_cero_excluye_la_actividad(): void
     {
         $s1 = $this->crearSkill(0);
         $qc = $this->crearQualification([$s1->id => 100]);
@@ -694,7 +695,7 @@ class CalculoCalificacionesTest extends TestCase
     // 10. PESO DE EXAMEN (spec E1)
     // ------------------------------------------------------------------
 
-    public function testPesoExamenSpecE1(): void
+    public function test_peso_examen_spec_e1(): void
     {
         $s1 = $this->crearSkill(0);      // 60%, sin peso examen
         $s2 = $this->crearSkill(100);    // 40%, todo examen
@@ -714,7 +715,7 @@ class CalculoCalificacionesTest extends TestCase
     // 11. CURSO SIN CALIFICACIÓN
     // ------------------------------------------------------------------
 
-    public function testCursoSinQualification(): void
+    public function test_curso_sin_qualification(): void
     {
         $this->crearActividad('base', 100, 100, fechaFinalizacion: now());
 
@@ -727,7 +728,7 @@ class CalculoCalificacionesTest extends TestCase
     // 12. NO COMPUTABLE (−1)
     // ------------------------------------------------------------------
 
-    public function testNoComputableSinExamenesFinales(): void
+    public function test_no_computable_sin_examenes_finales(): void
     {
         $s1 = $this->crearSkill(0);
         $qc = $this->crearQualification([$s1->id => 100]);

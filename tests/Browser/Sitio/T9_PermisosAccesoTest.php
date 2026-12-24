@@ -17,7 +17,7 @@ class T9_PermisosAccesoTest extends DuskTestCase
 
     // --- Alumno cannot access admin/profesor routes ---
 
-    public function testAlumnoNoAccedeAdmin(): void
+    public function test_alumno_no_accede_admin(): void
     {
         $this->browse(function (Browser $browser) {
             $this->loginAs($browser, 'marc@ikasgela.com', '12345Abcde', 'users.home');
@@ -27,7 +27,7 @@ class T9_PermisosAccesoTest extends DuskTestCase
         });
     }
 
-    public function testAlumnoNoAccedeProfesor(): void
+    public function test_alumno_no_accede_profesor(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit(route('profesor.index'));
@@ -35,7 +35,7 @@ class T9_PermisosAccesoTest extends DuskTestCase
         });
     }
 
-    public function testAlumnoNoAccedeGestionUsuarios(): void
+    public function test_alumno_no_accede_gestion_usuarios(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit(route('users.index'));
@@ -43,7 +43,7 @@ class T9_PermisosAccesoTest extends DuskTestCase
         });
     }
 
-    public function testAlumnoLogout(): void
+    public function test_alumno_logout(): void
     {
         $this->browse(function (Browser $browser) {
             $this->logoutToPortada($browser);
@@ -52,7 +52,7 @@ class T9_PermisosAccesoTest extends DuskTestCase
 
     // --- Profesor cannot access admin-only or alumno-only routes ---
 
-    public function testProfesorNoAccedeAdmin(): void
+    public function test_profesor_no_accede_admin(): void
     {
         $this->browse(function (Browser $browser) {
             $this->loginAs($browser, 'profesor@ikasgela.com', '12345Abcde', 'profesor.index');
@@ -62,7 +62,7 @@ class T9_PermisosAccesoTest extends DuskTestCase
         });
     }
 
-    public function testProfesorNoAccedeEscritorioAlumno(): void
+    public function test_profesor_no_accede_escritorio_alumno(): void
     {
         $this->browse(function (Browser $browser) {
             // users.home is role:alumno only
@@ -71,7 +71,7 @@ class T9_PermisosAccesoTest extends DuskTestCase
         });
     }
 
-    public function testProfesorLogout(): void
+    public function test_profesor_logout(): void
     {
         $this->browse(function (Browser $browser) {
             $this->logoutToPortada($browser);
@@ -80,7 +80,7 @@ class T9_PermisosAccesoTest extends DuskTestCase
 
     // --- Tutor cannot access admin-only routes ---
 
-    public function testTutorNoAccedeAdmin(): void
+    public function test_tutor_no_accede_admin(): void
     {
         $this->browse(function (Browser $browser) {
             $this->loginAs($browser, 'tutor@ikasgela.com', '12345Abcde', 'tutor.index');
@@ -90,7 +90,7 @@ class T9_PermisosAccesoTest extends DuskTestCase
         });
     }
 
-    public function testTutorNoAccedeProfesor(): void
+    public function test_tutor_no_accede_profesor(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit(route('profesor.index'));
@@ -98,7 +98,7 @@ class T9_PermisosAccesoTest extends DuskTestCase
         });
     }
 
-    public function testTutorLogout(): void
+    public function test_tutor_logout(): void
     {
         $this->browse(function (Browser $browser) {
             $this->logoutToPortada($browser);

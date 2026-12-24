@@ -9,9 +9,9 @@ use App\Models\RuleGroup;
 use App\Models\Selector;
 use App\Models\Tarea;
 use App\Models\Unidad;
-use App\Models\User;
 use App\Models\YoutubeVideo;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Symfony\Component\HttpKernel\Exception\HttpException;
 use Tests\TestCase;
 
 class SelectorActividadTest extends TestCase
@@ -19,7 +19,7 @@ class SelectorActividadTest extends TestCase
     use DatabaseTransactions;
 
     // ===== Selector::calcularResultado =====
-    public function testSelectorCalcularResultadoWithAndGroup()
+    public function test_selector_calcular_resultado_with_and_group()
     {
         $actividad = Actividad::factory()->create(['plantilla' => true]);
         $selector = Selector::factory()->create();
@@ -45,7 +45,7 @@ class SelectorActividadTest extends TestCase
         $this->assertEquals($actividad->id, $resultado);
     }
 
-    public function testSelectorCalcularResultadoWithOrGroup()
+    public function test_selector_calcular_resultado_with_or_group()
     {
         $actividad = Actividad::factory()->create(['plantilla' => true]);
         $selector = Selector::factory()->create();
@@ -71,7 +71,7 @@ class SelectorActividadTest extends TestCase
         $this->assertEquals($actividad->id, $resultado);
     }
 
-    public function testSelectorCalcularResultadoAllOperators()
+    public function test_selector_calcular_resultado_all_operators()
     {
         $actividad = Actividad::factory()->create(['plantilla' => true]);
         $tarea = Tarea::factory()->create([
@@ -106,7 +106,7 @@ class SelectorActividadTest extends TestCase
         $this->assertEquals($actividad->id, $s4->calcularResultado($actividad, $tarea));
     }
 
-    public function testSelectorCalcularResultadoNoGroups()
+    public function test_selector_calcular_resultado_no_groups()
     {
         $selector = Selector::factory()->create();
         $actividad = Actividad::factory()->create(['plantilla' => true]);
@@ -116,7 +116,7 @@ class SelectorActividadTest extends TestCase
     }
 
     // ===== Actividad::duplicar_recursos =====
-    public function testActividadDuplicarRecursos()
+    public function test_actividad_duplicar_recursos()
     {
         $curso = Curso::factory()->create();
         $actividad = Actividad::factory()->create(['plantilla' => true]);
@@ -138,7 +138,7 @@ class SelectorActividadTest extends TestCase
         $this->assertCount(1, $actividad->youtube_videos);
     }
 
-    public function testActividadDuplicarRecursosNull()
+    public function test_actividad_duplicar_recursos_null()
     {
         $actividad = Actividad::factory()->create(['plantilla' => true]);
         // With no resources and null curso_destino - just runs empty loops
@@ -148,7 +148,7 @@ class SelectorActividadTest extends TestCase
 
     // ===== Selector::calcularResultado defensive abort paths =====
 
-    public function testSelectorCalcularResultadoInvalidRuleGroupOperador()
+    public function test_selector_calcular_resultado_invalid_rule_group_operador()
     {
         $actividad = Actividad::factory()->create(['plantilla' => true]);
         $selector = Selector::factory()->create();
@@ -159,11 +159,11 @@ class SelectorActividadTest extends TestCase
         ]);
         $tarea = Tarea::factory()->create(['actividad_id' => $actividad->id, 'estado' => 10]);
 
-        $this->expectException(\Symfony\Component\HttpKernel\Exception\HttpException::class);
+        $this->expectException(HttpException::class);
         $selector->calcularResultado($actividad, $tarea);
     }
 
-    public function testSelectorCalcularResultadoInvalidRulePropiedad()
+    public function test_selector_calcular_resultado_invalid_rule_propiedad()
     {
         $actividad = Actividad::factory()->create(['plantilla' => true]);
         $selector = Selector::factory()->create();
@@ -180,11 +180,11 @@ class SelectorActividadTest extends TestCase
         ]);
         $tarea = Tarea::factory()->create(['actividad_id' => $actividad->id, 'puntuacion' => 10, 'estado' => 10]);
 
-        $this->expectException(\Symfony\Component\HttpKernel\Exception\HttpException::class);
+        $this->expectException(HttpException::class);
         $selector->calcularResultado($actividad, $tarea);
     }
 
-    public function testSelectorCalcularResultadoInvalidRuleOperador()
+    public function test_selector_calcular_resultado_invalid_rule_operador()
     {
         $actividad = Actividad::factory()->create(['plantilla' => true]);
         $selector = Selector::factory()->create();
@@ -201,13 +201,13 @@ class SelectorActividadTest extends TestCase
         ]);
         $tarea = Tarea::factory()->create(['actividad_id' => $actividad->id, 'puntuacion' => 10, 'estado' => 10]);
 
-        $this->expectException(\Symfony\Component\HttpKernel\Exception\HttpException::class);
+        $this->expectException(HttpException::class);
         $selector->calcularResultado($actividad, $tarea);
     }
 
     // ===== Actividad::establecerFechaEntrega with fecha_override =====
 
-    public function testActividadEstablecerFechaEntregaConFechaOverride()
+    public function test_actividad_establecer_fecha_entrega_con_fecha_override()
     {
         $actividad = Actividad::factory()->create(['plantilla' => true]);
         // Ensure fecha_entrega is not set
@@ -223,7 +223,7 @@ class SelectorActividadTest extends TestCase
     }
 
     // ===== Actividad::trasladar_recursos =====
-    public function testActividadTrasladarRecursos()
+    public function test_actividad_trasladar_recursos()
     {
         $curso1 = Curso::factory()->create();
         $curso2 = Curso::factory()->create();

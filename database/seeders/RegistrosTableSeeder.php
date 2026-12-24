@@ -20,7 +20,7 @@ class RegistrosTableSeeder extends Seeder
         $usuario = User::where('email', 'marc@ikasgela.com')->first();
         $tarea = Tarea::find(1);
 
-        $registro = new Registro();
+        $registro = new Registro;
         $registro->user_id = $usuario->id;
         $registro->tarea_id = $tarea->id;
         $registro->estado = 10;

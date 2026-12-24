@@ -7,7 +7,7 @@ if (!function_exists('links_galeria')) {
     function links_galeria($texto_enlace, $id_galeria = '')
     {
         // REF: Envolver un elemento HTML en otro usando DOM: https://stackoverflow.com/a/2120923/14378620
-        $dom = new DOMDocument();
+        $dom = new DOMDocument;
 
         // REF: Usar la codificación adecuada: https://stackoverflow.com/a/8218649/14378620
         $dom->loadHTML('<?xml encoding="utf-8" ?>' . $texto_enlace);
@@ -18,13 +18,15 @@ if (!function_exists('links_galeria')) {
 
             $src = $clone->getAttribute('src');
 
-            $style = "";
+            $style = '';
             $width = $clone->getAttribute('width');
-            if (Str::length($width) > 0)
+            if (Str::length($width) > 0) {
                 $style .= 'width:' . $width . 'px;';
+            }
             $height = $clone->getAttribute('height');
-            if (Str::length($height) > 0)
+            if (Str::length($height) > 0) {
                 $style .= 'height:' . $height . 'px;';
+            }
             $clone->setAttribute('style', $style);
 
             $link = $dom->createElement('a');

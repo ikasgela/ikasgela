@@ -13,8 +13,8 @@ use Illuminate\Support\Str;
 
 class TestResultController extends Controller
 {
-    use PaginarUltima;
     use FiltroCurso;
+    use PaginarUltima;
 
     public function __construct()
     {
@@ -134,6 +134,7 @@ class TestResultController extends Controller
         if ($request->boolean('volver_preview')) {
             return redirect(route('actividades.preview', ['actividad' => $actividad->id]));
         }
+
         return redirect(route('test_results.actividad', ['actividad' => $actividad->id]));
     }
 

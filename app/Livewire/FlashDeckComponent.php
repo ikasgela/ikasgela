@@ -13,12 +13,17 @@ use Livewire\Component;
 class FlashDeckComponent extends Component
 {
     public ?Actividad $actividad;
+
     public FlashDeck $flash_deck;
+
     public $flash_deck_is_editing = false;
+
     public $flash_deck_is_qualifying = false;
 
     public $is_editing_cabecera = false;
+
     public $titulo;
+
     public $descripcion;
 
     public function mount(FlashDeck $flash_deck)
@@ -128,6 +133,7 @@ class FlashDeckComponent extends Component
     public function total()
     {
         $total = 0;
+
         return $total;
     }
 
@@ -135,11 +141,10 @@ class FlashDeckComponent extends Component
     public function max_total()
     {
         $total = 0;
+
         return $total;
     }
 
     #[On('hideModal')]
-    public function refresh()
-    {
-    }
+    public function refresh() {}
 }

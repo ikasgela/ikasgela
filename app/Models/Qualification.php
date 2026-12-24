@@ -8,15 +8,14 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
-
 /**
  * @mixin IdeHelperQualification
  */
 class Qualification extends Model
 {
-    use HasFactory;
-    use Cloneable;
     use Cachable;
+    use Cloneable;
+    use HasFactory;
 
     protected $cloneable_relations = ['skills'];
 
@@ -83,7 +82,7 @@ class Qualification extends Model
     {
         $clon = $this->duplicate();
         if (is_null($curso_destino)) {
-            $clon->name = $clon->name . " (" . __("Copy") . ')';
+            $clon->name = $clon->name . ' (' . __('Copy') . ')';
         } else {
             $clon->curso_id = $curso_destino->id;
         }
@@ -97,6 +96,7 @@ class Qualification extends Model
                 $skill->save();
             }
         }
+
         return $clon;
     }
 }

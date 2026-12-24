@@ -27,12 +27,12 @@ class MailTest extends TestCase
     use DatabaseTransactions;
 
     #[Override]
-    public function setUp(): void
+    protected function setUp(): void
     {
         parent::setUp();
     }
 
-    public function testActividadAsignada()
+    public function test_actividad_asignada()
     {
         $mailable = new ActividadAsignada('John', '- Unit 1 - Activity A.');
 
@@ -40,7 +40,7 @@ class MailTest extends TestCase
         $mailable->build();
     }
 
-    public function testAlerta()
+    public function test_alerta()
     {
         $user = User::factory()->create();
         $hilo = Hilo::create(['subject' => 'Test', 'owner_id' => $user->id, 'curso_id' => null]);
@@ -57,7 +57,7 @@ class MailTest extends TestCase
         $mailable->build();
     }
 
-    public function testExportCompletado()
+    public function test_export_completado()
     {
         $mailable = new ExportCompletado('https://example.com/export.zip');
 
@@ -65,7 +65,7 @@ class MailTest extends TestCase
         $mailable->build();
     }
 
-    public function testFeedbackRecibido()
+    public function test_feedback_recibido()
     {
         $tarea = Tarea::factory()->create();
 
@@ -75,15 +75,15 @@ class MailTest extends TestCase
         $mailable->build();
     }
 
-    public function testNotificationTest()
+    public function test_notification_test()
     {
-        $mailable = new NotificationTest();
+        $mailable = new NotificationTest;
 
         $mailable->assertHasSubject(__('Notification test'));
         $mailable->build();
     }
 
-    public function testNuevoMensaje()
+    public function test_nuevo_mensaje()
     {
         $user = User::factory()->create();
         $hilo = Hilo::create(['subject' => 'Test', 'owner_id' => $user->id, 'curso_id' => null]);
@@ -100,7 +100,7 @@ class MailTest extends TestCase
         $mailable->build();
     }
 
-    public function testNuevoUsuario()
+    public function test_nuevo_usuario()
     {
         $user = User::factory()->create();
 
@@ -110,7 +110,7 @@ class MailTest extends TestCase
         $mailable->build();
     }
 
-    public function testPlazoAmpliado()
+    public function test_plazo_ampliado()
     {
         $mailable = new PlazoAmpliado('John', 'Activity 1');
 
@@ -118,23 +118,23 @@ class MailTest extends TestCase
         $mailable->build();
     }
 
-    public function testRepositorioClonado()
+    public function test_repositorio_clonado()
     {
-        $mailable = new RepositorioClonado();
+        $mailable = new RepositorioClonado;
 
         $mailable->assertHasSubject(__('Repository cloned'));
         $mailable->build();
     }
 
-    public function testRepositorioClonadoError()
+    public function test_repositorio_clonado_error()
     {
-        $mailable = new RepositorioClonadoError();
+        $mailable = new RepositorioClonadoError;
 
         $mailable->assertHasSubject(__('Repository cloning error'));
         $mailable->build();
     }
 
-    public function testTareaEnviada()
+    public function test_tarea_enviada()
     {
         $tarea = Tarea::factory()->create();
 

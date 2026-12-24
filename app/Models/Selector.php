@@ -10,16 +10,15 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 
-
 /**
  * @mixin IdeHelperSelector
  */
 class Selector extends Model
 {
+    use Cachable;
+    use Cloneable;
     use HasFactory;
     use PivoteRecurso;
-    use Cloneable;
-    use Cachable;
 
     protected $cloneable_relations = ['rule_groups'];
 
@@ -84,22 +83,22 @@ class Selector extends Model
 
                 switch ($rule->operador) {
                     case '>':
-                        $resultado_regla_actual = $tarea->$propiedad > $rule->valor;
+                        $resultado_regla_actual = $rule->valor < $tarea->$propiedad;
                         break;
                     case '<':
-                        $resultado_regla_actual = $tarea->$propiedad < $rule->valor;
+                        $resultado_regla_actual = $rule->valor > $tarea->$propiedad;
                         break;
                     case '>=':
-                        $resultado_regla_actual = $tarea->$propiedad >= $rule->valor;
+                        $resultado_regla_actual = $rule->valor <= $tarea->$propiedad;
                         break;
                     case '<=':
-                        $resultado_regla_actual = $tarea->$propiedad <= $rule->valor;
+                        $resultado_regla_actual = $rule->valor >= $tarea->$propiedad;
                         break;
                     case '==':
-                        $resultado_regla_actual = $tarea->$propiedad == $rule->valor;
+                        $resultado_regla_actual = $rule->valor == $tarea->$propiedad;
                         break;
                     case '!=':
-                        $resultado_regla_actual = $tarea->$propiedad != $rule->valor;
+                        $resultado_regla_actual = $rule->valor != $tarea->$propiedad;
                         break;
                     default:
                         abort(400, __('Invalid rule'));
@@ -114,10 +113,10 @@ class Selector extends Model
                     case 'or':
                         $resultado_grupo = $resultado_grupo || $resultado_regla_actual;
                         break;
-                    // @codeCoverageIgnoreStart
+                        // @codeCoverageIgnoreStart
                     default:
                         abort(400, __('Invalid rule'));
-                    // @codeCoverageIgnoreEnd
+                        // @codeCoverageIgnoreEnd
                 }
             }
 
@@ -133,7 +132,7 @@ class Selector extends Model
     {
         $clon = $this->duplicate();
         if (is_null($curso_destino)) {
-            $clon->titulo = $clon->titulo . " (" . __("Copy") . ')';
+            $clon->titulo = $clon->titulo . ' (' . __('Copy') . ')';
         } else {
             $clon->curso_id = $curso_destino->id;
         }

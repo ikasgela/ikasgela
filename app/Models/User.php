@@ -22,16 +22,16 @@ use Spatie\Activitylog\Support\LogOptions;
 /**
  * @mixin IdeHelperUser
  */
-class User extends Authenticatable implements MustVerifyEmail, HasLocalePreference
+class User extends Authenticatable implements HasLocalePreference, MustVerifyEmail
 {
-    use HasFactory;
-    use Notifiable;
-    use LogsActivity;
-    use Messagable;
-    use Etiquetas;
-    use Impersonate;
     use Cachable;
     use CachedPivotOperations;
+    use Etiquetas;
+    use HasFactory;
+    use Impersonate;
+    use LogsActivity;
+    use Messagable;
+    use Notifiable;
 
     /**
      * The attributes that are mass assignable.
@@ -70,13 +70,14 @@ class User extends Authenticatable implements MustVerifyEmail, HasLocalePreferen
 
         // MD5 es requerido por la API de Gravatar (no se usa para seguridad)
         $hash = md5(strtolower(trim($email)));
+
         return "https://www.gravatar.com/avatar/$hash?s=$width&d=identicon";
     }
 
     public static function generar_username($email)
     {
-        if (strlen((string)$email) > 40) {
-            $usuario_dominio = array_map('trim', explode('@', (string)$email));
+        if (strlen((string) $email) > 40) {
+            $usuario_dominio = array_map('trim', explode('@', (string) $email));
 
             $dominio = $usuario_dominio[1];
             $longitud_dominio = strlen($dominio);
@@ -103,7 +104,7 @@ class User extends Authenticatable implements MustVerifyEmail, HasLocalePreferen
                 'estado',
                 'feedback',
                 'puntuacion',
-                'intentos'
+                'intentos',
             ])
             ->wherePivotNull('deleted_at');
     }
@@ -141,6 +142,7 @@ class User extends Authenticatable implements MustVerifyEmail, HasLocalePreferen
                 return true;
             }
         }
+
         return false;
     }
 
@@ -148,7 +150,7 @@ class User extends Authenticatable implements MustVerifyEmail, HasLocalePreferen
     {
         $key = 'roles_' . $this->id;
 
-        $cached_roles = Cache::remember($key, config('ikasgela.eloquent_cache_time'), fn() => $this->roles()->get());
+        $cached_roles = Cache::remember($key, config('ikasgela.eloquent_cache_time'), fn () => $this->roles()->get());
 
         return $cached_roles->contains('name', $role);
     }
@@ -166,7 +168,7 @@ class User extends Authenticatable implements MustVerifyEmail, HasLocalePreferen
         $key = 'num_actividades_nuevas_' . $curso_id;
 
         return Cache::tags('user_' . $this->id)
-            ->remember($key, config('ikasgela.eloquent_cache_time'), fn() => $this->actividades_nuevas()->count());
+            ->remember($key, config('ikasgela.eloquent_cache_time'), fn () => $this->actividades_nuevas()->count());
     }
 
     public function actividades_ocultas()
@@ -182,7 +184,7 @@ class User extends Authenticatable implements MustVerifyEmail, HasLocalePreferen
         $key = 'num_actividades_ocultas_' . $curso_id;
 
         return Cache::tags('user_' . $this->id)
-            ->remember($key, config('ikasgela.eloquent_cache_time'), fn() => $this->actividades_ocultas()->count());
+            ->remember($key, config('ikasgela.eloquent_cache_time'), fn () => $this->actividades_ocultas()->count());
     }
 
     public function actividades_aceptadas()
@@ -198,7 +200,7 @@ class User extends Authenticatable implements MustVerifyEmail, HasLocalePreferen
         $key = 'num_actividades_aceptadas_' . $curso_id;
 
         return Cache::tags('user_' . $this->id)
-            ->remember($key, config('ikasgela.eloquent_cache_time'), fn() => $this->actividades_aceptadas()->count());
+            ->remember($key, config('ikasgela.eloquent_cache_time'), fn () => $this->actividades_aceptadas()->count());
     }
 
     public function actividades_caducadas()
@@ -216,7 +218,7 @@ class User extends Authenticatable implements MustVerifyEmail, HasLocalePreferen
         $key = 'num_actividades_caducadas_' . $curso_id;
 
         return Cache::tags('user_' . $this->id)
-            ->remember($key, config('ikasgela.eloquent_cache_time'), fn() => $this->actividades_caducadas()->count());
+            ->remember($key, config('ikasgela.eloquent_cache_time'), fn () => $this->actividades_caducadas()->count());
     }
 
     public function actividades_en_curso()
@@ -235,7 +237,7 @@ class User extends Authenticatable implements MustVerifyEmail, HasLocalePreferen
         $key = 'num_actividades_en_curso_' . $curso_id;
 
         return Cache::tags('user_' . $this->id)
-            ->remember($key, config('ikasgela.eloquent_cache_time'), fn() => $this->actividades_en_curso()->count());
+            ->remember($key, config('ikasgela.eloquent_cache_time'), fn () => $this->actividades_en_curso()->count());
     }
 
     public function actividades_en_curso_autoavance()
@@ -255,7 +257,7 @@ class User extends Authenticatable implements MustVerifyEmail, HasLocalePreferen
         $key = 'num_actividades_en_curso_autoavance_' . $curso_id;
 
         return Cache::tags('user_' . $this->id)
-            ->remember($key, config('ikasgela.eloquent_cache_time'), fn() => $this->actividades_en_curso_autoavance()->count());
+            ->remember($key, config('ikasgela.eloquent_cache_time'), fn () => $this->actividades_en_curso_autoavance()->count());
     }
 
     public function actividades_enviadas()
@@ -278,7 +280,7 @@ class User extends Authenticatable implements MustVerifyEmail, HasLocalePreferen
         $key = 'num_actividades_enviadas_noautoavance_' . $curso_id;
 
         return Cache::tags('user_' . $this->id)
-            ->remember($key, config('ikasgela.eloquent_cache_time'), fn() => $this->actividades_enviadas_noautoavance()->count());
+            ->remember($key, config('ikasgela.eloquent_cache_time'), fn () => $this->actividades_enviadas_noautoavance()->count());
     }
 
     public function actividades_enviadas_noautoavance_noexamen()
@@ -296,7 +298,7 @@ class User extends Authenticatable implements MustVerifyEmail, HasLocalePreferen
         $key = 'num_actividades_enviadas_noautoavance_noexamen_' . $curso_id;
 
         return Cache::tags('user_' . $this->id)
-            ->remember($key, config('ikasgela.eloquent_cache_time'), fn() => $this->actividades_enviadas_noautoavance_noexamen()->count());
+            ->remember($key, config('ikasgela.eloquent_cache_time'), fn () => $this->actividades_enviadas_noautoavance_noexamen()->count());
     }
 
     public function actividades_enviadas_noautoavance_examen()
@@ -314,7 +316,7 @@ class User extends Authenticatable implements MustVerifyEmail, HasLocalePreferen
         $key = 'num_actividades_enviadas_noautoavance_examen_' . $curso_id;
 
         return Cache::tags('user_' . $this->id)
-            ->remember($key, config('ikasgela.eloquent_cache_time'), fn() => $this->actividades_enviadas_noautoavance_examen()->count());
+            ->remember($key, config('ikasgela.eloquent_cache_time'), fn () => $this->actividades_enviadas_noautoavance_examen()->count());
     }
 
     public function actividades_revisadas()
@@ -331,7 +333,7 @@ class User extends Authenticatable implements MustVerifyEmail, HasLocalePreferen
         $key = 'num_actividades_revisadas_' . $curso_id;
 
         return Cache::tags('user_' . $this->id)
-            ->remember($key, config('ikasgela.eloquent_cache_time'), fn() => $this->actividades_revisadas()->count());
+            ->remember($key, config('ikasgela.eloquent_cache_time'), fn () => $this->actividades_revisadas()->count());
     }
 
     public function actividades_archivadas()
@@ -347,7 +349,7 @@ class User extends Authenticatable implements MustVerifyEmail, HasLocalePreferen
         $key = 'num_actividades_archivadas_' . $curso_id;
 
         return Cache::tags('user_' . $this->id)
-            ->remember($key, config('ikasgela.eloquent_cache_time'), fn() => $this->actividades_archivadas()->count());
+            ->remember($key, config('ikasgela.eloquent_cache_time'), fn () => $this->actividades_archivadas()->count());
     }
 
     public function actividades_completadas(?Milestone $milestone = null)
@@ -378,7 +380,7 @@ class User extends Authenticatable implements MustVerifyEmail, HasLocalePreferen
         $key = 'num_actividades_completadas_' . $curso_id . $milestone->cache_key;
 
         return Cache::tags('user_' . $this->id)
-            ->remember($key, config('ikasgela.eloquent_cache_time'), fn() => $this->actividades_completadas($milestone)->count());
+            ->remember($key, config('ikasgela.eloquent_cache_time'), fn () => $this->actividades_completadas($milestone)->count());
     }
 
     public function actividades_sin_completar()
@@ -395,7 +397,7 @@ class User extends Authenticatable implements MustVerifyEmail, HasLocalePreferen
         $key = 'num_actividades_sin_completar_' . $curso_id;
 
         return Cache::tags('user_' . $this->id)
-            ->remember($key, config('ikasgela.eloquent_cache_time'), fn() => $this->actividades_sin_completar()->count());
+            ->remember($key, config('ikasgela.eloquent_cache_time'), fn () => $this->actividades_sin_completar()->count());
     }
 
     public function actividades_asignadas()
@@ -513,12 +515,12 @@ class User extends Authenticatable implements MustVerifyEmail, HasLocalePreferen
 
     public function curso_actual()
     {
-        return once(fn() => Curso::find(setting_usuario('curso_actual')));
+        return once(fn () => Curso::find(setting_usuario('curso_actual')));
     }
 
     public function organizacion_actual()
     {
-        return once(fn() => Organization::find(setting_usuario('_organization_id')));
+        return once(fn () => Organization::find(setting_usuario('_organization_id')));
     }
 
     public function num_archivadas($etiqueta, $unidad)
@@ -526,8 +528,9 @@ class User extends Authenticatable implements MustVerifyEmail, HasLocalePreferen
         $total = 0;
 
         foreach ($this->actividades_archivadas()->where('unidad_id', $unidad)->get() as $actividad) {
-            if ($actividad->hasEtiqueta($etiqueta))
+            if ($actividad->hasEtiqueta($etiqueta)) {
                 $total += 1;
+            }
         }
 
         return $total;
@@ -548,12 +551,14 @@ class User extends Authenticatable implements MustVerifyEmail, HasLocalePreferen
 
             $query = $this->actividades_completadas($milestone);
 
-            if (!is_null($unidad))
+            if (!is_null($unidad)) {
                 $query = $query->where('unidad_id', $unidad);
+            }
 
             foreach ($query->get() as $actividad) {
-                if ($actividad->hasCualquierEtiqueta($etiquetas))
+                if ($actividad->hasCualquierEtiqueta($etiquetas)) {
                     $total += 1;
+                }
             }
 
             return $total;
@@ -577,10 +582,11 @@ class User extends Authenticatable implements MustVerifyEmail, HasLocalePreferen
 
     public function newThreadsCount($curso = null)
     {
-        if (is_null($curso))
+        if (is_null($curso)) {
             return Hilo::forUserWithNewMessages($this->id)->cursoActual()->count();
-        else
+        } else {
             return Hilo::forUserWithNewMessages($this->id)->where('curso_id', $curso->id)->count();
+        }
     }
 
     public function num_actividades_asignadas_total(?Curso $curso = null)
@@ -590,7 +596,7 @@ class User extends Authenticatable implements MustVerifyEmail, HasLocalePreferen
         $key = 'num_actividades_asignadas_total_' . $curso_id;
 
         return Cache::tags('user_' . $this->id)
-            ->remember($key, config('ikasgela.eloquent_cache_time'), fn() => $this->actividades_en_curso_autoavance()->enPlazoOrCorregida()->tag('extra', false)->count() ?: 0);
+            ->remember($key, config('ikasgela.eloquent_cache_time'), fn () => $this->actividades_en_curso_autoavance()->enPlazoOrCorregida()->tag('extra', false)->count() ?: 0);
     }
 
     public function siguiente_actividad(?Curso $curso = null)
@@ -600,7 +606,7 @@ class User extends Authenticatable implements MustVerifyEmail, HasLocalePreferen
         $key = 'siguiente_actividad_' . $curso_id;
 
         return Cache::tags('user_' . $this->id)
-            ->remember($key, config('ikasgela.eloquent_cache_time'), fn() => $this->actividades_asignadas()->orderBy('id', 'desc')->first());
+            ->remember($key, config('ikasgela.eloquent_cache_time'), fn () => $this->actividades_asignadas()->orderBy('id', 'desc')->first());
     }
 
     public function actividades_en_curso_examen()
@@ -615,7 +621,7 @@ class User extends Authenticatable implements MustVerifyEmail, HasLocalePreferen
         $key = 'num_actividades_en_curso_examen_' . $curso_id;
 
         return Cache::tags('user_' . $this->id)
-            ->remember($key, config('ikasgela.eloquent_cache_time'), fn() => $this->actividades_en_curso_examen()->count());
+            ->remember($key, config('ikasgela.eloquent_cache_time'), fn () => $this->actividades_en_curso_examen()->count());
     }
 
     public function puntuacion_actividades_en_curso_examen(?Curso $curso = null)
@@ -630,6 +636,7 @@ class User extends Authenticatable implements MustVerifyEmail, HasLocalePreferen
                 foreach ($this->actividades()->enPlazoOrCorregida()->tag('examen')->get() as $actividad) {
                     $total += $actividad->puntos();
                 }
+
                 return $total;
             });
     }
@@ -646,7 +653,7 @@ class User extends Authenticatable implements MustVerifyEmail, HasLocalePreferen
         $key = 'num_actividades_en_curso_seb_' . $curso_id;
 
         return Cache::tags('user_' . $this->id)
-            ->remember($key, config('ikasgela.eloquent_cache_time'), fn() => $this->actividades_en_curso_seb()->count());
+            ->remember($key, config('ikasgela.eloquent_cache_time'), fn () => $this->actividades_en_curso_seb()->count());
     }
 
     public function actividades_enviadas_seb()
@@ -661,7 +668,7 @@ class User extends Authenticatable implements MustVerifyEmail, HasLocalePreferen
         $key = 'num_actividades_enviadas_seb_' . $curso_id;
 
         return Cache::tags('user_' . $this->id)
-            ->remember($key, config('ikasgela.eloquent_cache_time'), fn() => $this->actividades_enviadas_seb()->count());
+            ->remember($key, config('ikasgela.eloquent_cache_time'), fn () => $this->actividades_enviadas_seb()->count());
     }
 
     public function actividades_en_curso_no_extra_examen()
@@ -676,7 +683,7 @@ class User extends Authenticatable implements MustVerifyEmail, HasLocalePreferen
         $key = 'num_actividades_en_curso_no_extra_examen_' . $curso_id;
 
         return Cache::tags('user_' . $this->id)
-            ->remember($key, config('ikasgela.eloquent_cache_time'), fn() => $this->actividades_en_curso_no_extra_examen()->count());
+            ->remember($key, config('ikasgela.eloquent_cache_time'), fn () => $this->actividades_en_curso_no_extra_examen()->count());
     }
 
     public function actividades_en_curso_extra()
@@ -691,7 +698,7 @@ class User extends Authenticatable implements MustVerifyEmail, HasLocalePreferen
         $key = 'num_actividades_en_curso_extra_' . $curso_id;
 
         return Cache::tags('user_' . $this->id)
-            ->remember($key, config('ikasgela.eloquent_cache_time'), fn() => $this->actividades_en_curso_extra()->count());
+            ->remember($key, config('ikasgela.eloquent_cache_time'), fn () => $this->actividades_en_curso_extra()->count());
     }
 
     public function actividades_en_curso_enviadas()
@@ -706,7 +713,7 @@ class User extends Authenticatable implements MustVerifyEmail, HasLocalePreferen
         $key = 'num_actividades_en_curso_enviadas_' . $curso_id;
 
         return Cache::tags('user_' . $this->id)
-            ->remember($key, config('ikasgela.eloquent_cache_time'), fn() => $this->actividades_en_curso_enviadas()->count());
+            ->remember($key, config('ikasgela.eloquent_cache_time'), fn () => $this->actividades_en_curso_enviadas()->count());
     }
 
     public function calcular_calificaciones($media_actividades_grupo, ?Milestone $milestone = null, ?Curso $curso = null): ResultadoCalificaciones
@@ -733,12 +740,12 @@ class User extends Authenticatable implements MustVerifyEmail, HasLocalePreferen
             $unidades = $curso?->unidades()
                 ->whereVisible(true)
                 ->orderBy('orden')
-                ->with(['actividades' => fn($q) => $q->where('plantilla', true)])
-                ->get() ?? new Collection();
+                ->with(['actividades' => fn ($q) => $q->where('plantilla', true)])
+                ->get() ?? new Collection;
 
             // Pre-calcular número de actividades plantilla base por unidad en memoria
             $num_actividades_base_por_unidad = $unidades->mapWithKeys(
-                fn($u) => [$u->id => $u->actividades->filter(fn($a) => $a->hasEtiqueta('base'))->count()]
+                fn ($u) => [$u->id => $u->actividades->filter(fn ($a) => $a->hasEtiqueta('base'))->count()]
             );
 
             // Pre-indexar actividades completadas por unidad para evitar N bucles
@@ -746,24 +753,24 @@ class User extends Authenticatable implements MustVerifyEmail, HasLocalePreferen
 
             // Pre-calcular num_completadas por unidad en memoria (evita N queries en los bucles)
             $completadas_base_por_unidad = $actividades_completadas
-                ->filter(fn($a) => $a->hasEtiqueta('base'))
+                ->filter(fn ($a) => $a->hasEtiqueta('base'))
                 ->groupBy('unidad_id')
-                ->map(fn($g) => $g->count());
+                ->map(fn ($g) => $g->count());
 
             $completadas_examen_por_unidad = $actividades_completadas
-                ->filter(fn($a) => $a->hasEtiqueta('examen'))
+                ->filter(fn ($a) => $a->hasEtiqueta('examen'))
                 ->groupBy('unidad_id')
-                ->map(fn($g) => $g->count());
+                ->map(fn ($g) => $g->count());
 
             // Total de actividades obligatorias completadas según las etiquetas del
             // milestone (por defecto 'base') — para el ajuste proporcional
             $etiquetas_obligatorias = $milestone?->etiquetas_obligatorias ?? ['base'];
 
             $total_completadas = $actividades_completadas
-                ->filter(fn($a) => $a->hasCualquierEtiqueta($etiquetas_obligatorias))
+                ->filter(fn ($a) => $a->hasCualquierEtiqueta($etiquetas_obligatorias))
                 ->count();
 
-            $r = new ResultadoCalificaciones();
+            $r = new ResultadoCalificaciones;
 
             $this->calcularCompetencias($r, $curso, $milestone, $actividades_completadas);
             $this->verificarMinimoCompetencias($r, $curso);
@@ -817,7 +824,7 @@ class User extends Authenticatable implements MustVerifyEmail, HasLocalePreferen
         $r->skills_curso = $qualification->skills->sortBy('pivot.orden');
 
         foreach ($r->skills_curso as $skill) {
-            $r->resultados[$skill->id] = new Resultado();
+            $r->resultados[$skill->id] = new Resultado;
             $r->resultados[$skill->id]->porcentaje = $skill->pivot->percentage;
 
             if ($skill->peso_examen > 0) {
@@ -861,7 +868,7 @@ class User extends Authenticatable implements MustVerifyEmail, HasLocalePreferen
                 // Skill fuera de la cualificación del curso: se incorpora al DTO
                 // con su propio percentage (sin crasar por asignación sobre null)
                 if (!isset($r->resultados[$skill->id])) {
-                    $r->resultados[$skill->id] = new Resultado();
+                    $r->resultados[$skill->id] = new Resultado;
                     $r->resultados[$skill->id]->porcentaje = $porcentaje;
                 }
 
@@ -907,12 +914,11 @@ class User extends Authenticatable implements MustVerifyEmail, HasLocalePreferen
      */
     private function calcularActividadesObligatorias(
         ResultadoCalificaciones $r,
-        ?Curso                  $curso,
-        Collection              $unidades,
-        Collection              $completadas_base_por_unidad,
-        Collection              $num_actividades_base_por_unidad
-    ): void
-    {
+        ?Curso $curso,
+        Collection $unidades,
+        Collection $completadas_base_por_unidad,
+        Collection $num_actividades_base_por_unidad
+    ): void {
         $minimo_entregadas = $curso?->minimo_entregadas;
 
         $r->actividades_obligatorias_superadas = true;
@@ -939,12 +945,11 @@ class User extends Authenticatable implements MustVerifyEmail, HasLocalePreferen
      */
     private function calcularNotaPonderada(
         ResultadoCalificaciones $r,
-        ?Curso                  $curso,
-        ?Milestone              $milestone,
-                                $media_actividades_grupo,
-        int                     $total_completadas
-    ): float
-    {
+        ?Curso $curso,
+        ?Milestone $milestone,
+        $media_actividades_grupo,
+        int $total_completadas
+    ): float {
         $nota = 0;
         $porcentaje_total = 0;
 
@@ -993,14 +998,13 @@ class User extends Authenticatable implements MustVerifyEmail, HasLocalePreferen
      */
     private function calcularResultadosUnidades(
         ResultadoCalificaciones $r,
-        Collection              $unidades,
-        Collection              $actividades_por_unidad
-    ): void
-    {
+        Collection $unidades,
+        Collection $actividades_por_unidad
+    ): void {
         $r->resultados_unidades = [];
 
         foreach ($unidades as $unidad) {
-            $resultado = new Resultado();
+            $resultado = new Resultado;
 
             foreach ($actividades_por_unidad->get($unidad->id, collect()) as $actividad) {
                 $puntuacion_actividad = $actividad->puntuacion * ($actividad->multiplicador ?: 1);
@@ -1022,11 +1026,10 @@ class User extends Authenticatable implements MustVerifyEmail, HasLocalePreferen
      */
     private function calcularPruebasEvaluacion(
         ResultadoCalificaciones $r,
-        Collection              $unidades,
-        Collection              $completadas_examen_por_unidad,
-        ?Curso                  $curso
-    ): void
-    {
+        Collection $unidades,
+        Collection $completadas_examen_por_unidad,
+        ?Curso $curso
+    ): void {
         $r->minimo_examenes = $curso?->minimo_examenes;
         $r->pruebas_evaluacion = true;
         $r->num_pruebas_evaluacion = 0;
@@ -1054,12 +1057,11 @@ class User extends Authenticatable implements MustVerifyEmail, HasLocalePreferen
      */
     private function calcularExamenesFinales(
         ResultadoCalificaciones $r,
-        Collection              $unidades,
-        Collection              $completadas_examen_por_unidad,
-        ?Curso                  $curso,
-        float                   &$nota
-    ): void
-    {
+        Collection $unidades,
+        Collection $completadas_examen_por_unidad,
+        ?Curso $curso,
+        float &$nota
+    ): void {
         $r->minimo_examenes_finales = $curso?->minimo_examenes_finales;
         $r->examen_final = false;
         $r->examen_final_superado = false;
@@ -1113,6 +1115,7 @@ class User extends Authenticatable implements MustVerifyEmail, HasLocalePreferen
                     $r->nota_manual_superada = true;
                 }
             }
+
             // Con milestone activo, nunca aplicar la nota manual del curso
             return;
         }
@@ -1182,6 +1185,7 @@ class User extends Authenticatable implements MustVerifyEmail, HasLocalePreferen
     public function isMatriculado(Curso $curso)
     {
         $matricula = $this->cursos()->pluck('curso_id')->toArray();
+
         return in_array($curso->id, $matricula);
     }
 }

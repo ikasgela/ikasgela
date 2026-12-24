@@ -6,11 +6,7 @@ use App\Models\Group;
 
 class GroupObserver
 {
-    public function saved(Group $group)
-    {
-    }
+    public function saved(Group $group) {}
 
-    public function deleted(Group $group)
-    {
-    }
+    public function deleted(Group $group) {}
 }

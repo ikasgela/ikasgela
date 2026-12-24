@@ -23,10 +23,12 @@ class T6_ProfesorFlujosTest extends DuskTestCase
     use BrowserUiHelpers;
 
     private static ?int $actividadId = null;
+
     private static ?int $tareaId = null;
+
     private const TEST_ACTIVIDAD_NOMBRE = '__Dusk_T6__';
 
-    public function testSetupDatos(): void
+    public function test_setup_datos(): void
     {
         // Limpiar posibles restos de ejecuciones anteriores fallidas
         Actividad::where('nombre', self::TEST_ACTIVIDAD_NOMBRE)->delete();
@@ -35,7 +37,7 @@ class T6_ProfesorFlujosTest extends DuskTestCase
 
         $actividad = Actividad::factory()->create([
             'unidad_id' => 1,
-            'nombre'    => self::TEST_ACTIVIDAD_NOMBRE,
+            'nombre' => self::TEST_ACTIVIDAD_NOMBRE,
             'auto_avance' => false,
         ]);
         static::$actividadId = $actividad->id;
@@ -49,14 +51,14 @@ class T6_ProfesorFlujosTest extends DuskTestCase
         static::$tareaId = $tarea->id;
     }
 
-    public function testLogin(): void
+    public function test_login(): void
     {
         $this->browse(function (Browser $browser) {
             $this->loginAs($browser, 'marc@ikasgela.com', '12345Abcde', 'users.home');
         });
     }
 
-    public function testAlumnoEnviaParaRevision(): void
+    public function test_alumno_envia_para_revision(): void
     {
         $this->assertNotNull(static::$actividadId, 'testSetupDatos no creó la actividad');
 
@@ -77,12 +79,12 @@ class T6_ProfesorFlujosTest extends DuskTestCase
         $this->assertDatabaseHas('tareas', ['id' => static::$tareaId, 'estado' => 30]);
     }
 
-    public function testProfesorRevisaYEnviaDeNuevo(): void
+    public function test_profesor_revisa_y_envia_de_nuevo(): void
     {
         $this->assertNotNull(static::$tareaId, 'testSetupDatos no guardó el ID de tarea');
 
         $alumno = User::where('email', 'marc@ikasgela.com')->firstOrFail();
-        $tarea  = Tarea::findOrFail(static::$tareaId);
+        $tarea = Tarea::findOrFail(static::$tareaId);
 
         $this->browse(function (Browser $browser) use ($alumno, $tarea) {
             $this->loginAs($browser, 'lucia@ikasgela.com', '12345Abcde', 'profesor.index');
@@ -102,7 +104,7 @@ class T6_ProfesorFlujosTest extends DuskTestCase
         $this->assertDatabaseHas('tareas', ['id' => static::$tareaId, 'estado' => 41]);
     }
 
-    public function testAlumnoLeeFeedback(): void
+    public function test_alumno_lee_feedback(): void
     {
         $this->assertNotNull(static::$tareaId, 'testSetupDatos no guardó el ID de tarea');
 
@@ -124,14 +126,14 @@ class T6_ProfesorFlujosTest extends DuskTestCase
         $this->assertDatabaseHas('tareas', ['id' => static::$tareaId, 'estado' => 21]);
     }
 
-    public function testLogout(): void
+    public function test_logout(): void
     {
         $this->browse(function (Browser $browser) {
             $this->logoutToPortada($browser);
         });
     }
 
-    public function testTeardown(): void
+    public function test_teardown(): void
     {
         if (static::$actividadId) {
             Actividad::find(static::$actividadId)?->delete();

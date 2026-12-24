@@ -26,14 +26,14 @@ class CategoriesTableSeeder extends Seeder
         Category::factory()->create([
             'period_id' => $period->id,
             'name' => $name,
-            'slug' => Str::slug($name)
+            'slug' => Str::slug($name),
         ]);
 
         $name = 'Ciber';
         Category::factory()->create([
             'period_id' => $period->id,
             'name' => $name,
-            'slug' => Str::slug($name)
+            'slug' => Str::slug($name),
         ]);
 
         $period = Period::whereHas('organization', function ($query) {
@@ -46,7 +46,7 @@ class CategoriesTableSeeder extends Seeder
         Category::factory()->create([
             'period_id' => $period->id,
             'name' => $name,
-            'slug' => Str::slug($name)
+            'slug' => Str::slug($name),
         ]);
 
         $period = Period::whereHas('organization', function ($query) {
@@ -59,7 +59,7 @@ class CategoriesTableSeeder extends Seeder
         Category::factory()->create([
             'period_id' => $period->id,
             'name' => $name,
-            'slug' => Str::slug($name)
+            'slug' => Str::slug($name),
         ]);
     }
 }

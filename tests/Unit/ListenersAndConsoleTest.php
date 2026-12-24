@@ -6,7 +6,6 @@ use App\Auth\CacheUserProvider;
 use App\Console\BloquearRepositorios;
 use App\Console\BorrarCacheActividadesProgramadas;
 use App\Console\Kernel;
-use App\Listeners\ActivarUsuario;
 use App\Listeners\LoginSuccess;
 use App\Listeners\UserImpersonated;
 use App\Listeners\UserImpersonatedEnded;
@@ -14,10 +13,9 @@ use App\Listeners\ZipStreamedListener;
 use App\Models\CacheClear;
 use App\Models\User;
 use Illuminate\Auth\Events\Login;
-use Illuminate\Auth\Events\Verified;
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Hashing\BcryptHasher;
-use Illuminate\Support\Facades\Hash;
 use Lab404\Impersonate\Events\LeaveImpersonation;
 use Lab404\Impersonate\Events\TakeImpersonation;
 use STS\ZipStream\Events\ZipStreamed;
@@ -28,7 +26,7 @@ class ListenersAndConsoleTest extends TestCase
     use DatabaseTransactions;
 
     // ===== CacheUserProvider =====
-    public function testCacheUserProviderRetrieveById()
+    public function test_cache_user_provider_retrieve_by_id()
     {
         $user = User::factory()->create();
         $provider = new CacheUserProvider(app(BcryptHasher::class));
@@ -36,7 +34,7 @@ class ListenersAndConsoleTest extends TestCase
         $this->assertEquals($user->id, $found->id);
     }
 
-    public function testCacheUserProviderRetrieveByToken()
+    public function test_cache_user_provider_retrieve_by_token()
     {
         $user = User::factory()->create(['remember_token' => 'testtoken']);
         $provider = new CacheUserProvider(app(BcryptHasher::class));
@@ -46,45 +44,45 @@ class ListenersAndConsoleTest extends TestCase
     }
 
     // ===== LoginSuccess Listener =====
-    public function testLoginSuccessHandle()
+    public function test_login_success_handle()
     {
         $user = User::factory()->create(['tutorial' => true]);
         $this->actingAs($user);
         $event = new Login('web', $user, false);
-        $listener = new LoginSuccess();
+        $listener = new LoginSuccess;
         $listener->handle($event);
         $this->assertEquals(true, session('tutorial'));
     }
 
     // ===== UserImpersonated Listener =====
-    public function testUserImpersonatedHandle()
+    public function test_user_impersonated_handle()
     {
         $admin = User::factory()->create();
         $target = User::factory()->create();
         $this->actingAs($admin);
         $event = new TakeImpersonation($admin, $target);
-        $listener = new UserImpersonated();
+        $listener = new UserImpersonated;
         $listener->handle($event);
         $this->assertTrue(true);
     }
 
     // ===== UserImpersonatedEnded Listener =====
-    public function testUserImpersonatedEndedHandle()
+    public function test_user_impersonated_ended_handle()
     {
         $admin = User::factory()->create();
         $target = User::factory()->create();
         $this->actingAs($admin);
         $event = new LeaveImpersonation($admin, $target);
-        $listener = new UserImpersonatedEnded();
+        $listener = new UserImpersonatedEnded;
         $listener->handle($event);
         $this->assertTrue(true);
     }
 
     // ===== ZipStreamedListener =====
-    public function testZipStreamedListenerHandle()
+    public function test_zip_streamed_listener_handle()
     {
         session(['_delete_me' => 'temp_dir']);
-        $listener = new ZipStreamedListener();
+        $listener = new ZipStreamedListener;
         // ZipStreamed constructor may vary - just test the listener doesn't crash
         try {
             $event = new ZipStreamed('test.zip', null, null, []);
@@ -96,15 +94,15 @@ class ListenersAndConsoleTest extends TestCase
     }
 
     // ===== BloquearRepositorios Console Invokable =====
-    public function testBloquearRepositoriosInvoke()
+    public function test_bloquear_repositorios_invoke()
     {
-        $command = new BloquearRepositorios();
+        $command = new BloquearRepositorios;
         $command();
         $this->assertTrue(true);
     }
 
     // ===== BorrarCacheActividadesProgramadas Console Invokable =====
-    public function testBorrarCacheActividadesProgramadasInvoke()
+    public function test_borrar_cache_actividades_programadas_invoke()
     {
         $user = User::factory()->create();
         CacheClear::create([
@@ -112,17 +110,17 @@ class ListenersAndConsoleTest extends TestCase
             'fecha' => now()->subMinute(),
         ]);
 
-        $command = new BorrarCacheActividadesProgramadas();
+        $command = new BorrarCacheActividadesProgramadas;
         $command();
         $this->assertTrue(true);
     }
 
     // ===== Kernel schedule =====
-    public function testKernelSchedule()
+    public function test_kernel_schedule()
     {
         // Call the protected schedule method via reflection to get coverage
         $kernel = app(Kernel::class);
-        $schedule = app(\Illuminate\Console\Scheduling\Schedule::class);
+        $schedule = app(Schedule::class);
         $reflection = new \ReflectionMethod($kernel, 'schedule');
         $reflection->setAccessible(true);
         $reflection->invoke($kernel, $schedule);

@@ -13,8 +13,8 @@ use Illuminate\Support\Str;
 
 class LinkCollectionController extends Controller
 {
-    use PaginarUltima;
     use FiltroCurso;
+    use PaginarUltima;
 
     public function __construct()
     {
@@ -115,6 +115,7 @@ class LinkCollectionController extends Controller
         if ($request->boolean('volver_preview')) {
             return redirect(route('actividades.preview', ['actividad' => $actividad->id]));
         }
+
         return redirect(route('link_collections.actividad', ['actividad' => $actividad->id]));
     }
 

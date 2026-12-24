@@ -13,8 +13,8 @@ use Illuminate\Support\Str;
 
 class FileUploadController extends Controller
 {
-    use PaginarUltima;
     use FiltroCurso;
+    use PaginarUltima;
 
     public function __construct()
     {
@@ -119,6 +119,7 @@ class FileUploadController extends Controller
         if ($request->boolean('volver_preview')) {
             return redirect(route('actividades.preview', ['actividad' => $actividad->id]));
         }
+
         return redirect(route('file_uploads.actividad', ['actividad' => $actividad->id]));
     }
 

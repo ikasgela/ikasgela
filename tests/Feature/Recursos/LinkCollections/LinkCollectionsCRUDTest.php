@@ -2,9 +2,9 @@
 
 namespace Tests\Feature\Recursos\LinkCollections;
 
-use Override;
 use App\Models\LinkCollection;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Override;
 use Tests\TestCase;
 
 class LinkCollectionsCRUDTest extends TestCase
@@ -12,17 +12,17 @@ class LinkCollectionsCRUDTest extends TestCase
     use DatabaseTransactions;
 
     private $required = [
-        'titulo'
+        'titulo',
     ];
 
     #[Override]
-    public function setUp(): void
+    protected function setUp(): void
     {
         parent::setUp();
         parent::crearUsuarios();
     }
 
-    public function testIndex()
+    public function test_index()
     {
         // Auth
         $this->actingAs($this->profesor);
@@ -38,7 +38,7 @@ class LinkCollectionsCRUDTest extends TestCase
         $response->assertSuccessful()->assertSee($link_collection->titulo);
     }
 
-    public function testNotAdminProfesorNotIndex()
+    public function test_not_admin_profesor_not_index()
     {
         // Auth
         $this->actingAs($this->not_admin_profesor);
@@ -51,7 +51,7 @@ class LinkCollectionsCRUDTest extends TestCase
         $response->assertForbidden();
     }
 
-    public function testNotAuthNotIndex()
+    public function test_not_auth_not_index()
     {
         // Auth
         // Given
@@ -62,7 +62,7 @@ class LinkCollectionsCRUDTest extends TestCase
         $response->assertRedirect(route('login'));
     }
 
-    public function testCreate()
+    public function test_create()
     {
         // Auth
         $this->actingAs($this->profesor);
@@ -75,7 +75,7 @@ class LinkCollectionsCRUDTest extends TestCase
         $response->assertSuccessful()->assertSeeInOrder([__('New link collection'), __('Save')]);
     }
 
-    public function testNotAdminProfesorNotCreate()
+    public function test_not_admin_profesor_not_create()
     {
         // Auth
         $this->actingAs($this->not_admin_profesor);
@@ -88,7 +88,7 @@ class LinkCollectionsCRUDTest extends TestCase
         $response->assertForbidden();
     }
 
-    public function testNotAuthNotCreate()
+    public function test_not_auth_not_create()
     {
         // Auth
         // Given
@@ -99,7 +99,7 @@ class LinkCollectionsCRUDTest extends TestCase
         $response->assertRedirect(route('login'));
     }
 
-    public function testStore()
+    public function test_store()
     {
         // Auth
         $this->actingAs($this->profesor);
@@ -115,7 +115,7 @@ class LinkCollectionsCRUDTest extends TestCase
         $this->assertEquals($total + 1, LinkCollection::all()->count());
     }
 
-    public function testNotAdminProfesorNotStore()
+    public function test_not_admin_profesor_not_store()
     {
         // Auth
         $this->actingAs($this->not_admin_profesor);
@@ -130,7 +130,7 @@ class LinkCollectionsCRUDTest extends TestCase
         $response->assertForbidden();
     }
 
-    public function testNotAuthNotStore()
+    public function test_not_auth_not_store()
     {
         // Auth
         // Given
@@ -143,7 +143,7 @@ class LinkCollectionsCRUDTest extends TestCase
         $response->assertRedirect(route('login'));
     }
 
-    public function testStoreUntestedRequiredFields()
+    public function test_store_untested_required_fields()
     {
         // Auth
         $this->actingAs($this->profesor);
@@ -151,7 +151,7 @@ class LinkCollectionsCRUDTest extends TestCase
         // Given
         $total = LinkCollection::all()->count();
 
-        $empty = new LinkCollection();
+        $empty = new LinkCollection;
         foreach ($this->required as $field) {
             $empty->$field = '0';
         }
@@ -178,14 +178,14 @@ class LinkCollectionsCRUDTest extends TestCase
         $response->assertSessionHasErrors($field);
     }
 
-    public function testStoreTestingNotRequiredFields()
+    public function test_store_testing_not_required_fields()
     {
         foreach ($this->required as $field) {
             $this->storeRequires($field);
         }
     }
 
-    public function testShow()
+    public function test_show()
     {
         // Auth
         $this->actingAs($this->profesor);
@@ -200,7 +200,7 @@ class LinkCollectionsCRUDTest extends TestCase
         $response->assertSuccessful()->assertSeeInOrder([$link_collection->titulo, __('Add')]);
     }
 
-    public function testNotAdminProfesorNotShow()
+    public function test_not_admin_profesor_not_show()
     {
         // Auth
         $this->actingAs($this->not_admin_profesor);
@@ -215,7 +215,7 @@ class LinkCollectionsCRUDTest extends TestCase
         $response->assertForbidden();
     }
 
-    public function testNotAuthNotShow()
+    public function test_not_auth_not_show()
     {
         // Given
         $link_collection = LinkCollection::factory()->create();
@@ -227,7 +227,7 @@ class LinkCollectionsCRUDTest extends TestCase
         $response->assertRedirect(route('login'));
     }
 
-    public function testEdit()
+    public function test_edit()
     {
         // Auth
         $this->actingAs($this->profesor);
@@ -242,7 +242,7 @@ class LinkCollectionsCRUDTest extends TestCase
         $response->assertSuccessful()->assertSeeInOrder([$link_collection->titulo, __('Save')]);
     }
 
-    public function testNotAdminProfesorNotEdit()
+    public function test_not_admin_profesor_not_edit()
     {
         // Auth
         $this->actingAs($this->not_admin_profesor);
@@ -257,7 +257,7 @@ class LinkCollectionsCRUDTest extends TestCase
         $response->assertForbidden();
     }
 
-    public function testNotAuthNotEdit()
+    public function test_not_auth_not_edit()
     {
         // Auth
         // Given
@@ -270,14 +270,14 @@ class LinkCollectionsCRUDTest extends TestCase
         $response->assertRedirect(route('login'));
     }
 
-    public function testUpdate()
+    public function test_update()
     {
         // Auth
         $this->actingAs($this->profesor);
 
         // Given
         $link_collection = LinkCollection::factory()->create();
-        $link_collection->titulo = "Updated";
+        $link_collection->titulo = 'Updated';
 
         // When
         $this->put(route('link_collections.update', $link_collection), $link_collection->toArray());
@@ -286,14 +286,14 @@ class LinkCollectionsCRUDTest extends TestCase
         $this->assertDatabaseHas('link_collections', ['id' => $link_collection->id, 'titulo' => $link_collection->titulo]);
     }
 
-    public function testNotAdminProfesorNotUpdate()
+    public function test_not_admin_profesor_not_update()
     {
         // Auth
         $this->actingAs($this->not_admin_profesor);
 
         // Given
         $link_collection = LinkCollection::factory()->create();
-        $link_collection->titulo = "Updated";
+        $link_collection->titulo = 'Updated';
 
         // When
         $response = $this->put(route('link_collections.update', $link_collection), $link_collection->toArray());
@@ -302,12 +302,12 @@ class LinkCollectionsCRUDTest extends TestCase
         $response->assertForbidden();
     }
 
-    public function testNotAuthNotUpdate()
+    public function test_not_auth_not_update()
     {
         // Auth
         // Given
         $link_collection = LinkCollection::factory()->create();
-        $link_collection->titulo = "Updated";
+        $link_collection->titulo = 'Updated';
 
         // When
         $response = $this->put(route('link_collections.update', $link_collection), $link_collection->toArray());
@@ -316,14 +316,14 @@ class LinkCollectionsCRUDTest extends TestCase
         $response->assertRedirect(route('login'));
     }
 
-    public function testUpdateUntestedRequiredFields()
+    public function test_update_untested_required_fields()
     {
         // Auth
         $this->actingAs($this->profesor);
 
         // Given
         $link_collection = LinkCollection::factory()->create();
-        $empty = new LinkCollection();
+        $empty = new LinkCollection;
         foreach ($this->required as $field) {
             $empty->$field = '0';
         }
@@ -351,14 +351,14 @@ class LinkCollectionsCRUDTest extends TestCase
         $response->assertSessionHasErrors($field);
     }
 
-    public function testUpdateTestingNotRequiredFields()
+    public function test_update_testing_not_required_fields()
     {
         foreach ($this->required as $field) {
             $this->updateRequires($field);
         }
     }
 
-    public function testDelete()
+    public function test_delete()
     {
         // Auth
         $this->actingAs($this->profesor);
@@ -373,7 +373,7 @@ class LinkCollectionsCRUDTest extends TestCase
         $this->assertDatabaseMissing('link_collections', $link_collection->toArray());
     }
 
-    public function testNotAdminProfesorNotDelete()
+    public function test_not_admin_profesor_not_delete()
     {
         // Auth
         $this->actingAs($this->not_admin_profesor);
@@ -388,7 +388,7 @@ class LinkCollectionsCRUDTest extends TestCase
         $response->assertForbidden();
     }
 
-    public function testNotAuthNotDelete()
+    public function test_not_auth_not_delete()
     {
         // Auth
         // Given

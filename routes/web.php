@@ -60,7 +60,7 @@ Route::group(['prefix' => LaravelLocalization::setLocale(), 'middleware' => ['lo
         ->name('portada');
 
     // Páginas públicas
-    //Route::view('/documentacion', 'documentacion.index');
+    // Route::view('/documentacion', 'documentacion.index');
 
     // Gestión de usuarios
     Auth::routes(['verify' => true]);

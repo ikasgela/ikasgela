@@ -14,22 +14,22 @@ class RolesTableSeeder extends Seeder
      */
     public function run()
     {
-        $role = new Role();
+        $role = new Role;
         $role->name = 'admin';
         $role->description = 'Administrador';
         $role->save();
 
-        $role = new Role();
+        $role = new Role;
         $role->name = 'profesor';
         $role->description = 'Profesor';
         $role->save();
 
-        $role = new Role();
+        $role = new Role;
         $role->name = 'alumno';
         $role->description = 'Alumno';
         $role->save();
 
-        $role = new Role();
+        $role = new Role;
         $role->name = 'tutor';
         $role->description = 'Tutor';
         $role->save();

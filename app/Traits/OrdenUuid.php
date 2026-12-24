@@ -29,8 +29,8 @@ trait OrdenUuid
      * hueco para intercalar, se regenera la serie completa con la nueva fila
      * interpolada y se devuelve el `orden` correspondiente a la nueva fila.
      *
-     * @param callable(): Collection $coleccion Devuelve la
-     *        serie ordenada de `orden` que contiene a $fila.
+     * @param  callable(): Collection  $coleccion  Devuelve la
+     *                                             serie ordenada de `orden` que contiene a $fila.
      */
     protected function ordenTras(Model $fila, callable $coleccion): string
     {
@@ -39,7 +39,7 @@ trait OrdenUuid
         }
 
         $siguiente = $coleccion()
-            ->filter(fn($f) => !empty($f->orden) && $f->orden > $fila->orden)
+            ->filter(fn ($f) => !empty($f->orden) && $f->orden > $fila->orden)
             ->sortBy('orden')
             ->first();
 
@@ -66,15 +66,15 @@ trait OrdenUuid
      * nueva fila interpolada justo después de $original, y devuelve el `orden`
      * correspondiente a la nueva fila.
      *
-     * @param callable(): Collection $coleccion Devuelve la
-     *        serie ordenada de `orden` que contiene a $original.
+     * @param  callable(): Collection  $coleccion  Devuelve la
+     *                                             serie ordenada de `orden` que contiene a $original.
      */
     protected function regenerarSerieTras(Model $original, callable $coleccion, string $cola): string
     {
         $ts_actual = self::tsOrdenAhora();
         $ts_max = $coleccion()
-            ->filter(fn($f) => !empty($f->orden))
-            ->map(fn($f) => self::tsOrden($f->orden))
+            ->filter(fn ($f) => !empty($f->orden))
+            ->map(fn ($f) => self::tsOrden($f->orden))
             ->max();
 
         $base = max($ts_actual, $ts_max ?? 0) + 1;
@@ -119,6 +119,6 @@ trait OrdenUuid
      */
     protected static function ordenConTs(int $ts, string $cola = '7000-8000-000000000000'): string
     {
-        return sprintf('%08x-%04x-%s', $ts >> 16, $ts & 0xffff, $cola);
+        return sprintf('%08x-%04x-%s', $ts >> 16, $ts & 0xFFFF, $cola);
     }
 }

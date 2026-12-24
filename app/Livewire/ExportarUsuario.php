@@ -11,7 +11,9 @@ use Livewire\Component;
 class ExportarUsuario extends Component
 {
     public bool $exporting = false;
+
     public bool $already_exported = false;
+
     public string $url;
 
     public function mount()
@@ -22,7 +24,7 @@ class ExportarUsuario extends Component
 
             if ($usuario->user_export->fichero == null) {
                 $this->exporting = true;
-            } else if ($usuario->user_export->fecha?->greaterThan(now())) {
+            } elseif ($usuario->user_export->fecha?->greaterThan(now())) {
                 $this->already_exported = true;
                 $this->url = $usuario->user_export->url;
             } else {

@@ -24,7 +24,7 @@ class PeriodsTableSeeder extends Seeder
         $periodo = Period::factory()->create([
             'organization_id' => $ikasgela->id,
             'name' => $name,
-            'slug' => Str::slug($name)
+            'slug' => Str::slug($name),
         ]);
 
         $ikasgela->current_period_id = $periodo->id;
@@ -34,7 +34,7 @@ class PeriodsTableSeeder extends Seeder
         $periodo = Period::factory()->create([
             'organization_id' => $egibide->id,
             'name' => $name,
-            'slug' => Str::slug($name)
+            'slug' => Str::slug($name),
         ]);
 
         $egibide->current_period_id = $periodo->id;
@@ -44,7 +44,7 @@ class PeriodsTableSeeder extends Seeder
         $periodo = Period::factory()->create([
             'organization_id' => $deusto->id,
             'name' => $name,
-            'slug' => Str::slug($name)
+            'slug' => Str::slug($name),
         ]);
 
         $deusto->current_period_id = $periodo->id;

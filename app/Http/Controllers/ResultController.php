@@ -29,10 +29,11 @@ class ResultController extends Controller
         }
 
         $curso = $user->curso_actual();
-        if (is_null($curso))
+        if (is_null($curso)) {
             abort(404, __('Course not found.'));
+        }
 
-        $pdf = PDF::loadView('results.pdf', $this->resultados($request, true));
+        $pdf = Pdf::loadView('results.pdf', $this->resultados($request, true));
 
         return $pdf->stream('resultados.pdf');
     }
@@ -51,7 +52,7 @@ class ResultController extends Controller
                     $user = User::find($user_id);
                     session(['filtrar_user_actual' => $user_id]);
                 }
-            } else if (!empty(session('filtrar_user_actual'))) {
+            } elseif (!empty(session('filtrar_user_actual'))) {
                 $user = User::find(session('filtrar_user_actual'));
             }
         }
@@ -62,17 +63,17 @@ class ResultController extends Controller
         if (!is_null($curso)) {
             $users = $curso->alumnos_activos();
         } else {
-            $users = new Collection();
+            $users = new Collection;
         }
 
         // Unidades del curso actual
-        $unidades = $curso?->unidades()->whereVisible(true)->orderBy('orden')->get() ?? new Collection();
+        $unidades = $curso?->unidades()->whereVisible(true)->orderBy('orden')->get() ?? new Collection;
 
         // Evaluaciones del curso actual
         if (Auth::user()->hasAnyRole(['admin', 'profesor', 'tutor'])) {
-            $milestones = $curso?->milestones()->orderBy('date')->get() ?? new Collection();
+            $milestones = $curso?->milestones()->orderBy('date')->get() ?? new Collection;
         } else {
-            $milestones = $curso?->milestones()->published()->orderBy('date')->get() ?? new Collection();
+            $milestones = $curso?->milestones()->published()->orderBy('date')->get() ?? new Collection;
         }
 
         // Hay otra evaluación seleccionada para mostrar
@@ -85,7 +86,7 @@ class ResultController extends Controller
                 $milestone = Milestone::find($milestone_id);
                 session(['filtrar_milestone_actual' => $milestone_id]);
             }
-        } else if (!empty(session('filtrar_milestone_actual'))) {
+        } elseif (!empty(session('filtrar_milestone_actual'))) {
             $milestone = Milestone::find(session('filtrar_milestone_actual'));
         }
 
@@ -131,7 +132,7 @@ class ResultController extends Controller
             $fecha_fin = $curso->fecha_fin ?: Carbon::now();
         }
 
-        $chart = new TareasEnviadas();
+        $chart = new TareasEnviadas;
 
         $registros = [];
         $period = null;
@@ -147,7 +148,7 @@ class ResultController extends Controller
                 })
                 ->orderBy('timestamp')
                 ->get()
-                ->groupBy(fn($val) => Carbon::parse($val->timestamp)->isoFormat('L'));
+                ->groupBy(fn ($val) => Carbon::parse($val->timestamp)->isoFormat('L'));
 
             $period = CarbonPeriod::create($fecha_inicio, $fecha_fin);
 
@@ -156,14 +157,14 @@ class ResultController extends Controller
                 $todas_fechas[$date->isoFormat('L')] = 0;
             }
 
-            $datos = array_merge($todas_fechas, $registros->map(fn($item, $key) => $item->count())->toArray());
+            $datos = array_merge($todas_fechas, $registros->map(fn ($item, $key) => $item->count())->toArray());
 
             $chart->labels(array_keys($datos))->displayLegend(false);
 
             $chart->dataset(trans_choice('tasks.sent', 2), 'bar',
                 array_values($datos))
-                ->color("#3490dc")
-                ->backgroundColor("#d6e9f8");
+                ->color('#3490dc')
+                ->backgroundColor('#d6e9f8');
         }
 
         // Colores de fondo y valores de los resultados de evaluación
@@ -220,7 +221,7 @@ class ResultController extends Controller
         $actividades_obligatorias_dato = $divisor_dato > 0
             ? (is_null($milestone) && $actividades_obligatorias_superadas
                 ? trans_choice('tasks.completed', 2)
-                : ($calificaciones->numero_actividades_completadas + 0) . "/" . $divisor_dato)
+                : ($calificaciones->numero_actividades_completadas + 0) . '/' . $divisor_dato)
             : __('None');
 
         $competencias_fondo = $skills_no_aplicables || $calificaciones->examen_final || $calificaciones->hay_nota_manual ? $bg_light : ($calificaciones->competencias_50_porciento ? $bg_success : $bg_warning);

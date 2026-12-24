@@ -23,13 +23,13 @@ class ResultControllerTest extends TestCase
     use DatabaseTransactions;
 
     #[Override]
-    public function setUp(): void
+    protected function setUp(): void
     {
         parent::setUp();
         parent::crearUsuarios();
     }
 
-    public function testIndex()
+    public function test_index()
     {
         // Auth
         $this->actingAs($this->alumno);
@@ -41,7 +41,7 @@ class ResultControllerTest extends TestCase
         $response->assertSuccessful()->assertSee(__('Results'));
     }
 
-    public function testIndexWithCurso()
+    public function test_index_with_curso()
     {
         // Auth
         $this->actingAs($this->alumno);
@@ -57,7 +57,7 @@ class ResultControllerTest extends TestCase
         $response->assertSuccessful()->assertSee(__('Results'));
     }
 
-    public function testNotAlumnoProfesorTutorNotIndex()
+    public function test_not_alumno_profesor_tutor_not_index()
     {
         // Auth - admin has no alumno/profesor/tutor role
         $this->actingAs($this->admin);
@@ -69,7 +69,7 @@ class ResultControllerTest extends TestCase
         $response->assertForbidden();
     }
 
-    public function testNotAuthNotIndex()
+    public function test_not_auth_not_index()
     {
         // When
         $response = $this->get(route('results.index'));
@@ -78,7 +78,7 @@ class ResultControllerTest extends TestCase
         $response->assertRedirect(route('login'));
     }
 
-    public function testPdf()
+    public function test_pdf()
     {
         // Auth
         $this->actingAs($this->alumno);
@@ -94,7 +94,7 @@ class ResultControllerTest extends TestCase
         $response->assertSuccessful();
     }
 
-    public function testNotAlumnoProfesorTutorNotPdf()
+    public function test_not_alumno_profesor_tutor_not_pdf()
     {
         // Auth - admin has no alumno/profesor/tutor role
         $this->actingAs($this->admin);
@@ -106,7 +106,7 @@ class ResultControllerTest extends TestCase
         $response->assertForbidden();
     }
 
-    public function testNotAuthNotPdf()
+    public function test_not_auth_not_pdf()
     {
         // When
         $response = $this->get(route('results.pdf'));
@@ -115,7 +115,7 @@ class ResultControllerTest extends TestCase
         $response->assertRedirect(route('login'));
     }
 
-    public function testIndexAsProfesor()
+    public function test_index_as_profesor()
     {
         $this->actingAs($this->profesor);
 
@@ -124,7 +124,7 @@ class ResultControllerTest extends TestCase
         $response->assertSuccessful();
     }
 
-    public function testIndexAsTutor()
+    public function test_index_as_tutor()
     {
         $this->actingAs($this->tutor);
 
@@ -133,7 +133,7 @@ class ResultControllerTest extends TestCase
         $response->assertSuccessful();
     }
 
-    public function testPdfAsProfesor()
+    public function test_pdf_as_profesor()
     {
         $this->actingAs($this->profesor);
 
@@ -145,7 +145,7 @@ class ResultControllerTest extends TestCase
         $response->assertSuccessful();
     }
 
-    public function testPdfAsTutor()
+    public function test_pdf_as_tutor()
     {
         $this->actingAs($this->tutor);
 
@@ -157,7 +157,7 @@ class ResultControllerTest extends TestCase
         $response->assertSuccessful();
     }
 
-    public function testPdfNoCurso()
+    public function test_pdf_no_curso()
     {
         $this->actingAs($this->alumno);
 
@@ -168,7 +168,7 @@ class ResultControllerTest extends TestCase
         $response->assertNotFound();
     }
 
-    public function testPdfWithBajaAnsiedad()
+    public function test_pdf_with_baja_ansiedad()
     {
         $this->actingAs($this->alumno);
 
@@ -183,7 +183,7 @@ class ResultControllerTest extends TestCase
         $response->assertNotFound();
     }
 
-    public function testIndexConFiltroUserId()
+    public function test_index_con_filtro_user_id()
     {
         $this->actingAs($this->profesor);
 
@@ -196,7 +196,7 @@ class ResultControllerTest extends TestCase
         $response->assertSuccessful();
     }
 
-    public function testIndexConFiltroUserIdNegativo()
+    public function test_index_con_filtro_user_id_negativo()
     {
         $this->actingAs($this->profesor);
 
@@ -210,7 +210,7 @@ class ResultControllerTest extends TestCase
         $response->assertSuccessful();
     }
 
-    public function testIndexConSesionFiltrarUser()
+    public function test_index_con_sesion_filtrar_user()
     {
         $this->actingAs($this->profesor);
 
@@ -223,7 +223,7 @@ class ResultControllerTest extends TestCase
         $response->assertSuccessful();
     }
 
-    public function testIndexConFiltroMilestoneId()
+    public function test_index_con_filtro_milestone_id()
     {
         $this->actingAs($this->profesor);
 
@@ -236,7 +236,7 @@ class ResultControllerTest extends TestCase
         $response->assertSuccessful();
     }
 
-    public function testIndexConFiltroMilestoneIdNegativo()
+    public function test_index_con_filtro_milestone_id_negativo()
     {
         $this->actingAs($this->profesor);
 
@@ -250,7 +250,7 @@ class ResultControllerTest extends TestCase
         $response->assertSuccessful();
     }
 
-    public function testIndexConSesionFiltrarMilestone()
+    public function test_index_con_sesion_filtrar_milestone()
     {
         $this->actingAs($this->profesor);
 
@@ -264,7 +264,7 @@ class ResultControllerTest extends TestCase
         $response->assertSuccessful();
     }
 
-    public function testIndexConAjusteMedia()
+    public function test_index_con_ajuste_media()
     {
         $this->actingAs($this->alumno);
 
@@ -276,7 +276,7 @@ class ResultControllerTest extends TestCase
         $response->assertSuccessful();
     }
 
-    public function testIndexConAjusteMediana()
+    public function test_index_con_ajuste_mediana()
     {
         $this->actingAs($this->alumno);
 
@@ -288,7 +288,7 @@ class ResultControllerTest extends TestCase
         $response->assertSuccessful();
     }
 
-    public function testIndexConMilestoneAjusteFijo()
+    public function test_index_con_milestone_ajuste_fijo()
     {
         $this->actingAs($this->alumno);
 
@@ -309,7 +309,7 @@ class ResultControllerTest extends TestCase
         $response->assertSuccessful()->assertSee(__('Number of mandatory activities'));
     }
 
-    public function testIndexConNormalizarNota()
+    public function test_index_con_normalizar_nota()
     {
         $this->actingAs($this->alumno);
 
@@ -321,7 +321,7 @@ class ResultControllerTest extends TestCase
         $response->assertSuccessful();
     }
 
-    public function testIndexOcultarGlobalesSinEvaluacionesPublicadas()
+    public function test_index_ocultar_globales_sin_evaluaciones_publicadas()
     {
         $this->actingAs($this->alumno);
 
@@ -335,7 +335,7 @@ class ResultControllerTest extends TestCase
         $response->assertNotFound();
     }
 
-    public function testIndexOcultarGlobalesSinMostrarCalificaciones()
+    public function test_index_ocultar_globales_sin_mostrar_calificaciones()
     {
         $this->actingAs($this->alumno);
 
@@ -352,7 +352,7 @@ class ResultControllerTest extends TestCase
         $response->assertNotFound();
     }
 
-    public function testIndexOcultarGlobalesAutoSeleccionaEvaluacion()
+    public function test_index_ocultar_globales_auto_selecciona_evaluacion()
     {
         $this->actingAs($this->alumno);
 
@@ -376,7 +376,7 @@ class ResultControllerTest extends TestCase
         $response->assertDontSee(__('--- None (whole course) ---'));
     }
 
-    public function testIndexOcultarGlobalesConEvaluacionSeleccionada()
+    public function test_index_ocultar_globales_con_evaluacion_seleccionada()
     {
         $this->actingAs($this->alumno);
 
@@ -389,7 +389,7 @@ class ResultControllerTest extends TestCase
         $response->assertSuccessful();
     }
 
-    public function testPdfOcultarGlobalesSinEvaluacionesPublicadas()
+    public function test_pdf_ocultar_globales_sin_evaluaciones_publicadas()
     {
         $this->actingAs($this->alumno);
 
@@ -510,7 +510,7 @@ class ResultControllerTest extends TestCase
 
     // R-EVAL-21 — fijo por debajo del divisor: ámbar y 3/5 (divisor del milestone)
 
-    public function testIndexConMilestoneFijoDivisorDelMilestone()
+    public function test_index_con_milestone_fijo_divisor_del_milestone()
     {
         [$curso] = $this->cursoConObligatorias();
 
@@ -533,7 +533,7 @@ class ResultControllerTest extends TestCase
     // R-EVAL-21 — fijo superado (13 ≥ 12): verde y el recuento 13/12 (nunca
     // «completed» en un parcial)
 
-    public function testIndexConMilestoneFijoSuperadoMuestraElRecuento()
+    public function test_index_con_milestone_fijo_superado_muestra_el_recuento()
     {
         // 12 plantillas (6 por unidad) + 2 no plantilla = 13 completadas
         [$curso] = $this->cursoConObligatorias(6, 11, 2);
@@ -556,7 +556,7 @@ class ResultControllerTest extends TestCase
 
     // R-EVAL-21 — media por debajo de la media del grupo: ámbar y 3/4.00
 
-    public function testIndexConMilestoneMediaDivisorMediaGrupo()
+    public function test_index_con_milestone_media_divisor_media_grupo()
     {
         [$curso, $unidades] = $this->cursoConObligatorias();      // 3 completadas
         $this->segundoAlumnoConCompletadas($curso, $unidades, 5); // media = 4
@@ -578,7 +578,7 @@ class ResultControllerTest extends TestCase
 
     // R-EVAL-21 — media por encima de la media del grupo: verde y la proporción 5/4.00
 
-    public function testIndexConMilestoneMediaSuperadoMuestraElRecuento()
+    public function test_index_con_milestone_media_superado_muestra_el_recuento()
     {
         [$curso, $unidades] = $this->cursoConObligatorias(5, 5);    // 5 completadas
         $this->segundoAlumnoConCompletadas($curso, $unidades, 3);   // media = 4
@@ -600,7 +600,7 @@ class ResultControllerTest extends TestCase
 
     // R-EVAL-21 — sin milestone: divisor y criterio de todo el curso
 
-    public function testIndexSinMilestoneDivisorCursoCompleto()
+    public function test_index_sin_milestone_divisor_curso_completo()
     {
         $this->cursoConObligatorias();
 
@@ -615,7 +615,7 @@ class ResultControllerTest extends TestCase
     // R-EVAL-21 — sin milestone y superado: verde y «completed» (solo el curso
     // completo lo muestra)
 
-    public function testIndexSinMilestoneSuperadoMuestraCompleted()
+    public function test_index_sin_milestone_superado_muestra_completed()
     {
         $this->cursoConObligatorias(5, 10); // todas las 10 plantillas finalizadas
 
@@ -631,7 +631,7 @@ class ResultControllerTest extends TestCase
     // R-EVAL-22 — con milestone, los bloques de curso completo (Skills y
     // Continuous evaluation) se grisan y muestran «No aplicable»
 
-    public function testIndexConMilestoneBloquesNoAplicables()
+    public function test_index_con_milestone_bloques_no_aplicables()
     {
         [$curso] = $this->cursoConObligatorias();
 
@@ -652,7 +652,7 @@ class ResultControllerTest extends TestCase
 
     // R-EVAL-22 — sin milestone, los bloques muestran su criterio normal
 
-    public function testIndexSinMilestoneBloquesConCriterio()
+    public function test_index_sin_milestone_bloques_con_criterio()
     {
         $this->cursoConObligatorias();
 
@@ -703,7 +703,7 @@ class ResultControllerTest extends TestCase
     // R-EVAL-22 — con cualificación propia del milestone el criterio de Skills sí
     // aplica: 60% ≥ 50 → verde y «Passed»
 
-    public function testIndexConMilestoneCualificacionPropiaCompetenciasSuperadas()
+    public function test_index_con_milestone_cualificacion_propia_competencias_superadas()
     {
         $milestone = $this->cursoConMilestoneCualificacionPropia(60);
 
@@ -717,7 +717,7 @@ class ResultControllerTest extends TestCase
     // R-EVAL-22 — con cualificación propia del milestone: 40% < 50 → ámbar y
     // «Not passed» (el bloque no es «No aplicable»)
 
-    public function testIndexConMilestoneCualificacionPropiaCompetenciasNoSuperadas()
+    public function test_index_con_milestone_cualificacion_propia_competencias_no_superadas()
     {
         $milestone = $this->cursoConMilestoneCualificacionPropia(40);
 
@@ -728,7 +728,7 @@ class ResultControllerTest extends TestCase
             ->assertSee($this->tarjetaCon('text-bg-light', 'Continuous evaluation', 'Not applicable', 12), false);
     }
 
-    public function testIndexAsProfesorOcultarGlobales()
+    public function test_index_as_profesor_ocultar_globales()
     {
         // Given - los docentes no se ven afectados: ven el curso completo
         $this->actingAs($this->profesor);
@@ -742,4 +742,3 @@ class ResultControllerTest extends TestCase
         $response->assertSuccessful()->assertSee(__('--- None (whole course) ---'));
     }
 }
-

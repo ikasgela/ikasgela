@@ -26,7 +26,7 @@ class AddUuidToQualificationSkill extends Migration
     public function down()
     {
         Schema::table('qualification_skill', function (Blueprint $table) {
-            $table->dropIndex("qualification_skill_orden_index");
+            $table->dropIndex('qualification_skill_orden_index');
             $table->dropColumn('orden');
         });
     }

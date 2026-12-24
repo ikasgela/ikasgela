@@ -34,8 +34,8 @@ class AlumnoController extends Controller
 
         $user = Auth::user();
 
-        $sebs_url = "";
-        $sebs_exit_url = "";
+        $sebs_url = '';
+        $sebs_exit_url = '';
         if (!is_null($user->curso_actual())) {
             // Token opaco de un solo uso por petición: no expone al usuario ni al curso
             // en la URL. El servidor lo valida al generar el XML (ver config_seb).
@@ -47,8 +47,8 @@ class AlumnoController extends Controller
 
             $sebs_url = LaravelLocalization::getNonLocalizedURL(route('safe_exam.config_seb', $user->curso_actual()))
                 . '?token=' . $token;
-            $sebs_url = Str::replace("http", "seb", $sebs_url);
-            $sebs_exit_url = LaravelLocalization::getNonLocalizedURL(route('safe_exam.exit_seb', hash("sha256", (string)$user->curso_actual()->safe_exam?->quit_password)));
+            $sebs_url = Str::replace('http', 'seb', $sebs_url);
+            $sebs_exit_url = LaravelLocalization::getNonLocalizedURL(route('safe_exam.exit_seb', hash('sha256', (string) $user->curso_actual()->safe_exam?->quit_password)));
         }
 
         return view('alumnos.tareas', compact([
@@ -70,6 +70,7 @@ class AlumnoController extends Controller
         $organization = Organization::where('slug', subdominio())->first();
         $periods = $organization->periods()->with('categories.cursos')->orderBy('slug', 'desc')->get();
         $matricula = Auth::user()->cursos()->pluck('curso_id')->toArray();
+
         return view('alumnos.portada', compact(['organization', 'periods', 'matricula']));
     }
 }

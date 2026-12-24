@@ -75,7 +75,7 @@ class ImportCurso implements ShouldQueue
             'safe_exams', 'allowed_apps', 'allowed_urls',
             'selectors', 'rule_groups', 'rules',
             'rubrics', 'criteria_groups', 'criterias',
-            'test_results'
+            'test_results',
         ];
 
         // Añadir la columa __import_id a las tablas
@@ -99,7 +99,7 @@ class ImportCurso implements ShouldQueue
         $json['gitea_organization'] = $gitea_organization;
 
         Log::debug('Iniciando importación de curso...', [
-            'curso' => $slug_curso
+            'curso' => $slug_curso,
         ]);
 
         // Curso -- Qualification
@@ -149,7 +149,7 @@ class ImportCurso implements ShouldQueue
             }
         } catch (Exception $e) {
             Log::error('Error al importar', [
-                'curso' => $e
+                'curso' => $e,
             ]);
         }
 
@@ -168,7 +168,7 @@ class ImportCurso implements ShouldQueue
             }
         } catch (Exception $e) {
             Log::error('Error al importar', [
-                'curso' => $e
+                'curso' => $e,
             ]);
         }
 
@@ -191,7 +191,7 @@ class ImportCurso implements ShouldQueue
                 $actividad->save();
                 $total += 1;
             }
-            Log::info("Elementos importados.", ['actividades' => $total]);
+            Log::info('Elementos importados.', ['actividades' => $total]);
 
             // Actividad --> Actividad: siguiente
             $actividades = Actividad::whereNotNull('__import_id')->get();
@@ -204,7 +204,7 @@ class ImportCurso implements ShouldQueue
             Schema::enableForeignKeyConstraints();
         } catch (Exception $e) {
             Log::error('Error al importar', [
-                'curso' => $e
+                'curso' => $e,
             ]);
         }
 
@@ -240,7 +240,7 @@ class ImportCurso implements ShouldQueue
                     $total += 1;
                 }
             }
-            Log::info("Elementos importados.", ['intellij_projects' => $total]);
+            Log::info('Elementos importados.', ['intellij_projects' => $total]);
 
             // Actividad "*" - "*" IntellijProject
             $json = $this->cargarFichero($ruta, 'actividad_intellij_project.json');
@@ -256,7 +256,7 @@ class ImportCurso implements ShouldQueue
             }
         } catch (Exception $e) {
             Log::error('Error al importar', [
-                'curso' => $e
+                'curso' => $e,
             ]);
         }
 
@@ -287,7 +287,7 @@ class ImportCurso implements ShouldQueue
                     $total += 1;
                 }
             }
-            Log::info("Elementos importados.", ['markdown_texts' => $total]);
+            Log::info('Elementos importados.', ['markdown_texts' => $total]);
 
             // Actividad "*" - "*" MarkdownText
             $json = $this->cargarFichero($ruta, 'actividad_markdown_text.json');
@@ -303,7 +303,7 @@ class ImportCurso implements ShouldQueue
             }
         } catch (Exception $e) {
             Log::error('Error al importar', [
-                'curso' => $e
+                'curso' => $e,
             ]);
         }
 
@@ -330,7 +330,7 @@ class ImportCurso implements ShouldQueue
             }
         } catch (Exception $e) {
             Log::error('Error al importar', [
-                'curso' => $e
+                'curso' => $e,
             ]);
         }
 
@@ -388,10 +388,10 @@ class ImportCurso implements ShouldQueue
                 $file->orden = $file->id;
                 $file->save();
             }
-            Log::info("Elementos importados.", ['file_resources_files' => $total]);
+            Log::info('Elementos importados.', ['file_resources_files' => $total]);
         } catch (Exception $e) {
             Log::error('Error al importar', [
-                'curso' => $e
+                'curso' => $e,
             ]);
         }
 
@@ -429,7 +429,7 @@ class ImportCurso implements ShouldQueue
             }
         } catch (Exception $e) {
             Log::error('Error al importar', [
-                'curso' => $e
+                'curso' => $e,
             ]);
         }
 
@@ -456,7 +456,7 @@ class ImportCurso implements ShouldQueue
             }
         } catch (Exception $e) {
             Log::error('Error al importar', [
-                'curso' => $e
+                'curso' => $e,
             ]);
         }
 
@@ -505,7 +505,7 @@ class ImportCurso implements ShouldQueue
             }
         } catch (Exception $e) {
             Log::error('Error al importar', [
-                'curso' => $e
+                'curso' => $e,
             ]);
         }
 
@@ -536,7 +536,7 @@ class ImportCurso implements ShouldQueue
             }
         } catch (Exception $e) {
             Log::error('Error al importar', [
-                'curso' => $e
+                'curso' => $e,
             ]);
         }
 
@@ -550,7 +550,7 @@ class ImportCurso implements ShouldQueue
             }
         } catch (Exception $e) {
             Log::error('Error al importar', [
-                'curso' => $e
+                'curso' => $e,
             ]);
         }
 
@@ -582,7 +582,7 @@ class ImportCurso implements ShouldQueue
             }
         } catch (Exception $e) {
             Log::error('Error al importar', [
-                'curso' => $e
+                'curso' => $e,
             ]);
         }
 
@@ -629,7 +629,7 @@ class ImportCurso implements ShouldQueue
             }
         } catch (Exception $e) {
             Log::error('Error al importar', [
-                'curso' => $e
+                'curso' => $e,
             ]);
         }
 
@@ -676,7 +676,7 @@ class ImportCurso implements ShouldQueue
             }
         } catch (Exception $e) {
             Log::error('Error al importar', [
-                'curso' => $e
+                'curso' => $e,
             ]);
         }
 
@@ -693,7 +693,7 @@ class ImportCurso implements ShouldQueue
             $json = $this->cargarFichero($ruta, 'actividad_test_result.json');
             foreach ($json as $objeto) {
                 $actividad = !is_null($objeto['actividad_id']) ? Actividad::where('__import_id', $objeto['actividad_id'])->first() : null;
-                $test_result = !is_null($objeto['test_result_id']) ? Testresult::where('__import_id', $objeto['test_result_id'])->first() : null;
+                $test_result = !is_null($objeto['test_result_id']) ? TestResult::where('__import_id', $objeto['test_result_id'])->first() : null;
                 $actividad?->test_results()->attach($test_result, [
                     'orden' => $objeto['orden'],
                     'titulo_visible' => $objeto['titulo_visible'],
@@ -703,7 +703,7 @@ class ImportCurso implements ShouldQueue
             }
         } catch (Exception $e) {
             Log::error('Error al importar', [
-                'curso' => $e
+                'curso' => $e,
             ]);
         }
 
@@ -716,7 +716,7 @@ class ImportCurso implements ShouldQueue
         Storage::disk('temp')->deleteDirectory($directorio);
 
         Log::debug('Importación de curso terminada.', [
-            'curso' => $slug_curso
+            'curso' => $slug_curso,
         ]);
     }
 
@@ -744,14 +744,17 @@ class ImportCurso implements ShouldQueue
     {
         $return = [];
         foreach ($input as $key => $value) {
-            if ($key === $oldKey)
+            if ($key === $oldKey) {
                 $key = $newKey;
+            }
 
-            if (is_array($value))
+            if (is_array($value)) {
                 $value = $this->replaceKeys($oldKey, $newKey, $value);
+            }
 
             $return[$key] = $value;
         }
+
         return $return;
     }
 
@@ -779,6 +782,7 @@ class ImportCurso implements ShouldQueue
         } catch (Exception) {
             $json = [];
         }
+
         return $json;
     }
 
@@ -793,6 +797,7 @@ class ImportCurso implements ShouldQueue
                 'organizacion' => $organizacion,
                 'repositorio' => $repositorio,
             ]);
+
             return false;
         }
 
@@ -809,6 +814,7 @@ class ImportCurso implements ShouldQueue
                 ->run('git rev-parse --abbrev-ref HEAD')->output());
             if ($rama === '' || !preg_match('/^[a-zA-Z0-9._\/-]+$/', $rama)) {
                 Log::error('Rama no válida en el repositorio importado.', ['rama' => $rama]);
+
                 return false;
             }
 
@@ -822,11 +828,13 @@ class ImportCurso implements ShouldQueue
                     'repositorio' => $organizacion . '/' . $repositorio,
                 ]);
             }
+
             return true;
         } catch (Exception $e) {
             Log::error('Error al crear el repositorio.', [
                 'exception' => $e->getMessage(),
             ]);
+
             return false;
         }
     }

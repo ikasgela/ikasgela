@@ -10,14 +10,14 @@ class T4_TutorTest extends DuskTestCase
 {
     use BrowserUiHelpers;
 
-    public function testLogin()
+    public function test_login()
     {
         $this->browse(function (Browser $browser) {
             $this->loginAs($browser, 'tutor@ikasgela.com', '12345Abcde', 'tutor.index');
         });
     }
 
-    public function testInforme()
+    public function test_informe()
     {
         $this->browse(function (Browser $browser) {
             $browser->visit(route('tutor.index'));
@@ -27,7 +27,7 @@ class T4_TutorTest extends DuskTestCase
         });
     }
 
-    public function testActividades()
+    public function test_actividades()
     {
         $this->browse(function (Browser $browser) {
             $browser->visit(route('tutor.tareas_enviadas'));
@@ -37,7 +37,7 @@ class T4_TutorTest extends DuskTestCase
         });
     }
 
-    public function testInformesResultados()
+    public function test_informes_resultados()
     {
         $this->browse(function (Browser $browser) {
             $browser->visit(route('results.index'));
@@ -47,7 +47,7 @@ class T4_TutorTest extends DuskTestCase
         });
     }
 
-    public function testInformesProgreso()
+    public function test_informes_progreso()
     {
         $this->browse(function (Browser $browser) {
             $browser->visit(route('archivo.outline'));
@@ -57,7 +57,7 @@ class T4_TutorTest extends DuskTestCase
         });
     }
 
-    public function testInformesArchivo()
+    public function test_informes_archivo()
     {
         $this->browse(function (Browser $browser) {
             $browser->visit(route('archivo.index'));
@@ -67,7 +67,7 @@ class T4_TutorTest extends DuskTestCase
         });
     }
 
-    public function testInformesDiario()
+    public function test_informes_diario()
     {
         $this->browse(function (Browser $browser) {
             $browser->visit(route('archivo.diario'));
@@ -77,7 +77,7 @@ class T4_TutorTest extends DuskTestCase
         });
     }
 
-    public function testCursos()
+    public function test_cursos()
     {
         $this->browse(function (Browser $browser) {
             $browser->visit(route('users.portada'));
@@ -87,7 +87,7 @@ class T4_TutorTest extends DuskTestCase
         });
     }
 
-    public function testLogout()
+    public function test_logout()
     {
         $this->browse(function (Browser $browser) {
             $this->logoutToPortada($browser);

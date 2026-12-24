@@ -21,8 +21,7 @@ class PeriodFactory extends Factory
         return [
             'organization_id' => Organization::factory(),
             'name' => $name,
-            'slug' => Str::slug($name)
+            'slug' => Str::slug($name),
         ];
     }
 }
-

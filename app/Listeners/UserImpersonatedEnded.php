@@ -6,9 +6,7 @@ use Lab404\Impersonate\Events\LeaveImpersonation;
 
 class UserImpersonatedEnded
 {
-    public function __construct()
-    {
-    }
+    public function __construct() {}
 
     public function handle(LeaveImpersonation $event)
     {

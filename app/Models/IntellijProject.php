@@ -16,17 +16,16 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use Jenssegers\Agent\Facades\Agent;
 
-
 /**
  * @mixin IdeHelperIntellijProject
  */
 class IntellijProject extends Model
 {
+    use Cachable;
+    use ClonarRepoGitea;
+    use Cloneable;
     use HasFactory;
     use PivoteRecurso;
-    use Cloneable;
-    use ClonarRepoGitea;
-    use Cachable;
 
     protected $fillable = [
         'repositorio', 'titulo', 'descripcion', 'host',
@@ -77,6 +76,7 @@ class IntellijProject extends Model
                         'repository' => $this->repositorio,
                     ]);
             }
+
             return $this->fakeRepository();
         }
 
@@ -87,12 +87,14 @@ class IntellijProject extends Model
                         $repo = null;
                         if (!$this->isForked()) {
                             $repo = Cache::remember($this->templateCacheKey(), now()->addDays(config('ikasgela.repo_cache_days')), function () {
-                                Log::debug("IntellijProject - repository() - Repositorio plantilla en caché: ", ['key' => $this->templateCacheKey(), 'repo' => $this->repositorio]);
+                                Log::debug('IntellijProject - repository() - Repositorio plantilla en caché: ', ['key' => $this->templateCacheKey(), 'repo' => $this->repositorio]);
+
                                 return GiteaClient::repo($this->repositorio);
                             });
                         } else {
                             $repo = Cache::remember($this->cacheKey(), now()->addDays(config('ikasgela.repo_cache_days')), function () {
-                                Log::debug("IntellijProject - repository() - Repositorio fork en caché: ", ['key' => $this->cacheKey(), 'repo' => $this->pivot->fork]);
+                                Log::debug('IntellijProject - repository() - Repositorio fork en caché: ', ['key' => $this->cacheKey(), 'repo' => $this->pivot->fork]);
+
                                 return GiteaClient::repo($this->pivot->fork);
                             });
                         }
@@ -113,6 +115,7 @@ class IntellijProject extends Model
                         'repository' => $this->repositorio,
                     ]);
             }
+
             return $this->fakeRepository();
         });
     }
@@ -125,7 +128,7 @@ class IntellijProject extends Model
             'owner' => '?',
             'description' => '?',
             'http_url_to_repo' => '',
-            'path_with_namespace' => $this->repositorio
+            'path_with_namespace' => $this->repositorio,
         ];
     }
 
@@ -183,10 +186,11 @@ class IntellijProject extends Model
 
     public function getForkStatus()
     {
-        if (isset($this->pivot))
+        if (isset($this->pivot)) {
             return $this->pivot->fork_status;
-        else
+        } else {
             return 0;
+        }
     }
 
     public function setForkStatus($fork_status, $fork = null)
@@ -201,10 +205,11 @@ class IntellijProject extends Model
 
     public function cacheKey(): string
     {
-        if (isset($this->pivot))
+        if (isset($this->pivot)) {
             $key = $this->host . '_' . $this->pivot->intellij_project_id . '_' . $this->pivot->actividad_id;
-        else
+        } else {
             $key = $this->templateCacheKey();
+        }
 
         return $key;
     }
@@ -224,10 +229,11 @@ class IntellijProject extends Model
         $repository = $this->repository();
 
         if ($repository['id'] != '?') {
-            if ($this->isSafeExamOnMac())
-                return str_replace('https://', "https://" . Auth::user()->username . "@", $repository['http_url_to_repo']);
-            else
-                return "jetbrains://idea/checkout/git?checkout.repo=" . str_replace('https://', "https://" . Auth::user()->username . "@", $repository['http_url_to_repo']) . "&idea.required.plugins.id=Git4Idea";
+            if ($this->isSafeExamOnMac()) {
+                return str_replace('https://', 'https://' . Auth::user()->username . '@', $repository['http_url_to_repo']);
+            } else {
+                return 'jetbrains://idea/checkout/git?checkout.repo=' . str_replace('https://', 'https://' . Auth::user()->username . '@', $repository['http_url_to_repo']) . '&idea.required.plugins.id=Git4Idea';
+            }
         }
 
         return null;
@@ -238,7 +244,7 @@ class IntellijProject extends Model
         $repository = $this->repository();
 
         if ($repository['id'] != '?') {
-            return "jetbrains://php-storm/checkout/git?checkout.repo=" . str_replace('https://', "https://" . Auth::user()->username . "@", $repository['http_url_to_repo']) . "&idea.required.plugins.id=Git4Idea";
+            return 'jetbrains://php-storm/checkout/git?checkout.repo=' . str_replace('https://', 'https://' . Auth::user()->username . '@', $repository['http_url_to_repo']) . '&idea.required.plugins.id=Git4Idea';
         }
 
         return null;
@@ -249,7 +255,7 @@ class IntellijProject extends Model
         $repository = $this->repository();
 
         if ($repository['id'] != '?') {
-            return "jetbrains://dbe/checkout/git?checkout.repo=" . str_replace('https://', "https://" . Auth::user()->username . "@", $repository['http_url_to_repo']) . "&idea.required.plugins.id=Git4Idea";
+            return 'jetbrains://dbe/checkout/git?checkout.repo=' . str_replace('https://', 'https://' . Auth::user()->username . '@', $repository['http_url_to_repo']) . '&idea.required.plugins.id=Git4Idea';
         }
 
         return null;
@@ -260,19 +266,20 @@ class IntellijProject extends Model
         if (is_null($actividad)) {
             return null;
         }
+
         return $this->pivoteDe($actividad, 'intellij_projects');
     }
 
     public function isSafeExamOnMac(): bool
     {
-        return Agent::platform() == 'OS X' && Str::contains(Agent::getUserAgent(), "SEB/ikasgela");
+        return Agent::platform() == 'OS X' && Str::contains(Agent::getUserAgent(), 'SEB/ikasgela');
     }
 
     public function duplicar(?Curso $curso_destino)
     {
         $clon = $this->duplicate();
         if (is_null($curso_destino)) {
-            $clon->titulo = $clon->titulo . " (" . __("Copy") . ')';
+            $clon->titulo = $clon->titulo . ' (' . __('Copy') . ')';
         } else {
             $clon->curso_id = $curso_destino->id;
         }

@@ -34,7 +34,7 @@ class T3_OrdenDuplicadosTest extends DuskTestCase
 {
     use BrowserUiHelpers;
 
-    public function testLogin(): void
+    public function test_login(): void
     {
         $this->browse(function (Browser $browser) {
             $this->loginAs($browser, 'profesor@ikasgela.com', '12345Abcde', 'profesor.index');
@@ -45,7 +45,7 @@ class T3_OrdenDuplicadosTest extends DuskTestCase
     // Grupos: «Move up» en la segunda del empate NO salta dos posiciones
     // -------------------------------------------------------------------------
 
-    public function testMoveUpSegundoDelEmpateNoSaltaDosPosiciones(): void
+    public function test_move_up_segundo_del_empate_no_salta_dos_posiciones(): void
     {
         $rubric = Rubric::factory()->create(['titulo' => 'Rubric Empate Dusk']);
 
@@ -87,7 +87,7 @@ class T3_OrdenDuplicadosTest extends DuskTestCase
     // Criterios: «Move left» en la segunda del empate NO salta dos posiciones
     // -------------------------------------------------------------------------
 
-    public function testMoveLeftSegundoDelEmpateNoSaltaDosPosiciones(): void
+    public function test_move_left_segundo_del_empate_no_salta_dos_posiciones(): void
     {
         $rubric = Rubric::factory()->create(['titulo' => 'Rubric Empate Crit Dusk']);
         $grupo = CriteriaGroup::factory()->create([
@@ -142,7 +142,7 @@ class T3_OrdenDuplicadosTest extends DuskTestCase
     // Limpieza y logout
     // -------------------------------------------------------------------------
 
-    public function testLimpiarYLogout(): void
+    public function test_limpiar_y_logout(): void
     {
         Rubric::where('titulo', 'like', '%Empate% Dusk')->get()->each->delete();
 
@@ -175,9 +175,9 @@ class T3_OrdenDuplicadosTest extends DuskTestCase
     {
         $posiciones = [];
         foreach ($titulos as $titulo) {
-            $posiciones[] = "document.body.innerText.indexOf(" . json_encode($titulo) . ")";
+            $posiciones[] = 'document.body.innerText.indexOf(' . json_encode($titulo) . ')';
         }
-        $js = "return " . implode(' !== -1 && ', $posiciones) . ' && ' . implode(' < ', $posiciones) . ";";
+        $js = 'return ' . implode(' !== -1 && ', $posiciones) . ' && ' . implode(' < ', $posiciones) . ';';
 
         $browser->waitUntil($js, 10);
     }
@@ -190,7 +190,7 @@ class T3_OrdenDuplicadosTest extends DuskTestCase
     {
         $posiciones = [];
         foreach ($titulos as $titulo) {
-            $posiciones[] = "document.body.innerText.indexOf(" . json_encode($titulo) . ")";
+            $posiciones[] = 'document.body.innerText.indexOf(' . json_encode($titulo) . ')';
         }
         $js = implode(
             ' !== -1 && ',
@@ -211,7 +211,7 @@ class T3_OrdenDuplicadosTest extends DuskTestCase
     {
         $posiciones = [];
         foreach ($textos as $texto) {
-            $posiciones[] = "document.body.innerText.indexOf(" . json_encode($texto) . ")";
+            $posiciones[] = 'document.body.innerText.indexOf(' . json_encode($texto) . ')';
         }
         $js = implode(' !== -1 && ', $posiciones) . ' && ' . implode(' < ', $posiciones);
 
@@ -225,7 +225,7 @@ class T3_OrdenDuplicadosTest extends DuskTestCase
      * Comprueba el estado (activado/deshabilitado) de los botones
      * "Move left"/"Move right" de la fila que contiene $texto.
      *
-     * @param array{0: bool, 1: bool} $esperado [izquierdaDesactivado, derechaDesactivado]
+     * @param  array{0: bool, 1: bool}  $esperado  [izquierdaDesactivado, derechaDesactivado]
      */
     private function assertRowButtons(Browser $browser, string $texto, array $esperado): void
     {

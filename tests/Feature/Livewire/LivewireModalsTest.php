@@ -14,20 +14,20 @@ class LivewireModalsTest extends TestCase
 {
     use DatabaseTransactions;
 
-    public function setUp(): void
+    protected function setUp(): void
     {
         parent::setUp();
         $this->crearUsuarios();
     }
 
-    public function testRender()
+    public function test_render()
     {
         Livewire::actingAs($this->alumno)
             ->test(Modals::class)
             ->assertOk();
     }
 
-    public function testShowModalWithValidComponent()
+    public function test_show_modal_with_valid_component()
     {
         $rubric = Rubric::factory()->create();
         $group = CriteriaGroup::factory()->create(['rubric_id' => $rubric->id]);
@@ -41,7 +41,7 @@ class LivewireModalsTest extends TestCase
             ->assertDispatched('showBootstrapModal');
     }
 
-    public function testShowModalWithEmptyAlias()
+    public function test_show_modal_with_empty_alias()
     {
         Livewire::actingAs($this->alumno)
             ->test(Modals::class)
@@ -49,7 +49,7 @@ class LivewireModalsTest extends TestCase
             ->assertSet('alias', null);
     }
 
-    public function testShowModalWithNonStringAlias()
+    public function test_show_modal_with_non_string_alias()
     {
         Livewire::actingAs($this->alumno)
             ->test(Modals::class)
@@ -57,7 +57,7 @@ class LivewireModalsTest extends TestCase
             ->assertSet('alias', null);
     }
 
-    public function testResetModal()
+    public function test_reset_modal()
     {
         $rubric = Rubric::factory()->create();
         $group = CriteriaGroup::factory()->create(['rubric_id' => $rubric->id]);

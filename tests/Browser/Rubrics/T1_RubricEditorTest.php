@@ -27,7 +27,7 @@ class T1_RubricEditorTest extends DuskTestCase
     /** ID de la rúbrica creada para esta suite, compartido entre métodos. */
     private static ?int $rubricId = null;
 
-    public function testLogin(): void
+    public function test_login(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit(route('login'))
@@ -44,39 +44,39 @@ class T1_RubricEditorTest extends DuskTestCase
     // Crear datos de prueba y activar el editor
     // -------------------------------------------------------------------------
 
-    public function testActivarModoEdicion(): void
+    public function test_activar_modo_edicion(): void
     {
         // Crear rúbrica con 3 grupos y 2 criterias por grupo
         $rubric = Rubric::factory()->create(['titulo' => 'Rúbrica Dusk Test']);
 
         $groupA = CriteriaGroup::factory()->create([
-            'titulo'    => 'Grupo A',
+            'titulo' => 'Grupo A',
             'rubric_id' => $rubric->id,
-            'orden'     => Str::uuid7(),
+            'orden' => Str::uuid7(),
         ]);
         $groupB = CriteriaGroup::factory()->create([
-            'titulo'    => 'Grupo B',
+            'titulo' => 'Grupo B',
             'rubric_id' => $rubric->id,
-            'orden'     => Str::uuid7(),
+            'orden' => Str::uuid7(),
         ]);
         $groupC = CriteriaGroup::factory()->create([
-            'titulo'    => 'Grupo C',
+            'titulo' => 'Grupo C',
             'rubric_id' => $rubric->id,
-            'orden'     => Str::uuid7(),
+            'orden' => Str::uuid7(),
         ]);
 
         foreach ([$groupA, $groupB, $groupC] as $group) {
             Criteria::factory()->create([
-                'texto'             => "Criterio 1 de {$group->titulo}",
-                'puntuacion'        => 1,
+                'texto' => "Criterio 1 de {$group->titulo}",
+                'puntuacion' => 1,
                 'criteria_group_id' => $group->id,
-                'orden'             => Str::uuid7(),
+                'orden' => Str::uuid7(),
             ]);
             Criteria::factory()->create([
-                'texto'             => "Criterio 2 de {$group->titulo}",
-                'puntuacion'        => 2,
+                'texto' => "Criterio 2 de {$group->titulo}",
+                'puntuacion' => 2,
                 'criteria_group_id' => $group->id,
-                'orden'             => Str::uuid7(),
+                'orden' => Str::uuid7(),
             ]);
         }
 
@@ -100,7 +100,7 @@ class T1_RubricEditorTest extends DuskTestCase
     // Mover CriteriaGroups
     // -------------------------------------------------------------------------
 
-    public function testMoverGrupoAbajo(): void
+    public function test_mover_grupo_abajo(): void
     {
         $this->browse(function (Browser $browser) {
             $rubric = Rubric::findOrFail(static::$rubricId);
@@ -122,7 +122,7 @@ class T1_RubricEditorTest extends DuskTestCase
         });
     }
 
-    public function testMoverGrupoArriba(): void
+    public function test_mover_grupo_arriba(): void
     {
         $this->browse(function (Browser $browser) {
             $rubric = Rubric::findOrFail(static::$rubricId);
@@ -146,7 +146,7 @@ class T1_RubricEditorTest extends DuskTestCase
     // Mover Criterias dentro de un grupo
     // -------------------------------------------------------------------------
 
-    public function testMoverCriteriaADerecha(): void
+    public function test_mover_criteria_a_derecha(): void
     {
         $this->browse(function (Browser $browser) {
             $rubric = Rubric::findOrFail(static::$rubricId);
@@ -166,7 +166,7 @@ class T1_RubricEditorTest extends DuskTestCase
         });
     }
 
-    public function testMoverCriteriaAIzquierda(): void
+    public function test_mover_criteria_a_izquierda(): void
     {
         $this->browse(function (Browser $browser) {
             $rubric = Rubric::findOrFail(static::$rubricId);
@@ -188,7 +188,7 @@ class T1_RubricEditorTest extends DuskTestCase
     // Editar Criteria via modal
     // -------------------------------------------------------------------------
 
-    public function testEditarCriteria(): void
+    public function test_editar_criteria(): void
     {
         $this->browse(function (Browser $browser) {
             $rubric = Rubric::findOrFail(static::$rubricId);
@@ -221,7 +221,7 @@ class T1_RubricEditorTest extends DuskTestCase
     // Editar título de CriteriaGroup inline
     // -------------------------------------------------------------------------
 
-    public function testEditarTituloCriteriaGroup(): void
+    public function test_editar_titulo_criteria_group(): void
     {
         $this->browse(function (Browser $browser) {
             $rubric = Rubric::findOrFail(static::$rubricId);
@@ -249,7 +249,7 @@ class T1_RubricEditorTest extends DuskTestCase
     // Añadir CriteriaGroup
     // -------------------------------------------------------------------------
 
-    public function testAnadirCriteriaGroup(): void
+    public function test_anadir_criteria_group(): void
     {
         $this->browse(function (Browser $browser) {
             $rubric = Rubric::findOrFail(static::$rubricId);
@@ -269,7 +269,7 @@ class T1_RubricEditorTest extends DuskTestCase
     // valores de orden únicos, corrigiendo el bug de duplicación)
     // -------------------------------------------------------------------------
 
-    public function testDuplicarCriteriaGroup(): void
+    public function test_duplicar_criteria_group(): void
     {
         $this->browse(function (Browser $browser) {
             $rubric = Rubric::findOrFail(static::$rubricId);
@@ -294,7 +294,7 @@ class T1_RubricEditorTest extends DuskTestCase
                 $rubric->load('criteria_groups.criterias');
 
                 $ordenes = $rubric->criteria_groups
-                    ->flatMap(fn($cg) => $cg->criterias->pluck('orden'));
+                    ->flatMap(fn ($cg) => $cg->criterias->pluck('orden'));
 
                 return $rubric->criteria_groups()->count() === $conteoInicial + 1
                     && $ordenes->count() === $ordenes->unique()->count();
@@ -307,7 +307,7 @@ class T1_RubricEditorTest extends DuskTestCase
             // (si no lo fueran, indicaría que la duplicación copió los mismos UUIDs)
             $rubric->load('criteria_groups.criterias');
             $ordenes = $rubric->criteria_groups
-                ->flatMap(fn($cg) => $cg->criterias->pluck('orden'));
+                ->flatMap(fn ($cg) => $cg->criterias->pluck('orden'));
             $this->assertSame($ordenes->count(), $ordenes->unique()->count(), 'Los valores de orden de las criterias no son únicos tras duplicar');
         });
     }
@@ -316,7 +316,7 @@ class T1_RubricEditorTest extends DuskTestCase
     // Eliminar CriteriaGroup
     // -------------------------------------------------------------------------
 
-    public function testEliminarCriteriaGroup(): void
+    public function test_eliminar_criteria_group(): void
     {
         $this->browse(function (Browser $browser) {
             $rubric = Rubric::findOrFail(static::$rubricId);
@@ -340,7 +340,7 @@ class T1_RubricEditorTest extends DuskTestCase
     // Limpieza y logout
     // -------------------------------------------------------------------------
 
-    public function testLimpiarYLogout(): void
+    public function test_limpiar_y_logout(): void
     {
         if (static::$rubricId !== null) {
             $rubric = Rubric::find(static::$rubricId);
@@ -397,8 +397,8 @@ class T1_RubricEditorTest extends DuskTestCase
      */
     private function assertOrdenTexto(Browser $browser, string $textoAntes, string $textoDespues): void
     {
-        $posAntes   = $browser->driver->executeScript("return document.body.innerText.indexOf(" . json_encode($textoAntes) . ");");
-        $posDespues = $browser->driver->executeScript("return document.body.innerText.indexOf(" . json_encode($textoDespues) . ");");
+        $posAntes = $browser->driver->executeScript('return document.body.innerText.indexOf(' . json_encode($textoAntes) . ');');
+        $posDespues = $browser->driver->executeScript('return document.body.innerText.indexOf(' . json_encode($textoDespues) . ');');
 
         $this->assertGreaterThan(-1, $posAntes, "No se encontró el texto '{$textoAntes}' en la página");
         $this->assertGreaterThan(-1, $posDespues, "No se encontró el texto '{$textoDespues}' en la página");

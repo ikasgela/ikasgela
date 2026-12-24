@@ -4,10 +4,9 @@ if (!function_exists('formato_decimales')) {
 
     /**
      * Formateador con 2 decimales y en el idioma del usuario o en_US si exportamos a Excel
-     * @param $valor
-     * @param int $decimales
-     * @param false $exportar
-     * @return string
+     *
+     * @param  int  $decimales
+     * @param  false  $exportar
      */
     function formato_decimales($valor, $decimales = 0, $exportar = false): string
     {

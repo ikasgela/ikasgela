@@ -30,7 +30,7 @@ class RouteServiceProvider extends ServiceProvider
     #[Override]
     public function boot()
     {
-        Livewire::setUpdateRoute(fn($handle) => Route::post('/livewire/update', $handle)
+        Livewire::setUpdateRoute(fn ($handle) => Route::post('/livewire/update', $handle)
             ->middleware('web')
             ->prefix(LaravelLocalization::setLocale()));
 

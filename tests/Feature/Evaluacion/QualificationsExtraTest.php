@@ -2,11 +2,11 @@
 
 namespace Tests\Feature\Evaluacion;
 
-use Override;
 use App\Models\Curso;
 use App\Models\Qualification;
 use App\Models\Skill;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Override;
 use Tests\TestCase;
 
 class QualificationsExtraTest extends TestCase
@@ -14,13 +14,13 @@ class QualificationsExtraTest extends TestCase
     use DatabaseTransactions;
 
     #[Override]
-    public function setUp(): void
+    protected function setUp(): void
     {
         parent::setUp();
         parent::crearUsuarios();
     }
 
-    public function testGetFullNameSinCurso()
+    public function test_get_full_name_sin_curso()
     {
         $qualification = Qualification::factory()->create(['name' => 'Mi rúbrica']);
 
@@ -30,7 +30,7 @@ class QualificationsExtraTest extends TestCase
         $this->assertEquals('Mi rúbrica', $q->full_name);
     }
 
-    public function testDuplicarConCursoDestino()
+    public function test_duplicar_con_curso_destino()
     {
         $curso_destino = Curso::factory()->create();
         $qualification = Qualification::factory()->create(['name' => 'Original']);
@@ -41,7 +41,7 @@ class QualificationsExtraTest extends TestCase
         $this->assertEquals($curso_destino->id, $clon->curso_id);
     }
 
-    public function testDuplicarConCursoDestinoYSkills()
+    public function test_duplicar_con_curso_destino_y_skills()
     {
         $curso_destino = Curso::factory()->create();
         $qualification = Qualification::factory()->create();

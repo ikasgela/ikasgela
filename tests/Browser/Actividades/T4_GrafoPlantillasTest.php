@@ -23,13 +23,18 @@ class T4_GrafoPlantillasTest extends DuskTestCase
     use BrowserUiHelpers;
 
     private $plantilla1;
+
     private $plantilla2;
+
     private $plantilla3;
+
     private $unidad;
+
     private $selector;
+
     private $regla;
 
-    public function testGrafoPlantillas()
+    public function test_grafo_plantillas()
     {
         $this->browse(function (Browser $browser) {
             $this->prepararPlantillas();
@@ -54,7 +59,7 @@ class T4_GrafoPlantillasTest extends DuskTestCase
         });
     }
 
-    public function testMoverNodoGuardaPosicion()
+    public function test_mover_nodo_guarda_posicion()
     {
         $this->browse(function (Browser $browser) {
             $this->prepararPlantillas();
@@ -80,7 +85,7 @@ class T4_GrafoPlantillasTest extends DuskTestCase
         });
     }
 
-    public function testConectarNodosGuardaSiguiente()
+    public function test_conectar_nodos_guarda_siguiente()
     {
         $this->browse(function (Browser $browser) {
             $this->prepararPlantillas();
@@ -106,7 +111,7 @@ class T4_GrafoPlantillasTest extends DuskTestCase
         });
     }
 
-    public function testReconectarEnlaceCambiaDestino()
+    public function test_reconectar_enlace_cambia_destino()
     {
         $this->browse(function (Browser $browser) {
             $this->prepararPlantillas(3);
@@ -141,7 +146,7 @@ class T4_GrafoPlantillasTest extends DuskTestCase
         });
     }
 
-    public function testEliminarConexionBorraSiguiente()
+    public function test_eliminar_conexion_borra_siguiente()
     {
         $this->browse(function (Browser $browser) {
             $this->prepararPlantillas();
@@ -170,7 +175,7 @@ class T4_GrafoPlantillasTest extends DuskTestCase
         });
     }
 
-    public function testCondicionDelSelectorSeGuarda()
+    public function test_condicion_del_selector_se_guarda()
     {
         $this->browse(function (Browser $browser) {
             $this->prepararPlantillas(3);
@@ -233,7 +238,7 @@ class T4_GrafoPlantillasTest extends DuskTestCase
         });
     }
 
-    public function testLaFlechaCondicionalSaleDeLaPlantilla()
+    public function test_la_flecha_condicional_sale_de_la_plantilla()
     {
         $this->browse(function (Browser $browser) {
             $this->prepararPlantillas(2);
@@ -262,10 +267,7 @@ class T4_GrafoPlantillasTest extends DuskTestCase
         });
     }
 
-
-
-
-    public function testReconectarCondicionCambiaDestino()
+    public function test_reconectar_condicion_cambia_destino()
     {
         $this->browse(function (Browser $browser) {
             $this->prepararPlantillas(3);
@@ -317,7 +319,7 @@ class T4_GrafoPlantillasTest extends DuskTestCase
         });
     }
 
-    public function testEliminarCondicionBorraGrupoDeReglas()
+    public function test_eliminar_condicion_borra_grupo_de_reglas()
     {
         $this->browse(function (Browser $browser) {
             $this->prepararPlantillas(2);
@@ -355,7 +357,7 @@ class T4_GrafoPlantillasTest extends DuskTestCase
         });
     }
 
-    public function testLaPastillaDelSelectorAbreLaEdicion()
+    public function test_la_pastilla_del_selector_abre_la_edicion()
     {
         $this->browse(function (Browser $browser) {
             $this->prepararPlantillas(2);
@@ -398,7 +400,7 @@ class T4_GrafoPlantillasTest extends DuskTestCase
         });
     }
 
-    public function testElBotonVolverDesdeLaListaVuelveALaLista()
+    public function test_el_boton_volver_desde_la_lista_vuelve_a_la_lista()
     {
         $this->browse(function (Browser $browser) {
             $this->prepararPlantillas(2);
@@ -422,7 +424,7 @@ class T4_GrafoPlantillasTest extends DuskTestCase
         });
     }
 
-    public function testElCuadroDeAyudaSePuedeMinimizar()
+    public function test_el_cuadro_de_ayuda_se_puede_minimizar()
     {
         $this->browse(function (Browser $browser) {
             $this->prepararPlantillas(2);
@@ -457,7 +459,7 @@ class T4_GrafoPlantillasTest extends DuskTestCase
         });
     }
 
-    public function testElMinimapaUsaElTituloTraducido()
+    public function test_el_minimapa_usa_el_titulo_traducido()
     {
         $this->browse(function (Browser $browser) {
             $this->prepararPlantillas(2);
@@ -494,7 +496,7 @@ class T4_GrafoPlantillasTest extends DuskTestCase
         return $elementos[0]->isDisplayed();
     }
 
-    public function testFiltroUnidadMuestraSoloLasPlantillasDeLaUnidad()
+    public function test_filtro_unidad_muestra_solo_las_plantillas_de_la_unidad()
     {
         $this->browse(function (Browser $browser) {
             $this->prepararPlantillas();
@@ -532,7 +534,7 @@ class T4_GrafoPlantillasTest extends DuskTestCase
         });
     }
 
-    public function testOrganizarAutomaticamenteGuardaLaDisposicion()
+    public function test_organizar_automaticamente_guarda_la_disposicion()
     {
         $this->browse(function (Browser $browser) {
             $this->prepararPlantillas();
@@ -584,7 +586,7 @@ class T4_GrafoPlantillasTest extends DuskTestCase
         });
     }
 
-    public function testUsuarioNoAdminNoAccede()
+    public function test_usuario_no_admin_no_accede()
     {
         $this->browse(function (Browser $browser) {
             $browser->logout();
@@ -607,7 +609,6 @@ class T4_GrafoPlantillasTest extends DuskTestCase
 
         $this->loginAs($browser, 'admin@ikasgela.com', '12345Abcde', 'admin.index');
     }
-
 
     /**
      * Espera activa (PHP) hasta que la condición sea cierta. No falla:

@@ -20,7 +20,7 @@ class T10_CuestionarioCRUDTest extends DuskTestCase
 
     // --- Login ---
 
-    public function testLogin(): void
+    public function test_login(): void
     {
         $this->browse(function (Browser $browser) {
             $this->loginAs($browser, 'admin@ikasgela.com', '12345Abcde', 'admin.index');
@@ -29,7 +29,7 @@ class T10_CuestionarioCRUDTest extends DuskTestCase
 
     // --- Cuestionario CRUD ---
 
-    public function testCrearCuestionario(): void
+    public function test_crear_cuestionario(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit(route('cuestionarios.index'));
@@ -52,7 +52,7 @@ class T10_CuestionarioCRUDTest extends DuskTestCase
         });
     }
 
-    public function testEditarCuestionario(): void
+    public function test_editar_cuestionario(): void
     {
         $this->browse(function (Browser $browser) {
             // Visit index first so retornar() redirects back there after update
@@ -73,7 +73,7 @@ class T10_CuestionarioCRUDTest extends DuskTestCase
         });
     }
 
-    public function testEliminarCuestionario(): void
+    public function test_eliminar_cuestionario(): void
     {
         $this->browse(function (Browser $browser) {
             $cuestionario = Cuestionario::findOrFail(self::$cuestionarioId);
@@ -96,7 +96,7 @@ class T10_CuestionarioCRUDTest extends DuskTestCase
 
     // --- Teardown safety ---
 
-    public function testTeardown(): void
+    public function test_teardown(): void
     {
         if (self::$cuestionarioId) {
             Cuestionario::find(self::$cuestionarioId)?->delete();
@@ -106,7 +106,7 @@ class T10_CuestionarioCRUDTest extends DuskTestCase
 
     // --- Logout ---
 
-    public function testLogout(): void
+    public function test_logout(): void
     {
         $this->browse(function (Browser $browser) {
             $this->logoutToPortada($browser);

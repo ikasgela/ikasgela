@@ -6,14 +6,13 @@ use GeneaLabs\LaravelModelCaching\Traits\Cachable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
-
 /**
  * @mixin IdeHelperSkill
  */
 class Skill extends Model
 {
-    use HasFactory;
     use Cachable;
+    use HasFactory;
 
     protected $fillable = [
         'name', 'description', 'curso_id', 'peso_examen', 'minimo_competencias',

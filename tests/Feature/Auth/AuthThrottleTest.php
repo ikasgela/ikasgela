@@ -15,7 +15,7 @@ class AuthThrottleTest extends TestCase
     private string $email;
 
     #[Override]
-    public function setUp(): void
+    protected function setUp(): void
     {
         parent::setUp();
 
@@ -41,7 +41,7 @@ class AuthThrottleTest extends TestCase
         }
     }
 
-    public function testLoginLockoutIsConfigurable()
+    public function test_login_lockout_is_configurable()
     {
         config([
             'ikasgela.auth_throttle.login_max_attempts' => 3,
@@ -58,7 +58,7 @@ class AuthThrottleTest extends TestCase
         $response->assertInvalid(['email' => 'Too many login attempts']);
     }
 
-    public function testRegisterIsThrottled()
+    public function test_register_is_throttled()
     {
         config([
             'ikasgela.auth_throttle.register_max_attempts' => 3,
@@ -89,7 +89,7 @@ class AuthThrottleTest extends TestCase
         $this->assertDatabaseMissing('users', ['email' => $this->email]);
     }
 
-    public function testPasswordResetIsThrottled()
+    public function test_password_reset_is_throttled()
     {
         config([
             'ikasgela.auth_throttle.password_reset_max_attempts' => 3,
@@ -105,7 +105,7 @@ class AuthThrottleTest extends TestCase
         $response->assertInvalid(['email' => 'Too many login attempts']);
     }
 
-    public function testPasswordResetUpdateIsThrottled()
+    public function test_password_reset_update_is_throttled()
     {
         config([
             'ikasgela.auth_throttle.password_reset_max_attempts' => 3,
@@ -131,7 +131,7 @@ class AuthThrottleTest extends TestCase
         $response->assertInvalid(['email' => 'Too many login attempts']);
     }
 
-    public function testTinymceUrlStaysPublicButIsThrottled()
+    public function test_tinymce_url_stays_public_but_is_throttled()
     {
         Storage::fake('s3-urls');
 
@@ -152,7 +152,7 @@ class AuthThrottleTest extends TestCase
         $response->assertStatus(429);
     }
 
-    public function testLoginAfterLockoutCanSucceedAfterWindowExpires()
+    public function test_login_after_lockout_can_succeed_after_window_expires()
     {
         config([
             'ikasgela.auth_throttle.login_max_attempts' => 2,

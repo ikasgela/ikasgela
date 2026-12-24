@@ -6,14 +6,13 @@ use GeneaLabs\LaravelModelCaching\Traits\Cachable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
-
 /**
  * @mixin IdeHelperFeedback
  */
 class Feedback extends Model
 {
-    use HasFactory;
     use Cachable;
+    use HasFactory;
 
     protected $fillable = [
         'comentable_id', 'comentable_type',

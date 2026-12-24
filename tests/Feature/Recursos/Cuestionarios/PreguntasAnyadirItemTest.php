@@ -2,9 +2,9 @@
 
 namespace Tests\Feature\Recursos\Cuestionarios;
 
-use Override;
 use App\Models\Pregunta;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Override;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
@@ -13,7 +13,7 @@ class PreguntasAnyadirItemTest extends TestCase
     use DatabaseTransactions;
 
     #[Override]
-    public function setUp(): void
+    protected function setUp(): void
     {
         parent::setUp();
         parent::crearUsuarios();

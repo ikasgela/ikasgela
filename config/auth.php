@@ -1,5 +1,7 @@
 <?php
 
+use App\Models\User;
+
 return [
 
     /*
@@ -67,7 +69,7 @@ return [
     'providers' => [
         'users' => [
             'driver' => 'cache-user',
-            'model' => App\Models\User::class,
+            'model' => User::class,
         ],
         //        'users' => [
         //            'driver' => 'eloquent',

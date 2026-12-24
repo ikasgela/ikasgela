@@ -134,10 +134,10 @@ class QualificationController extends Controller
 
         foreach ($skills as $skill) {
             $percentage = $request->input('percentage_' . $skill);
-            if (!is_numeric($percentage) || (float)$percentage < 0 || (float)$percentage > 100) {
+            if (!is_numeric($percentage) || (float) $percentage < 0 || (float) $percentage > 100) {
                 $errors['percentage_' . $skill] = __('Percentage must be a number between 0 and 100.');
             } else {
-                $total += (float)$percentage;
+                $total += (float) $percentage;
             }
         }
 

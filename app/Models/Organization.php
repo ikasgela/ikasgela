@@ -7,18 +7,17 @@ use GeneaLabs\LaravelModelCaching\Traits\CachedPivotOperations;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
-
 /**
  * @mixin IdeHelperOrganization
  */
 class Organization extends Model
 {
-    use HasFactory;
     use Cachable;
     use CachedPivotOperations;
+    use HasFactory;
 
     protected $fillable = [
-        'name', 'slug', 'current_period_id', 'registration_open', 'seats'
+        'name', 'slug', 'current_period_id', 'registration_open', 'seats',
     ];
 
     public function getFullNameAttribute()

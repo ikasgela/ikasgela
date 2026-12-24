@@ -106,7 +106,6 @@ class CursoController extends Controller
     /**
      * Show the form for editing the specified resource.
      *
-     * @param Curso $curso
      * @return Response
      */
     public function edit(Curso $curso)
@@ -167,6 +166,7 @@ class CursoController extends Controller
     public function destroy(Curso $curso)
     {
         BorrarCurso::dispatch($curso);
+
         return back();
     }
 
@@ -199,7 +199,7 @@ class CursoController extends Controller
             ->join('qualifications', 'qualification_skill.qualification_id', '=', 'qualifications.id')
             ->where('qualifications.curso_id', '=', $curso->id)
             ->where('qualifications.template', '=', true)
-            ->select("qualification_skill.*")
+            ->select('qualification_skill.*')
             ->orderBy('orden')
             ->get();
         $this->exportarFicheroJSON($ruta, 'qualification_skill.json', $datos);
@@ -289,7 +289,7 @@ class CursoController extends Controller
         // Actividad "*" -- "*" TestResult
         $this->exportarRelacionJSON($ruta, $curso, 'test_result');
 
-        $datos = new Collection();
+        $datos = new Collection;
         foreach ($curso->actividades()->plantilla()->get() as $actividad) {
             foreach ($actividad->feedbacks()->orderBy('orden')->get() as $feedback) {
                 $datos->add($feedback);
@@ -315,7 +315,7 @@ class CursoController extends Controller
         // Exportar el log
         $this->log_txt = Arr::sort($this->log_txt);
         $this->log_txt = Arr::join($this->log_txt, PHP_EOL);
-        SystemFile::append($ruta . '/' . "log.txt", $this->log_txt);
+        SystemFile::append($ruta . '/' . 'log.txt', $this->log_txt);
 
         // Crear el zip
         $fecha = now()->format('Ymd-His');
@@ -365,7 +365,7 @@ class CursoController extends Controller
 
         // Descomprimir el archivo zip validando cada entrada para evitar que
         // se escriban ficheros fuera del directorio temporal (zip-slip)
-        $zip = new ZipArchive();
+        $zip = new ZipArchive;
         if ($zip->open($filename_full)) {
             $base = realpath($ruta) . DIRECTORY_SEPARATOR;
             for ($i = 0; $i < $zip->numFiles; $i++) {
@@ -507,7 +507,7 @@ class CursoController extends Controller
                     $datos = Storage::disk('s3')->get($origen);
                     Storage::disk('temp')->put($destino, $datos);
                 } catch (UnableToReadFile) {
-                    Log::error("Error al exportar un fichero de S3", [
+                    Log::error('Error al exportar un fichero de S3', [
                         'curso' => $curso->slug,
                         'file_resource' => $file_resource->id,
                         'origen' => $origen,
@@ -526,7 +526,7 @@ class CursoController extends Controller
 
         if (!$response->successful()) {
             Log::error('Error al descargar repositorios mediante Git.', [
-                'output' => $response->errorOutput()
+                'output' => $response->errorOutput(),
             ]);
         } else {
             Process::path($path . '/' . $repositorio['owner'] . '@' . $repositorio['name'])
@@ -538,9 +538,9 @@ class CursoController extends Controller
     {
         $zip_path = Storage::disk('temp')->path($zip);
 
-        $zip = new ZipArchive();
+        $zip = new ZipArchive;
 
-        if ($zip->open($zip_path, ZipArchive::CREATE) === TRUE) {
+        if ($zip->open($zip_path, ZipArchive::CREATE) === true) {
 
             $files = Storage::disk('temp')->allFiles($directory);
             foreach ($files as $file) {
@@ -553,7 +553,7 @@ class CursoController extends Controller
 
             return response()->download($zip_path)->deleteFileAfterSend(true);
         } else {
-            return "Failed to create the zip file.";
+            return 'Failed to create the zip file.';
         }
     }
 

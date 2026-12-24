@@ -9,15 +9,14 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
 
-
 /**
  * @mixin IdeHelperMilestone
  */
 class Milestone extends Model
 {
-    use HasFactory;
-    use Cloneable;
     use Cachable;
+    use Cloneable;
+    use HasFactory;
 
     protected $fillable = [
         'name', 'date', 'start_date', 'published', 'curso_id',
@@ -30,7 +29,7 @@ class Milestone extends Model
 
     public function getFullNameAttribute()
     {
-        return is_null($this->date) ? $this->name : $this->name . " - " . $this->date->format('d/m/Y');
+        return is_null($this->date) ? $this->name : $this->name . ' - ' . $this->date->format('d/m/Y');
     }
 
     public function curso()
@@ -69,7 +68,7 @@ class Milestone extends Model
 
     public function getCacheKeyAttribute()
     {
-        return "_" . Str::slug($this->name) . "_" . ($this->date ?? $this->start_date)?->timestamp ?? 0;
+        return '_' . Str::slug($this->name) . '_' . ($this->date ?? $this->start_date)?->timestamp ?? 0;
     }
 
     #[Scope]
@@ -91,7 +90,7 @@ class Milestone extends Model
     {
         $clon = $this->duplicate();
         if (is_null($curso_destino)) {
-            $clon->name = $clon->name . " (" . __("Copy") . ')';
+            $clon->name = $clon->name . ' (' . __('Copy') . ')';
         } else {
             $clon->curso_id = $curso_destino->id;
         }

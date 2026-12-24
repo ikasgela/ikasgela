@@ -2,9 +2,9 @@
 
 namespace Tests\Feature\Recursos\FileResources;
 
-use Override;
 use App\Models\FileResource;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Override;
 use Tests\TestCase;
 
 class FileResourcesCRUDTest extends TestCase
@@ -12,17 +12,17 @@ class FileResourcesCRUDTest extends TestCase
     use DatabaseTransactions;
 
     private $required = [
-        'titulo'
+        'titulo',
     ];
 
     #[Override]
-    public function setUp(): void
+    protected function setUp(): void
     {
         parent::setUp();
         parent::crearUsuarios();
     }
 
-    public function testIndex()
+    public function test_index()
     {
         // Auth
         $this->actingAs($this->profesor);
@@ -38,7 +38,7 @@ class FileResourcesCRUDTest extends TestCase
         $response->assertSuccessful()->assertSee($file_resource->titulo);
     }
 
-    public function testNotAdminProfesorNotIndex()
+    public function test_not_admin_profesor_not_index()
     {
         // Auth
         $this->actingAs($this->not_admin_profesor);
@@ -51,7 +51,7 @@ class FileResourcesCRUDTest extends TestCase
         $response->assertForbidden();
     }
 
-    public function testNotAuthNotIndex()
+    public function test_not_auth_not_index()
     {
         // Auth
         // Given
@@ -62,7 +62,7 @@ class FileResourcesCRUDTest extends TestCase
         $response->assertRedirect(route('login'));
     }
 
-    public function testCreate()
+    public function test_create()
     {
         // Auth
         $this->actingAs($this->profesor);
@@ -75,7 +75,7 @@ class FileResourcesCRUDTest extends TestCase
         $response->assertSuccessful()->assertSeeInOrder([__('New files resource'), __('Save')]);
     }
 
-    public function testNotAdminProfesorNotCreate()
+    public function test_not_admin_profesor_not_create()
     {
         // Auth
         $this->actingAs($this->not_admin_profesor);
@@ -88,7 +88,7 @@ class FileResourcesCRUDTest extends TestCase
         $response->assertForbidden();
     }
 
-    public function testNotAuthNotCreate()
+    public function test_not_auth_not_create()
     {
         // Auth
         // Given
@@ -99,7 +99,7 @@ class FileResourcesCRUDTest extends TestCase
         $response->assertRedirect(route('login'));
     }
 
-    public function testStore()
+    public function test_store()
     {
         // Auth
         $this->actingAs($this->profesor);
@@ -115,7 +115,7 @@ class FileResourcesCRUDTest extends TestCase
         $this->assertEquals($total + 1, FileResource::all()->count());
     }
 
-    public function testNotAdminProfesorNotStore()
+    public function test_not_admin_profesor_not_store()
     {
         // Auth
         $this->actingAs($this->not_admin_profesor);
@@ -130,7 +130,7 @@ class FileResourcesCRUDTest extends TestCase
         $response->assertForbidden();
     }
 
-    public function testNotAuthNotStore()
+    public function test_not_auth_not_store()
     {
         // Auth
         // Given
@@ -143,7 +143,7 @@ class FileResourcesCRUDTest extends TestCase
         $response->assertRedirect(route('login'));
     }
 
-    public function testStoreUntestedRequiredFields()
+    public function test_store_untested_required_fields()
     {
         // Auth
         $this->actingAs($this->profesor);
@@ -151,7 +151,7 @@ class FileResourcesCRUDTest extends TestCase
         // Given
         $total = FileResource::all()->count();
 
-        $empty = new FileResource();
+        $empty = new FileResource;
         foreach ($this->required as $field) {
             $empty->$field = '0';
         }
@@ -178,14 +178,14 @@ class FileResourcesCRUDTest extends TestCase
         $response->assertSessionHasErrors($field);
     }
 
-    public function testStoreTestingNotRequiredFields()
+    public function test_store_testing_not_required_fields()
     {
         foreach ($this->required as $field) {
             $this->storeRequires($field);
         }
     }
 
-    public function testShow()
+    public function test_show()
     {
         // Auth
         $this->actingAs($this->profesor);
@@ -200,7 +200,7 @@ class FileResourcesCRUDTest extends TestCase
         $response->assertSuccessful()->assertSeeInOrder([$file_resource->titulo, __('Upload')]);
     }
 
-    public function testNotAdminProfesorNotShow()
+    public function test_not_admin_profesor_not_show()
     {
         // Auth
         $this->actingAs($this->not_admin_profesor);
@@ -215,7 +215,7 @@ class FileResourcesCRUDTest extends TestCase
         $response->assertForbidden();
     }
 
-    public function testNotAuthNotShow()
+    public function test_not_auth_not_show()
     {
         // Given
         $file_resource = FileResource::factory()->create();
@@ -227,7 +227,7 @@ class FileResourcesCRUDTest extends TestCase
         $response->assertRedirect(route('login'));
     }
 
-    public function testEdit()
+    public function test_edit()
     {
         // Auth
         $this->actingAs($this->profesor);
@@ -242,7 +242,7 @@ class FileResourcesCRUDTest extends TestCase
         $response->assertSuccessful()->assertSeeInOrder([$file_resource->titulo, __('Save')]);
     }
 
-    public function testNotAdminProfesorNotEdit()
+    public function test_not_admin_profesor_not_edit()
     {
         // Auth
         $this->actingAs($this->not_admin_profesor);
@@ -257,7 +257,7 @@ class FileResourcesCRUDTest extends TestCase
         $response->assertForbidden();
     }
 
-    public function testNotAuthNotEdit()
+    public function test_not_auth_not_edit()
     {
         // Auth
         // Given
@@ -270,14 +270,14 @@ class FileResourcesCRUDTest extends TestCase
         $response->assertRedirect(route('login'));
     }
 
-    public function testUpdate()
+    public function test_update()
     {
         // Auth
         $this->actingAs($this->profesor);
 
         // Given
         $file_resource = FileResource::factory()->create();
-        $file_resource->titulo = "Updated";
+        $file_resource->titulo = 'Updated';
 
         // When
         $this->put(route('file_resources.update', $file_resource), $file_resource->toArray());
@@ -286,14 +286,14 @@ class FileResourcesCRUDTest extends TestCase
         $this->assertDatabaseHas('file_resources', ['id' => $file_resource->id, 'titulo' => $file_resource->titulo]);
     }
 
-    public function testNotAdminProfesorNotUpdate()
+    public function test_not_admin_profesor_not_update()
     {
         // Auth
         $this->actingAs($this->not_admin_profesor);
 
         // Given
         $file_resource = FileResource::factory()->create();
-        $file_resource->titulo = "Updated";
+        $file_resource->titulo = 'Updated';
 
         // When
         $response = $this->put(route('file_resources.update', $file_resource), $file_resource->toArray());
@@ -302,12 +302,12 @@ class FileResourcesCRUDTest extends TestCase
         $response->assertForbidden();
     }
 
-    public function testNotAuthNotUpdate()
+    public function test_not_auth_not_update()
     {
         // Auth
         // Given
         $file_resource = FileResource::factory()->create();
-        $file_resource->titulo = "Updated";
+        $file_resource->titulo = 'Updated';
 
         // When
         $response = $this->put(route('file_resources.update', $file_resource), $file_resource->toArray());
@@ -316,14 +316,14 @@ class FileResourcesCRUDTest extends TestCase
         $response->assertRedirect(route('login'));
     }
 
-    public function testUpdateUntestedRequiredFields()
+    public function test_update_untested_required_fields()
     {
         // Auth
         $this->actingAs($this->profesor);
 
         // Given
         $file_resource = FileResource::factory()->create();
-        $empty = new FileResource();
+        $empty = new FileResource;
         foreach ($this->required as $field) {
             $empty->$field = '0';
         }
@@ -351,14 +351,14 @@ class FileResourcesCRUDTest extends TestCase
         $response->assertSessionHasErrors($field);
     }
 
-    public function testUpdateTestingNotRequiredFields()
+    public function test_update_testing_not_required_fields()
     {
         foreach ($this->required as $field) {
             $this->updateRequires($field);
         }
     }
 
-    public function testDelete()
+    public function test_delete()
     {
         // Auth
         $this->actingAs($this->profesor);
@@ -373,7 +373,7 @@ class FileResourcesCRUDTest extends TestCase
         $this->assertDatabaseMissing('file_resources', $file_resource->toArray());
     }
 
-    public function testNotAdminProfesorNotDelete()
+    public function test_not_admin_profesor_not_delete()
     {
         // Auth
         $this->actingAs($this->not_admin_profesor);
@@ -388,7 +388,7 @@ class FileResourcesCRUDTest extends TestCase
         $response->assertForbidden();
     }
 
-    public function testNotAuthNotDelete()
+    public function test_not_auth_not_delete()
     {
         // Auth
         // Given

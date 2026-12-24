@@ -120,7 +120,7 @@ class PreguntaController extends Controller
     public function duplicar(Pregunta $pregunta)
     {
         $clon = $pregunta->duplicate();
-        $clon->titulo = $clon->titulo . " (" . __("Copy") . ')';
+        $clon->titulo = $clon->titulo . ' (' . __('Copy') . ')';
         $clon->save();
 
         return back();

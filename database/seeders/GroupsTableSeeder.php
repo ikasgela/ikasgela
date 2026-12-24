@@ -27,7 +27,7 @@ class GroupsTableSeeder extends Seeder
         $group = Group::factory()->create([
             'period_id' => $period->id,
             'name' => $name,
-            'slug' => Str::slug($name)
+            'slug' => Str::slug($name),
         ]);
 
         $curso = Curso::whereHas('category.period.organization', function ($query) {

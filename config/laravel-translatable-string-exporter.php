@@ -1,10 +1,11 @@
 <?php
+
 return [
     // Directories to search in.
     'directories' => [
         'app',
         'resources',
-        'vendor/laravel/framework/src/Illuminate/Auth/Notifications'
+        'vendor/laravel/framework/src/Illuminate/Auth/Notifications',
     ],
 
     // File Patterns to search for.
@@ -19,10 +20,10 @@ return [
         '__',
         '_t',
         '@lang',
-        'Lang::getFromJson'
+        'Lang::getFromJson',
     ],
 
-    // Indicates weather you need to sort the translations alphabetically 
+    // Indicates weather you need to sort the translations alphabetically
     // by original strings (keys).
     // It helps navigate a translation file and detect possible duplicates.
     'sort-keys' => true,

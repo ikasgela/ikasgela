@@ -8,15 +8,14 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
-
 /**
  * @mixin IdeHelperUnidad
  */
 class Unidad extends Model
 {
-    use HasFactory;
-    use Etiquetas;
     use Cachable;
+    use Etiquetas;
+    use HasFactory;
 
     protected $table = 'unidades';
 
@@ -78,7 +77,7 @@ class Unidad extends Model
 
     public function puntos()
     {
-        return (float)$this->actividades()
+        return (float) $this->actividades()
             ->where('plantilla', true)
             ->selectRaw('COALESCE(SUM(puntuacion * COALESCE(multiplicador, 1)), 0) as total')
             ->value('total');

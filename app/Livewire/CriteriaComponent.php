@@ -38,9 +38,7 @@ class CriteriaComponent extends Component
     }
 
     #[On('hideModal')]
-    public function refresh()
-    {
-    }
+    public function refresh() {}
 
     #[Computed]
     public function is_first_in_group()
@@ -49,6 +47,7 @@ class CriteriaComponent extends Component
         if (!$criteria?->criteria_group) {
             return true;
         }
+
         // Primera en la serie `(orden, id)` (ADR-005): no existe ninguna fila antes.
         // Con `orden == min(orden)` la segunda de un empate contaría como primera.
         return !Criteria::where('criteria_group_id', $criteria->criteria_group_id)
@@ -64,6 +63,7 @@ class CriteriaComponent extends Component
         if (!$criteria?->criteria_group) {
             return true;
         }
+
         // Última en la serie `(orden, id)` (ADR-005): no existe ninguna fila después.
         return !Criteria::where('criteria_group_id', $criteria->criteria_group_id)
             ->where(fn ($q) => $q->where('orden', '>', $criteria->orden)
@@ -75,6 +75,7 @@ class CriteriaComponent extends Component
     public function is_rubric_completed()
     {
         $criteria = Criteria::find($this->criteria->id);
+
         return $criteria->criteria_group?->rubric?->completada;
     }
 }

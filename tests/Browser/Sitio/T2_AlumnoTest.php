@@ -12,14 +12,14 @@ class T2_AlumnoTest extends DuskTestCase
 {
     use BrowserUiHelpers;
 
-    public function testLogin()
+    public function test_login()
     {
         $this->browse(function (Browser $browser) {
             $this->loginAs($browser, 'marc@ikasgela.com', '12345Abcde', 'users.home');
         });
     }
 
-    public function testEscritorio()
+    public function test_escritorio()
     {
         $this->browse(function (Browser $browser) {
             $browser->visit(route('users.home'));
@@ -29,7 +29,7 @@ class T2_AlumnoTest extends DuskTestCase
         });
     }
 
-    public function testTutoria()
+    public function test_tutoria()
     {
         $this->browse(function (Browser $browser) {
             $browser->visit(route('messages'));
@@ -39,7 +39,7 @@ class T2_AlumnoTest extends DuskTestCase
         });
     }
 
-    public function testResultados()
+    public function test_resultados()
     {
         $this->browse(function (Browser $browser) {
             $browser->visit(route('results.index'));
@@ -49,7 +49,7 @@ class T2_AlumnoTest extends DuskTestCase
         });
     }
 
-    public function testResultadosOcultandoGlobales()
+    public function test_resultados_ocultando_globales()
     {
         $this->browse(function (Browser $browser) {
             $marc = User::where('email', 'marc@ikasgela.com')->first();
@@ -76,7 +76,7 @@ class T2_AlumnoTest extends DuskTestCase
         });
     }
 
-    public function testArchivo()
+    public function test_archivo()
     {
         $this->browse(function (Browser $browser) {
             $browser->visit(route('archivo.index'));
@@ -86,7 +86,7 @@ class T2_AlumnoTest extends DuskTestCase
         });
     }
 
-    public function testProgreso()
+    public function test_progreso()
     {
         $this->browse(function (Browser $browser) {
             $browser->visit(route('archivo.outline'));
@@ -96,7 +96,7 @@ class T2_AlumnoTest extends DuskTestCase
         });
     }
 
-    public function testCursos()
+    public function test_cursos()
     {
         $this->browse(function (Browser $browser) {
             $browser->visit(route('users.portada'));
@@ -106,7 +106,7 @@ class T2_AlumnoTest extends DuskTestCase
         });
     }
 
-    public function testLogout()
+    public function test_logout()
     {
         $this->browse(function (Browser $browser) {
             $this->logoutToPortada($browser);

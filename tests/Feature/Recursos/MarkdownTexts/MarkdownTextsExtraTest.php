@@ -2,12 +2,13 @@
 
 namespace Tests\Feature\Recursos\MarkdownTexts;
 
-use Override;
 use App\Models\Curso;
 use App\Models\MarkdownText;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Http;
+use Override;
 use Tests\TestCase;
 
 class MarkdownTextsExtraTest extends TestCase
@@ -15,13 +16,13 @@ class MarkdownTextsExtraTest extends TestCase
     use DatabaseTransactions;
 
     #[Override]
-    public function setUp(): void
+    protected function setUp(): void
     {
         parent::setUp();
         parent::crearUsuarios();
     }
 
-    public function testDuplicar()
+    public function test_duplicar()
     {
         // Auth
         $this->actingAs($this->profesor);
@@ -38,7 +39,7 @@ class MarkdownTextsExtraTest extends TestCase
         $this->assertSame($count + 1, MarkdownText::count());
     }
 
-    public function testBorrarCache()
+    public function test_borrar_cache()
     {
         // Auth
         $this->actingAs($this->profesor);
@@ -53,7 +54,7 @@ class MarkdownTextsExtraTest extends TestCase
         $response->assertRedirect();
     }
 
-    public function testNotAuthNotDuplicar()
+    public function test_not_auth_not_duplicar()
     {
         // Auth
         $this->actingAs($this->not_admin_profesor);
@@ -68,7 +69,7 @@ class MarkdownTextsExtraTest extends TestCase
         $response->assertForbidden();
     }
 
-    public function testNotAuthNotBorrarCache()
+    public function test_not_auth_not_borrar_cache()
     {
         // Auth
         $this->actingAs($this->not_admin_profesor);
@@ -105,7 +106,7 @@ class MarkdownTextsExtraTest extends TestCase
     // markdown() — con Gitea habilitado
     // ---------------------------------------------------------------------------
 
-    public function testMarkdownConGiteaHabilitado(): void
+    public function test_markdown_con_gitea_habilitado(): void
     {
         Config::set('ikasgela.gitea_enabled', true);
 
@@ -128,7 +129,7 @@ class MarkdownTextsExtraTest extends TestCase
         $this->assertStringContainsString('Título', $html);
     }
 
-    public function testMarkdownConGiteaError(): void
+    public function test_markdown_con_gitea_error(): void
     {
         Config::set('ikasgela.gitea_enabled', true);
 
@@ -140,7 +141,7 @@ class MarkdownTextsExtraTest extends TestCase
 
         Http::fake([
             '*/api/v1/repos/root/docs-repo' => function () {
-                throw new \Illuminate\Http\Client\ConnectionException('Connection refused');
+                throw new ConnectionException('Connection refused');
             },
         ]);
 
@@ -153,7 +154,7 @@ class MarkdownTextsExtraTest extends TestCase
     // raw() — con Gitea habilitado
     // ---------------------------------------------------------------------------
 
-    public function testRawConGiteaHabilitado(): void
+    public function test_raw_con_gitea_habilitado(): void
     {
         Config::set('ikasgela.gitea_enabled', true);
 
@@ -175,7 +176,7 @@ class MarkdownTextsExtraTest extends TestCase
         $this->assertStringContainsString('Título', $resultado);
     }
 
-    public function testRawConGiteaError(): void
+    public function test_raw_con_gitea_error(): void
     {
         Config::set('ikasgela.gitea_enabled', true);
 
@@ -187,7 +188,7 @@ class MarkdownTextsExtraTest extends TestCase
 
         Http::fake([
             '*/api/v1/repos/root/docs-repo' => function () {
-                throw new \Illuminate\Http\Client\ConnectionException('Connection refused');
+                throw new ConnectionException('Connection refused');
             },
         ]);
 
@@ -200,7 +201,7 @@ class MarkdownTextsExtraTest extends TestCase
     // duplicar() — con curso destino
     // ---------------------------------------------------------------------------
 
-    public function testDuplicarConCursoDestino(): void
+    public function test_duplicar_con_curso_destino(): void
     {
         $this->actingAs($this->profesor);
 
@@ -234,7 +235,7 @@ class MarkdownTextsExtraTest extends TestCase
     // duplicar_repositorio() — sin plantilla (convierte primero)
     // ---------------------------------------------------------------------------
 
-    public function testDuplicarRepositorioSinTemplate(): void
+    public function test_duplicar_repositorio_sin_template(): void
     {
         $this->actingAs($this->profesor);
 

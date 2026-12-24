@@ -2,11 +2,11 @@
 
 namespace Tests\Feature\Recursos\MarkdownTexts;
 
-use Override;
 use App\Models\Actividad;
 use App\Models\Curso;
 use App\Models\MarkdownText;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Override;
 use Tests\TestCase;
 
 class MarkdownTextsAsociarActividadTest extends TestCase
@@ -14,13 +14,13 @@ class MarkdownTextsAsociarActividadTest extends TestCase
     use DatabaseTransactions;
 
     #[Override]
-    public function setUp(): void
+    protected function setUp(): void
     {
         parent::setUp();
         parent::crearUsuarios();
     }
 
-    public function testActividad()
+    public function test_actividad()
     {
         // Auth
         $this->actingAs($this->profesor);
@@ -56,7 +56,7 @@ class MarkdownTextsAsociarActividadTest extends TestCase
         ]);
     }
 
-    public function testAsociar()
+    public function test_asociar()
     {
         // Auth
         $this->actingAs($this->profesor);
@@ -79,7 +79,7 @@ class MarkdownTextsAsociarActividadTest extends TestCase
         $this->assertCount(2, $actividad->markdown_texts()->get());
     }
 
-    public function testAsociarRequiresSeleccionadas()
+    public function test_asociar_requires_seleccionadas()
     {
         // Auth
         $this->actingAs($this->profesor);
@@ -94,7 +94,7 @@ class MarkdownTextsAsociarActividadTest extends TestCase
         $response->assertSessionHasErrors('seleccionadas');
     }
 
-    public function testDesasociar()
+    public function test_desasociar()
     {
         // Auth
         $this->actingAs($this->profesor);
@@ -114,7 +114,7 @@ class MarkdownTextsAsociarActividadTest extends TestCase
         $this->assertCount(1, $actividad->markdown_texts()->get());
     }
 
-    public function testDesasociarDesdePreviewVuelveAPreview()
+    public function test_desasociar_desde_preview_vuelve_a_preview()
     {
         // Auth
         $this->actingAs($this->profesor);
@@ -132,7 +132,7 @@ class MarkdownTextsAsociarActividadTest extends TestCase
         $response->assertRedirect(route('actividades.preview', $actividad));
     }
 
-    public function testDesasociarDesdeGestionVuelveAGestion()
+    public function test_desasociar_desde_gestion_vuelve_a_gestion()
     {
         // Auth
         $this->actingAs($this->profesor);
@@ -150,7 +150,7 @@ class MarkdownTextsAsociarActividadTest extends TestCase
         $response->assertRedirect(route('markdown_texts.actividad', $actividad));
     }
 
-    public function testPreviewMuestraBotonDesasociar()
+    public function test_preview_muestra_boton_desasociar()
     {
         // Auth
         $this->actingAs($this->profesor);
@@ -171,7 +171,7 @@ class MarkdownTextsAsociarActividadTest extends TestCase
         ]), escape: false);
     }
 
-    public function testPreviewBotonDesasociarNoVisibleParaAlumno()
+    public function test_preview_boton_desasociar_no_visible_para_alumno()
     {
         // Auth
         $this->actingAs($this->alumno);

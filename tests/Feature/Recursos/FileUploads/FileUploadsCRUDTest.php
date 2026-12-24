@@ -2,9 +2,9 @@
 
 namespace Tests\Feature\Recursos\FileUploads;
 
-use Override;
 use App\Models\FileUpload;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Override;
 use Tests\TestCase;
 
 class FileUploadsCRUDTest extends TestCase
@@ -12,17 +12,17 @@ class FileUploadsCRUDTest extends TestCase
     use DatabaseTransactions;
 
     private $required = [
-        'titulo', 'max_files'
+        'titulo', 'max_files',
     ];
 
     #[Override]
-    public function setUp(): void
+    protected function setUp(): void
     {
         parent::setUp();
         parent::crearUsuarios();
     }
 
-    public function testIndex()
+    public function test_index()
     {
         // Auth
         $this->actingAs($this->profesor);
@@ -40,7 +40,7 @@ class FileUploadsCRUDTest extends TestCase
         $response->assertSuccessful()->assertSee($file_upload->titulo);
     }
 
-    public function testNotPlantillaNotIndex()
+    public function test_not_plantilla_not_index()
     {
         // Auth
         $this->actingAs($this->profesor);
@@ -56,7 +56,7 @@ class FileUploadsCRUDTest extends TestCase
         $response->assertDontSee($file_upload->titulo);
     }
 
-    public function testNotAdminProfesorNotIndex()
+    public function test_not_admin_profesor_not_index()
     {
         // Auth
         $this->actingAs($this->not_admin_profesor);
@@ -69,7 +69,7 @@ class FileUploadsCRUDTest extends TestCase
         $response->assertForbidden();
     }
 
-    public function testNotAuthNotIndex()
+    public function test_not_auth_not_index()
     {
         // Auth
         // Given
@@ -80,7 +80,7 @@ class FileUploadsCRUDTest extends TestCase
         $response->assertRedirect(route('login'));
     }
 
-    public function testCreate()
+    public function test_create()
     {
         // Auth
         $this->actingAs($this->profesor);
@@ -93,7 +93,7 @@ class FileUploadsCRUDTest extends TestCase
         $response->assertSuccessful()->assertSeeInOrder([__('New image upload'), __('Save')]);
     }
 
-    public function testNotAdminProfesorNotCreate()
+    public function test_not_admin_profesor_not_create()
     {
         // Auth
         $this->actingAs($this->not_admin_profesor);
@@ -106,7 +106,7 @@ class FileUploadsCRUDTest extends TestCase
         $response->assertForbidden();
     }
 
-    public function testNotAuthNotCreate()
+    public function test_not_auth_not_create()
     {
         // Auth
         // Given
@@ -117,7 +117,7 @@ class FileUploadsCRUDTest extends TestCase
         $response->assertRedirect(route('login'));
     }
 
-    public function testStore()
+    public function test_store()
     {
         // Auth
         $this->actingAs($this->profesor);
@@ -133,7 +133,7 @@ class FileUploadsCRUDTest extends TestCase
         $this->assertEquals($total + 1, FileUpload::all()->count());
     }
 
-    public function testNotAdminProfesorNotStore()
+    public function test_not_admin_profesor_not_store()
     {
         // Auth
         $this->actingAs($this->not_admin_profesor);
@@ -148,7 +148,7 @@ class FileUploadsCRUDTest extends TestCase
         $response->assertForbidden();
     }
 
-    public function testNotAuthNotStore()
+    public function test_not_auth_not_store()
     {
         // Auth
         // Given
@@ -161,7 +161,7 @@ class FileUploadsCRUDTest extends TestCase
         $response->assertRedirect(route('login'));
     }
 
-    public function testStoreUntestedRequiredFields()
+    public function test_store_untested_required_fields()
     {
         // Auth
         $this->actingAs($this->profesor);
@@ -169,7 +169,7 @@ class FileUploadsCRUDTest extends TestCase
         // Given
         $total = FileUpload::all()->count();
 
-        $empty = new FileUpload();
+        $empty = new FileUpload;
         foreach ($this->required as $field) {
             $empty->$field = '0';
         }
@@ -196,14 +196,14 @@ class FileUploadsCRUDTest extends TestCase
         $response->assertSessionHasErrors($field);
     }
 
-    public function testStoreTestingNotRequiredFields()
+    public function test_store_testing_not_required_fields()
     {
         foreach ($this->required as $field) {
             $this->storeRequires($field);
         }
     }
 
-    public function testShow()
+    public function test_show()
     {
         // Auth
         $this->actingAs($this->profesor);
@@ -218,7 +218,7 @@ class FileUploadsCRUDTest extends TestCase
         $response->assertSuccessful()->assertSeeInOrder([__('Image upload'), $file_upload->titulo]);
     }
 
-    public function testNotAdminProfesorNotShow()
+    public function test_not_admin_profesor_not_show()
     {
         // Auth
         $this->actingAs($this->not_admin_profesor);
@@ -233,7 +233,7 @@ class FileUploadsCRUDTest extends TestCase
         $response->assertForbidden();
     }
 
-    public function testNotAuthNotShow()
+    public function test_not_auth_not_show()
     {
         // Given
         $file_upload = FileUpload::factory()->create();
@@ -245,7 +245,7 @@ class FileUploadsCRUDTest extends TestCase
         $response->assertRedirect(route('login'));
     }
 
-    public function testEdit()
+    public function test_edit()
     {
         // Auth
         $this->actingAs($this->profesor);
@@ -260,7 +260,7 @@ class FileUploadsCRUDTest extends TestCase
         $response->assertSuccessful()->assertSeeInOrder([$file_upload->titulo, __('Save')]);
     }
 
-    public function testNotAdminProfesorNotEdit()
+    public function test_not_admin_profesor_not_edit()
     {
         // Auth
         $this->actingAs($this->not_admin_profesor);
@@ -275,7 +275,7 @@ class FileUploadsCRUDTest extends TestCase
         $response->assertForbidden();
     }
 
-    public function testNotAuthNotEdit()
+    public function test_not_auth_not_edit()
     {
         // Auth
         // Given
@@ -288,14 +288,14 @@ class FileUploadsCRUDTest extends TestCase
         $response->assertRedirect(route('login'));
     }
 
-    public function testUpdate()
+    public function test_update()
     {
         // Auth
         $this->actingAs($this->profesor);
 
         // Given
         $file_upload = FileUpload::factory()->create();
-        $file_upload->titulo = "Updated";
+        $file_upload->titulo = 'Updated';
 
         // When
         $this->put(route('file_uploads.update', $file_upload), $file_upload->toArray());
@@ -304,14 +304,14 @@ class FileUploadsCRUDTest extends TestCase
         $this->assertDatabaseHas('file_uploads', ['id' => $file_upload->id, 'titulo' => $file_upload->titulo]);
     }
 
-    public function testNotAdminProfesorNotUpdate()
+    public function test_not_admin_profesor_not_update()
     {
         // Auth
         $this->actingAs($this->not_admin_profesor);
 
         // Given
         $file_upload = FileUpload::factory()->create();
-        $file_upload->titulo = "Updated";
+        $file_upload->titulo = 'Updated';
 
         // When
         $response = $this->put(route('file_uploads.update', $file_upload), $file_upload->toArray());
@@ -320,12 +320,12 @@ class FileUploadsCRUDTest extends TestCase
         $response->assertForbidden();
     }
 
-    public function testNotAuthNotUpdate()
+    public function test_not_auth_not_update()
     {
         // Auth
         // Given
         $file_upload = FileUpload::factory()->create();
-        $file_upload->titulo = "Updated";
+        $file_upload->titulo = 'Updated';
 
         // When
         $response = $this->put(route('file_uploads.update', $file_upload), $file_upload->toArray());
@@ -334,14 +334,14 @@ class FileUploadsCRUDTest extends TestCase
         $response->assertRedirect(route('login'));
     }
 
-    public function testUpdateUntestedRequiredFields()
+    public function test_update_untested_required_fields()
     {
         // Auth
         $this->actingAs($this->profesor);
 
         // Given
         $file_upload = FileUpload::factory()->create();
-        $empty = new FileUpload();
+        $empty = new FileUpload;
         foreach ($this->required as $field) {
             $empty->$field = '0';
         }
@@ -369,14 +369,14 @@ class FileUploadsCRUDTest extends TestCase
         $response->assertSessionHasErrors($field);
     }
 
-    public function testUpdateTestingNotRequiredFields()
+    public function test_update_testing_not_required_fields()
     {
         foreach ($this->required as $field) {
             $this->updateRequires($field);
         }
     }
 
-    public function testDelete()
+    public function test_delete()
     {
         // Auth
         $this->actingAs($this->profesor);
@@ -391,7 +391,7 @@ class FileUploadsCRUDTest extends TestCase
         $this->assertDatabaseMissing('file_uploads', $file_upload->toArray());
     }
 
-    public function testNotAdminProfesorNotDelete()
+    public function test_not_admin_profesor_not_delete()
     {
         // Auth
         $this->actingAs($this->not_admin_profesor);
@@ -406,7 +406,7 @@ class FileUploadsCRUDTest extends TestCase
         $response->assertForbidden();
     }
 
-    public function testNotAuthNotDelete()
+    public function test_not_auth_not_delete()
     {
         // Auth
         // Given

@@ -2,11 +2,11 @@
 
 namespace Tests\Feature\Profesor;
 
-use Override;
 use App\Models\Curso;
 use App\Models\Role;
 use App\Models\User;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Override;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
@@ -15,7 +15,7 @@ class MensajeDirectoAlumnoTest extends TestCase
     use DatabaseTransactions;
 
     #[Override]
-    public function setUp(): void
+    protected function setUp(): void
     {
         parent::setUp();
         parent::crearUsuarios();
@@ -39,7 +39,7 @@ class MensajeDirectoAlumnoTest extends TestCase
             ->create()
             ->each(function ($user) {
                 $user->roles()->attach(Role::factory()->create([
-                    'name' => 'alumno'
+                    'name' => 'alumno',
                 ]));
             });
 

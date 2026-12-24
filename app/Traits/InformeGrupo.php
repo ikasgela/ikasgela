@@ -31,7 +31,7 @@ trait InformeGrupo
                 $milestone = Milestone::find($milestone_id);
                 session(['filtrar_milestone_actual' => $milestone_id]);
             }
-        } else if (!empty(session('filtrar_milestone_actual'))) {
+        } elseif (!empty(session('filtrar_milestone_actual'))) {
             $milestone = Milestone::find(session('filtrar_milestone_actual'));
         }
 
@@ -49,9 +49,9 @@ trait InformeGrupo
 
         $usuarios = match (session('tutor_filtro_alumnos')) {
             'P' => $curso?->users()->rolAlumno()->noBloqueado()->orderBy('surname')->orderBy('name')->get()
-                ->sortByDesc(fn($user) => $user->num_completadas($milestone?->etiquetas_obligatorias ?? ['base'], null, $milestone))
-                ->sortByDesc(fn($user) => $user->calcular_calificaciones($mediana, $milestone)->nota_numerica) ?? new Collection(),
-            default => $curso?->users()->rolAlumno()->noBloqueado()->orderBy('surname')->orderBy('name')->get() ?? new Collection(),
+                ->sortByDesc(fn ($user) => $user->num_completadas($milestone?->etiquetas_obligatorias ?? ['base'], null, $milestone))
+                ->sortByDesc(fn ($user) => $user->calcular_calificaciones($mediana, $milestone)->nota_numerica) ?? new Collection,
+            default => $curso?->users()->rolAlumno()->noBloqueado()->orderBy('surname')->orderBy('name')->get() ?? new Collection,
         };
 
         // Mostrar o no los nombres de los alumnos
@@ -67,7 +67,7 @@ trait InformeGrupo
         if (!is_null($curso)) {
             $users = $curso->alumnos_activos();
         } else {
-            $users = new Collection();
+            $users = new Collection;
         }
 
         // Hay otro usuario seleccionado para mostrar
@@ -80,7 +80,7 @@ trait InformeGrupo
                     $user = User::find($user_id);
                     session(['filtrar_user_actual' => $user_id]);
                 }
-            } else if (!empty(session('filtrar_user_actual'))) {
+            } elseif (!empty(session('filtrar_user_actual'))) {
                 $user = User::find(session('filtrar_user_actual'));
             }
         }
@@ -116,7 +116,7 @@ trait InformeGrupo
             'milestones', 'milestone',
             'mediana', 'mediana_formato',
             'nota_maxima', 'nota_minima',
-            'users', 'user_seleccionado'
+            'users', 'user_seleccionado',
         ]);
     }
 }

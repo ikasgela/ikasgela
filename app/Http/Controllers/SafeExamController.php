@@ -42,7 +42,7 @@ class SafeExamController extends Controller
     {
         $safe_exam = SafeExam::firstOrNew(['curso_id' => $curso->id]);
 
-        $safe_exam->token = "";
+        $safe_exam->token = '';
         $safe_exam->save();
 
         return back();
@@ -62,7 +62,7 @@ class SafeExamController extends Controller
     {
         $safe_exam = SafeExam::firstOrNew(['curso_id' => $curso->id]);
 
-        $safe_exam->quit_password = "";
+        $safe_exam->quit_password = '';
         $safe_exam->save();
 
         return back();
@@ -72,8 +72,9 @@ class SafeExamController extends Controller
     {
         $safe_exam = $curso->safe_exam;
 
-        if (is_null($safe_exam))
+        if (is_null($safe_exam)) {
             abort('404');
+        }
 
         // El usuario se identifica por un token opaco en la URL (generado por el
         // banner del alumno). Si no hay token válido, se intenta con la sesión web
@@ -86,7 +87,7 @@ class SafeExamController extends Controller
         if ($token) {
             $entry = Cache::get("seb_config_token:$token");
 
-            if ($entry && (int)$entry['curso_id'] === $curso->id) {
+            if ($entry && (int) $entry['curso_id'] === $curso->id) {
                 $usuario = User::find($entry['user_id']);
             }
         }
@@ -95,59 +96,59 @@ class SafeExamController extends Controller
             $usuario = Auth::user();
         }
 
-        $ruta = Storage::disk('seb')->path("/");
+        $ruta = Storage::disk('seb')->path('/');
 
-        $path = $ruta . "/template.xml";
+        $path = $ruta . '/template.xml';
         $xml = file_get_contents($path);
 
-        $xml = Str::replace("IKASGELA_TOKEN", $safe_exam->token, $xml);
-        $xml = Str::replace("IKASGELA_URL", "https://" . request()->getHost(), $xml);
-        $xml = Str::replace("IKASGELA_QUIT_PASSWORD", hash("sha256", (string)$safe_exam->quit_password), $xml);
-        $xml = Str::replace("IKASGELA_EXIT_URL", LaravelLocalization::getNonLocalizedURL(route('safe_exam.exit_seb', hash("sha256", (string)$safe_exam->quit_password))), $xml);
+        $xml = Str::replace('IKASGELA_TOKEN', $safe_exam->token, $xml);
+        $xml = Str::replace('IKASGELA_URL', 'https://' . request()->getHost(), $xml);
+        $xml = Str::replace('IKASGELA_QUIT_PASSWORD', hash('sha256', (string) $safe_exam->quit_password), $xml);
+        $xml = Str::replace('IKASGELA_EXIT_URL', LaravelLocalization::getNonLocalizedURL(route('safe_exam.exit_seb', hash('sha256', (string) $safe_exam->quit_password))), $xml);
 
-        $xml = Str::replace("SAFE_EXAM_HOST", $this->get_domain(request()->getHost()), $xml);
+        $xml = Str::replace('SAFE_EXAM_HOST', $this->get_domain(request()->getHost()), $xml);
 
         if ($safe_exam->full_screen) {
-            $xml = Str::replace("IKASGELA_FULLSCREEN", '1', $xml);
+            $xml = Str::replace('IKASGELA_FULLSCREEN', '1', $xml);
         } else {
-            $xml = Str::replace("IKASGELA_FULLSCREEN", '0', $xml);
+            $xml = Str::replace('IKASGELA_FULLSCREEN', '0', $xml);
         }
 
         if ($safe_exam->show_toolbar) {
-            $xml = Str::replace("IKASGELA_TOOLBAR", 'true', $xml);
+            $xml = Str::replace('IKASGELA_TOOLBAR', 'true', $xml);
         } else {
-            $xml = Str::replace("IKASGELA_TOOLBAR", 'false', $xml);
+            $xml = Str::replace('IKASGELA_TOOLBAR', 'false', $xml);
         }
 
         $allowed_apps = $this->allowedApps($curso, $safe_exam, $usuario);
 
         $xml_allowed_apps = '';
         foreach ($allowed_apps as $app) {
-            $xml_fragment = file_get_contents($ruta . "/allowed_app_template.xml");
-            $xml_fragment = Str::replace("SAFE_EXAM_APP_TITLE", $app->title, $xml_fragment);
-            $xml_fragment = Str::replace("SAFE_EXAM_APP_EXECUTABLE", $app->executable, $xml_fragment);
-            $xml_fragment = Str::replace("SAFE_EXAM_APP_PATH", $app->path, $xml_fragment);
-            $xml_fragment = Str::replace("SAFE_EXAM_APP_ICON", $app->show_icon ? 'true' : 'false', $xml_fragment);
-            $xml_fragment = Str::replace("SAFE_EXAM_APP_FORCE_CLOSE", $app->force_close ? 'true' : 'false', $xml_fragment);
-            $xml_fragment = Str::replace("SAFE_EXAM_APP_IDENTIFIER", $app->identifier, $xml_fragment);
-            $xml_fragment = Str::replace("SAFE_EXAM_APP_OS", $app->os, $xml_fragment); // 1 Windows, 0 macOS
+            $xml_fragment = file_get_contents($ruta . '/allowed_app_template.xml');
+            $xml_fragment = Str::replace('SAFE_EXAM_APP_TITLE', $app->title, $xml_fragment);
+            $xml_fragment = Str::replace('SAFE_EXAM_APP_EXECUTABLE', $app->executable, $xml_fragment);
+            $xml_fragment = Str::replace('SAFE_EXAM_APP_PATH', $app->path, $xml_fragment);
+            $xml_fragment = Str::replace('SAFE_EXAM_APP_ICON', $app->show_icon ? 'true' : 'false', $xml_fragment);
+            $xml_fragment = Str::replace('SAFE_EXAM_APP_FORCE_CLOSE', $app->force_close ? 'true' : 'false', $xml_fragment);
+            $xml_fragment = Str::replace('SAFE_EXAM_APP_IDENTIFIER', $app->identifier, $xml_fragment);
+            $xml_fragment = Str::replace('SAFE_EXAM_APP_OS', $app->os, $xml_fragment); // 1 Windows, 0 macOS
 
             $xml_allowed_apps .= $xml_fragment;
         }
-        $xml = Str::replace("SAFE_EXAM_ALLOWED_APPS", $xml_allowed_apps, $xml);
+        $xml = Str::replace('SAFE_EXAM_ALLOWED_APPS', $xml_allowed_apps, $xml);
 
         $allowed_urls = $this->allowedUrls($curso, $safe_exam, $usuario);
 
-        $domain = (string)$this->get_domain(request()->getHost());
+        $domain = (string) $this->get_domain(request()->getHost());
         $xml_allowed_urls_regex_fragments = [
             '^.*?:\/\/((((' . preg_quote($domain) . ')|(.*?\.' . preg_quote($domain) . ')))|(((' . preg_quote($domain) . ')|(.*?\.' . preg_quote($domain) . '))\/.*?))(()|(\?.*?))$',
         ];
         foreach ($allowed_urls as $url) {
             if (!$url->disabled) {
 
-                $protocol = parse_url((string)$url->url, PHP_URL_SCHEME);
-                $host = parse_url((string)$url->url, PHP_URL_HOST);
-                $path = parse_url((string)$url->url, PHP_URL_PATH);
+                $protocol = parse_url((string) $url->url, PHP_URL_SCHEME);
+                $host = parse_url((string) $url->url, PHP_URL_HOST);
+                $path = parse_url((string) $url->url, PHP_URL_PATH);
 
                 $path = Str::replaceStart('/', '', $path);
                 $path = Str::replaceEnd('/*', '', $path);
@@ -155,16 +156,16 @@ class SafeExamController extends Controller
                 if (!empty($protocol) && !Str::startsWith($protocol, 'http') && $host == '*') {
                     // app://*
                     $regex_template = '^PROTOCOL:\/\/((((.*?)|(.*?\..*?)))|(((.*?)|(.*?\..*?))\/.*?))(()|(\?.*?))$';
-                    $regex_template = Str::replace("PROTOCOL", $protocol, $regex_template);
-                } else if (!empty($host) && !empty($path)) {
+                    $regex_template = Str::replace('PROTOCOL', $protocol, $regex_template);
+                } elseif (!empty($host) && !empty($path)) {
                     // https://host/path/*
                     $regex_template = '^.*?:\/\/((HOST)|(.*?\.HOST))\/((PATH.*?)|(PATH.*?))(()|(\?.*?))$';
-                    $regex_template = Str::replace("HOST", preg_quote($host), $regex_template);
-                    $regex_template = Str::replace("PATH", preg_quote($path), $regex_template);
-                } else if (!empty($host)) {
+                    $regex_template = Str::replace('HOST', preg_quote($host), $regex_template);
+                    $regex_template = Str::replace('PATH', preg_quote($path), $regex_template);
+                } elseif (!empty($host)) {
                     // https://host/*
                     $regex_template = '^.*?:\/\/((((HOST)|(.*?\.HOST)))|(((HOST)|(.*?\.HOST))\/.*?))(()|(\?.*?))$';
-                    $regex_template = Str::replace("HOST", preg_quote($host), $regex_template);
+                    $regex_template = Str::replace('HOST', preg_quote($host), $regex_template);
                 } else {
                     continue;
                 }
@@ -173,19 +174,19 @@ class SafeExamController extends Controller
         }
         // Un solo string con los regex unidos por ';', como hace la herramienta de configuración del SEB
         $xml_whitelist_regex = implode(';', $xml_allowed_urls_regex_fragments);
-        $xml = Str::replace("SAFE_EXAM_WHITELIST_REGEX", $xml_whitelist_regex, $xml);
+        $xml = Str::replace('SAFE_EXAM_WHITELIST_REGEX', $xml_whitelist_regex, $xml);
 
         $xml_allowed_urls = '';
         foreach ($allowed_urls as $url) {
             if (!$url->disabled) {
-                $xml_fragment = file_get_contents($ruta . "/allowed_url_filter_template.xml");
+                $xml_fragment = file_get_contents($ruta . '/allowed_url_filter_template.xml');
 
-                $xml_fragment = Str::replace("SAFE_EXAM_URL", $url->url, $xml_fragment);
+                $xml_fragment = Str::replace('SAFE_EXAM_URL', $url->url, $xml_fragment);
 
                 $xml_allowed_urls .= $xml_fragment;
             }
         }
-        $xml = Str::replace("SAFE_EXAM_ALLOWED_URLS", $xml_allowed_urls, $xml);
+        $xml = Str::replace('SAFE_EXAM_ALLOWED_URLS', $xml_allowed_urls, $xml);
 
         return response()->streamDownload(function () use ($xml) {
             echo $xml;
@@ -290,8 +291,9 @@ class SafeExamController extends Controller
 
     public function get_domain($host)
     {
-        $ruta = Storage::disk('seb')->path("/");
+        $ruta = Storage::disk('seb')->path('/');
         $publicSuffixList = Rules::fromPath($ruta . '/public_suffix_list.dat.txt');
+
         return $publicSuffixList->resolve($host)->registrableDomain()->toString();
     }
 

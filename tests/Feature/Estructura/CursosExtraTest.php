@@ -2,9 +2,15 @@
 
 namespace Tests\Feature\Estructura;
 
+use App\Http\Controllers\CursoController;
+use App\Jobs\ImportCurso;
+use App\Models\Category;
 use App\Models\Curso;
-use App\Models\User;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Queue;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Override;
 use Tests\TestCase;
 
@@ -13,13 +19,13 @@ class CursosExtraTest extends TestCase
     use DatabaseTransactions;
 
     #[Override]
-    public function setUp(): void
+    protected function setUp(): void
     {
         parent::setUp();
         parent::crearUsuarios();
     }
 
-    public function testMatricular()
+    public function test_matricular()
     {
         // Auth
         $this->actingAs($this->alumno);
@@ -35,7 +41,7 @@ class CursosExtraTest extends TestCase
         $this->assertDatabaseHas('curso_user', ['curso_id' => $curso->id, 'user_id' => $user->id]);
     }
 
-    public function testNotAlumnoProfesorTutorNotMatricular()
+    public function test_not_alumno_profesor_tutor_not_matricular()
     {
         // Auth
         $this->actingAs($this->admin);
@@ -51,7 +57,7 @@ class CursosExtraTest extends TestCase
         $response->assertForbidden();
     }
 
-    public function testNotAuthNotMatricular()
+    public function test_not_auth_not_matricular()
     {
         // Auth
         // Given
@@ -65,7 +71,7 @@ class CursosExtraTest extends TestCase
         $response->assertRedirect(route('login'));
     }
 
-    public function testCursoActual()
+    public function test_curso_actual()
     {
         // Auth
         $this->actingAs($this->alumno);
@@ -81,7 +87,7 @@ class CursosExtraTest extends TestCase
         $response->assertRedirect();
     }
 
-    public function testNotAlumnoProfesorTutorNotCursoActual()
+    public function test_not_alumno_profesor_tutor_not_curso_actual()
     {
         // Auth
         $this->actingAs($this->admin);
@@ -97,7 +103,7 @@ class CursosExtraTest extends TestCase
         $response->assertForbidden();
     }
 
-    public function testNotAuthNotCursoActual()
+    public function test_not_auth_not_curso_actual()
     {
         // Auth
         // Given
@@ -111,7 +117,7 @@ class CursosExtraTest extends TestCase
         $response->assertRedirect(route('login'));
     }
 
-    public function testReset()
+    public function test_reset()
     {
         // Auth
         $this->actingAs($this->admin);
@@ -126,7 +132,7 @@ class CursosExtraTest extends TestCase
         $response->assertRedirect();
     }
 
-    public function testNotAdminNotReset()
+    public function test_not_admin_not_reset()
     {
         // Auth
         $this->actingAs($this->not_admin);
@@ -141,7 +147,7 @@ class CursosExtraTest extends TestCase
         $response->assertForbidden();
     }
 
-    public function testNotAuthNotReset()
+    public function test_not_auth_not_reset()
     {
         // Auth
         // Given
@@ -154,7 +160,7 @@ class CursosExtraTest extends TestCase
         $response->assertRedirect(route('login'));
     }
 
-    public function testLimpiarCache()
+    public function test_limpiar_cache()
     {
         // Auth
         $this->actingAs($this->not_profesor);  // alumno+admin+tutor: passes role:admin (controller) and role:profesor|tutor (route)
@@ -169,7 +175,7 @@ class CursosExtraTest extends TestCase
         $response->assertRedirect();
     }
 
-    public function testNotProfesorTutorNotLimpiarCache()
+    public function test_not_profesor_tutor_not_limpiar_cache()
     {
         // Auth
         $this->actingAs($this->not_profesor_tutor);  // admin+alumno: passes role:admin but fails role:profesor|tutor
@@ -184,7 +190,7 @@ class CursosExtraTest extends TestCase
         $response->assertForbidden();
     }
 
-    public function testNotAuthNotLimpiarCache()
+    public function test_not_auth_not_limpiar_cache()
     {
         // Auth
         // Given
@@ -197,7 +203,7 @@ class CursosExtraTest extends TestCase
         $response->assertRedirect(route('login'));
     }
 
-    public function testToggleMatriculaAbierta()
+    public function test_toggle_matricula_abierta()
     {
         // Auth
         $this->actingAs($this->admin);
@@ -211,10 +217,10 @@ class CursosExtraTest extends TestCase
         // Then
         $response->assertRedirect();
         $curso->refresh();
-        $this->assertTrue((bool)$curso->matricula_abierta);
+        $this->assertTrue((bool) $curso->matricula_abierta);
     }
 
-    public function testNotAdminNotToggleMatriculaAbierta()
+    public function test_not_admin_not_toggle_matricula_abierta()
     {
         // Auth
         $this->actingAs($this->not_admin);
@@ -229,7 +235,7 @@ class CursosExtraTest extends TestCase
         $response->assertForbidden();
     }
 
-    public function testNotAuthNotToggleMatriculaAbierta()
+    public function test_not_auth_not_toggle_matricula_abierta()
     {
         // Given
         $curso = Curso::factory()->create();
@@ -241,7 +247,7 @@ class CursosExtraTest extends TestCase
         $response->assertRedirect(route('login'));
     }
 
-    public function testExport()
+    public function test_export()
     {
         $this->actingAs($this->admin);
 
@@ -254,7 +260,7 @@ class CursosExtraTest extends TestCase
         $response->assertSuccessful();
     }
 
-    public function testNotAdminNotExport()
+    public function test_not_admin_not_export()
     {
         $this->actingAs($this->not_admin);
         $curso = Curso::factory()->create();
@@ -263,40 +269,40 @@ class CursosExtraTest extends TestCase
         $response->assertForbidden();
     }
 
-    public function testZipDirectoryWithSubdirs()
+    public function test_zip_directory_with_subdirs()
     {
         // Test the zipDirectoryWithSubdirs method directly
-        $controller = new \App\Http\Controllers\CursoController();
+        $controller = new CursoController;
 
-        $directorio = '/' . \Illuminate\Support\Str::uuid() . '/';
-        \Illuminate\Support\Facades\Storage::disk('temp')->makeDirectory($directorio);
-        \Illuminate\Support\Facades\Storage::disk('temp')->put($directorio . '/test.json', '{"test":1}');
+        $directorio = '/' . Str::uuid() . '/';
+        Storage::disk('temp')->makeDirectory($directorio);
+        Storage::disk('temp')->put($directorio . '/test.json', '{"test":1}');
 
-        $zipName = \Illuminate\Support\Str::uuid() . '.zip';
+        $zipName = Str::uuid() . '.zip';
         $result = $controller->zipDirectoryWithSubdirs($zipName, $directorio);
 
         $this->assertNotNull($result);
 
         // Cleanup
-        \Illuminate\Support\Facades\Storage::disk('temp')->deleteDirectory($directorio);
+        Storage::disk('temp')->deleteDirectory($directorio);
     }
 
-    public function testImport()
+    public function test_import()
     {
         $this->actingAs($this->admin);
 
-        \Illuminate\Support\Facades\Queue::fake();
+        Queue::fake();
 
-        $category = \App\Models\Category::factory()->create();
+        $category = Category::factory()->create();
 
         // Create a minimal valid ZIP file
         $zipPath = sys_get_temp_dir() . '/test-import.zip';
-        $zip = new \ZipArchive();
+        $zip = new \ZipArchive;
         $zip->open($zipPath, \ZipArchive::CREATE);
         $zip->addFromString('curso.json', json_encode(['name' => 'Test']));
         $zip->close();
 
-        $file = new \Illuminate\Http\UploadedFile($zipPath, 'test-import.zip', 'application/zip', null, true);
+        $file = new UploadedFile($zipPath, 'test-import.zip', 'application/zip', null, true);
 
         $response = $this->post(route('cursos.import'), [
             'file' => $file,
@@ -304,7 +310,7 @@ class CursosExtraTest extends TestCase
         ]);
 
         $response->assertRedirect(route('cursos.index'));
-        \Illuminate\Support\Facades\Queue::assertPushed(\App\Jobs\ImportCurso::class);
+        Queue::assertPushed(ImportCurso::class);
 
         @unlink($zipPath);
     }

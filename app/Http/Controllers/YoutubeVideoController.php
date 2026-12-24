@@ -13,8 +13,8 @@ use Illuminate\Support\Str;
 
 class YoutubeVideoController extends Controller
 {
-    use PaginarUltima;
     use FiltroCurso;
+    use PaginarUltima;
 
     public function __construct()
     {
@@ -112,6 +112,7 @@ class YoutubeVideoController extends Controller
         if ($request->boolean('volver_preview')) {
             return redirect(route('actividades.preview', ['actividad' => $actividad->id]));
         }
+
         return redirect(route('youtube_videos.actividad', ['actividad' => $actividad->id]));
     }
 

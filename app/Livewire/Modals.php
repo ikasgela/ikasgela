@@ -12,7 +12,7 @@ class Modals extends Component
     public ?string $alias = null;
 
     #[Locked]
-    public string $size = "modal-lg";
+    public string $size = 'modal-lg';
 
     #[Locked]
     public array $params = [];
@@ -34,7 +34,7 @@ class Modals extends Component
         }
 
         $this->params = is_array($params) ? $params : [];
-        $this->activeModal = "modal-id-" . rand();
+        $this->activeModal = 'modal-id-' . rand();
         $this->dispatch('showBootstrapModal');
     }
 

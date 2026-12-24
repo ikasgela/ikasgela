@@ -15,7 +15,7 @@ trait FiltroCurso
 
         if (request('curso_id') >= -1) {
             session(['filtrar_curso_actual' => request('curso_id')]);
-        } else if (empty(session('filtrar_curso_actual'))) {
+        } elseif (empty(session('filtrar_curso_actual'))) {
             session(['filtrar_curso_actual' => Auth::user()->curso_actual()?->id]);
         }
 

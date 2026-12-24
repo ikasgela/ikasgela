@@ -18,9 +18,10 @@ class T7_AdminCRUDTest extends DuskTestCase
     use BrowserUiHelpers;
 
     private static ?int $orgId = null;
+
     private static ?int $userId = null;
 
-    public function testLogin(): void
+    public function test_login(): void
     {
         $this->browse(function (Browser $browser) {
             $this->loginAs($browser, 'admin@ikasgela.com', '12345Abcde', 'admin.index');
@@ -31,7 +32,7 @@ class T7_AdminCRUDTest extends DuskTestCase
     // Organizaciones
     // -------------------------------------------------------------------------
 
-    public function testCrearOrganizacion(): void
+    public function test_crear_organizacion(): void
     {
         $this->browse(function (Browser $browser) {
             // Visitar el índice primero para que retornar() tenga historial correcto
@@ -53,7 +54,7 @@ class T7_AdminCRUDTest extends DuskTestCase
         static::$orgId = Organization::where('name', 'Org Dusk Test')->value('id');
     }
 
-    public function testEditarOrganizacion(): void
+    public function test_editar_organizacion(): void
     {
         $this->assertNotNull(static::$orgId, 'No se creó la organización en el test anterior');
         $org = Organization::findOrFail(static::$orgId);
@@ -74,7 +75,7 @@ class T7_AdminCRUDTest extends DuskTestCase
         });
     }
 
-    public function testEliminarOrganizacion(): void
+    public function test_eliminar_organizacion(): void
     {
         $this->assertNotNull(static::$orgId, 'No se creó la organización en el test anterior');
         $org = Organization::findOrFail(static::$orgId);
@@ -103,7 +104,7 @@ class T7_AdminCRUDTest extends DuskTestCase
     // Usuarios
     // -------------------------------------------------------------------------
 
-    public function testCrearUsuario(): void
+    public function test_crear_usuario(): void
     {
         $this->browse(function (Browser $browser) {
             // Visitar el índice primero para que retornar() tenga historial correcto
@@ -128,7 +129,7 @@ class T7_AdminCRUDTest extends DuskTestCase
         static::$userId = User::where('email', 'alumno.dusk@test.com')->value('id');
     }
 
-    public function testEditarUsuario(): void
+    public function test_editar_usuario(): void
     {
         $this->assertNotNull(static::$userId, 'No se creó el usuario en el test anterior');
         $user = User::findOrFail(static::$userId);
@@ -149,7 +150,7 @@ class T7_AdminCRUDTest extends DuskTestCase
         });
     }
 
-    public function testEliminarUsuario(): void
+    public function test_eliminar_usuario(): void
     {
         $this->assertNotNull(static::$userId, 'No se creó el usuario en el test anterior');
         $user = User::findOrFail(static::$userId);
@@ -175,7 +176,7 @@ class T7_AdminCRUDTest extends DuskTestCase
         static::$userId = null;
     }
 
-    public function testLogout(): void
+    public function test_logout(): void
     {
         $this->browse(function (Browser $browser) {
             $this->logoutToPortada($browser);

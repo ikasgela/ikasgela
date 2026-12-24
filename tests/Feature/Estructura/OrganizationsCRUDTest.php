@@ -2,9 +2,9 @@
 
 namespace Tests\Feature\Estructura;
 
-use Override;
 use App\Models\Organization;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Override;
 use Tests\TestCase;
 
 class OrganizationsCRUDTest extends TestCase
@@ -12,17 +12,17 @@ class OrganizationsCRUDTest extends TestCase
     use DatabaseTransactions;
 
     private $required = [
-        'name', 'seats'
+        'name', 'seats',
     ];
 
     #[Override]
-    public function setUp(): void
+    protected function setUp(): void
     {
         parent::setUp();
         parent::crearUsuarios();
     }
 
-    public function testIndex()
+    public function test_index()
     {
         // Auth
         $this->actingAs($this->admin);
@@ -37,7 +37,7 @@ class OrganizationsCRUDTest extends TestCase
         $response->assertSuccessful()->assertSee($organization->name);
     }
 
-    public function testNotAdminNotIndex()
+    public function test_not_admin_not_index()
     {
         // Auth
         $this->actingAs($this->not_admin);
@@ -50,7 +50,7 @@ class OrganizationsCRUDTest extends TestCase
         $response->assertForbidden();
     }
 
-    public function testNotAuthNotIndex()
+    public function test_not_auth_not_index()
     {
         // Auth
         // Given
@@ -61,7 +61,7 @@ class OrganizationsCRUDTest extends TestCase
         $response->assertRedirect(route('login'));
     }
 
-    public function testCreate()
+    public function test_create()
     {
         // Auth
         $this->actingAs($this->admin);
@@ -74,7 +74,7 @@ class OrganizationsCRUDTest extends TestCase
         $response->assertSuccessful()->assertSeeInOrder([__('New organization'), __('Save')]);
     }
 
-    public function testNotAdminNotCreate()
+    public function test_not_admin_not_create()
     {
         // Auth
         $this->actingAs($this->not_admin);
@@ -87,7 +87,7 @@ class OrganizationsCRUDTest extends TestCase
         $response->assertForbidden();
     }
 
-    public function testNotAuthNotCreate()
+    public function test_not_auth_not_create()
     {
         // Auth
         // Given
@@ -98,7 +98,7 @@ class OrganizationsCRUDTest extends TestCase
         $response->assertRedirect(route('login'));
     }
 
-    public function testStore()
+    public function test_store()
     {
         // Auth
         $this->actingAs($this->admin);
@@ -114,7 +114,7 @@ class OrganizationsCRUDTest extends TestCase
         $this->assertEquals($total + 1, Organization::all()->count());
     }
 
-    public function testNotAdminNotStore()
+    public function test_not_admin_not_store()
     {
         // Auth
         $this->actingAs($this->not_admin);
@@ -129,7 +129,7 @@ class OrganizationsCRUDTest extends TestCase
         $response->assertForbidden();
     }
 
-    public function testNotAuthNotStore()
+    public function test_not_auth_not_store()
     {
         // Auth
         // Given
@@ -142,7 +142,7 @@ class OrganizationsCRUDTest extends TestCase
         $response->assertRedirect(route('login'));
     }
 
-    public function testStoreUntestedRequiredFields()
+    public function test_store_untested_required_fields()
     {
         // Auth
         $this->actingAs($this->admin);
@@ -150,7 +150,7 @@ class OrganizationsCRUDTest extends TestCase
         // Given
         $total = Organization::all()->count();
 
-        $empty = new Organization();
+        $empty = new Organization;
         foreach ($this->required as $field) {
             $empty->$field = '0';
         }
@@ -177,14 +177,14 @@ class OrganizationsCRUDTest extends TestCase
         $response->assertSessionHasErrors($field);
     }
 
-    public function testStoreTestingNotRequiredFields()
+    public function test_store_testing_not_required_fields()
     {
         foreach ($this->required as $field) {
             $this->storeRequires($field);
         }
     }
 
-    public function testShow()
+    public function test_show()
     {
         // Auth
         $this->actingAs($this->admin);
@@ -199,7 +199,7 @@ class OrganizationsCRUDTest extends TestCase
         $response->assertStatus(404);
     }
 
-    public function testNotAdminNotShow()
+    public function test_not_admin_not_show()
     {
         // Auth
         $this->actingAs($this->not_admin);
@@ -214,7 +214,7 @@ class OrganizationsCRUDTest extends TestCase
         $response->assertForbidden();
     }
 
-    public function testNotAuthNotShow()
+    public function test_not_auth_not_show()
     {
         // Given
         $organization = Organization::factory()->create();
@@ -226,7 +226,7 @@ class OrganizationsCRUDTest extends TestCase
         $response->assertRedirect(route('login'));
     }
 
-    public function testEdit()
+    public function test_edit()
     {
         // Auth
         $this->actingAs($this->admin);
@@ -241,7 +241,7 @@ class OrganizationsCRUDTest extends TestCase
         $response->assertSuccessful()->assertSeeInOrder([$organization->name, __('Save')]);
     }
 
-    public function testNotAdminNotEdit()
+    public function test_not_admin_not_edit()
     {
         // Auth
         $this->actingAs($this->not_admin);
@@ -256,7 +256,7 @@ class OrganizationsCRUDTest extends TestCase
         $response->assertForbidden();
     }
 
-    public function testNotAuthNotEdit()
+    public function test_not_auth_not_edit()
     {
         // Auth
         // Given
@@ -269,14 +269,14 @@ class OrganizationsCRUDTest extends TestCase
         $response->assertRedirect(route('login'));
     }
 
-    public function testUpdate()
+    public function test_update()
     {
         // Auth
         $this->actingAs($this->admin);
 
         // Given
         $organization = Organization::factory()->create();
-        $organization->name = "Updated";
+        $organization->name = 'Updated';
 
         // When
         $this->put(route('organizations.update', $organization), $organization->toArray());
@@ -285,14 +285,14 @@ class OrganizationsCRUDTest extends TestCase
         $this->assertDatabaseHas('organizations', ['id' => $organization->id, 'name' => $organization->name]);
     }
 
-    public function testNotAdminNotUpdate()
+    public function test_not_admin_not_update()
     {
         // Auth
         $this->actingAs($this->not_admin);
 
         // Given
         $organization = Organization::factory()->create();
-        $organization->name = "Updated";
+        $organization->name = 'Updated';
 
         // When
         $response = $this->put(route('organizations.update', $organization), $organization->toArray());
@@ -301,12 +301,12 @@ class OrganizationsCRUDTest extends TestCase
         $response->assertForbidden();
     }
 
-    public function testNotAuthNotUpdate()
+    public function test_not_auth_not_update()
     {
         // Auth
         // Given
         $organization = Organization::factory()->create();
-        $organization->name = "Updated";
+        $organization->name = 'Updated';
 
         // When
         $response = $this->put(route('organizations.update', $organization), $organization->toArray());
@@ -315,14 +315,14 @@ class OrganizationsCRUDTest extends TestCase
         $response->assertRedirect(route('login'));
     }
 
-    public function testUpdateUntestedRequiredFields()
+    public function test_update_untested_required_fields()
     {
         // Auth
         $this->actingAs($this->admin);
 
         // Given
         $organization = Organization::factory()->create();
-        $empty = new Organization();
+        $empty = new Organization;
         foreach ($this->required as $field) {
             $empty->$field = '0';
         }
@@ -350,14 +350,14 @@ class OrganizationsCRUDTest extends TestCase
         $response->assertSessionHasErrors($field);
     }
 
-    public function testUpdateTestingNotRequiredFields()
+    public function test_update_testing_not_required_fields()
     {
         foreach ($this->required as $field) {
             $this->updateRequires($field);
         }
     }
 
-    public function testDelete()
+    public function test_delete()
     {
         // Auth
         $this->actingAs($this->admin);
@@ -372,7 +372,7 @@ class OrganizationsCRUDTest extends TestCase
         $this->assertDatabaseMissing('organizations', $organization->toArray());
     }
 
-    public function testNotAdminNotDelete()
+    public function test_not_admin_not_delete()
     {
         // Auth
         $this->actingAs($this->not_admin);
@@ -387,7 +387,7 @@ class OrganizationsCRUDTest extends TestCase
         $response->assertForbidden();
     }
 
-    public function testNotAuthNotDelete()
+    public function test_not_auth_not_delete()
     {
         // Auth
         // Given
@@ -400,7 +400,7 @@ class OrganizationsCRUDTest extends TestCase
         $response->assertRedirect(route('login'));
     }
 
-    public function testToggleRegistrationOpen()
+    public function test_toggle_registration_open()
     {
         // Auth
         $this->actingAs($this->admin);
@@ -415,7 +415,7 @@ class OrganizationsCRUDTest extends TestCase
         $this->assertDatabaseHas('organizations', ['id' => $organization->id, 'registration_open' => true]);
     }
 
-    public function testNotAdminNotToggleRegistrationOpen()
+    public function test_not_admin_not_toggle_registration_open()
     {
         // Auth
         $this->actingAs($this->not_admin);
@@ -430,7 +430,7 @@ class OrganizationsCRUDTest extends TestCase
         $response->assertForbidden();
     }
 
-    public function testNotAuthNotToggleRegistrationOpen()
+    public function test_not_auth_not_toggle_registration_open()
     {
         // Auth
         // Given

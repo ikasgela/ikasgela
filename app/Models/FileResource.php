@@ -10,16 +10,15 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
-
 /**
  * @mixin IdeHelperFileResource
  */
 class FileResource extends Model
 {
+    use Cachable;
+    use Cloneable;
     use HasFactory;
     use PivoteRecurso;
-    use Cloneable;
-    use Cachable;
 
     protected $cloneable_relations = ['files'];
 
@@ -55,7 +54,7 @@ class FileResource extends Model
     {
         $clon = $this->duplicate();
         if (is_null($curso_destino)) {
-            $clon->titulo = $clon->titulo . " (" . __("Copy") . ')';
+            $clon->titulo = $clon->titulo . ' (' . __('Copy') . ')';
         } else {
             $clon->curso_id = $curso_destino->id;
         }
@@ -65,7 +64,7 @@ class FileResource extends Model
         if (!is_null($curso_destino)) {
             foreach ($clon->files as $file) {
                 $old_path = $file->path;
-                $filename = basename((string)$old_path);
+                $filename = basename((string) $old_path);
                 $new_path = Str::uuid() . '/' . $filename;
 
                 Storage::disk('s3')->copy('documents/' . $old_path, 'documents/' . $new_path);
@@ -74,6 +73,7 @@ class FileResource extends Model
                 $file->save();
             }
         }
+
         return $clon;
     }
 }

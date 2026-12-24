@@ -2,13 +2,12 @@
 
 namespace Tests\Feature\Estructura;
 
-use Override;
 use App\Models\Actividad;
-use App\Models\Curso;
 use App\Models\Cuestionario;
+use App\Models\Curso;
 use App\Models\FileResource;
-use App\Models\FlashDeck;
 use App\Models\FileUpload;
+use App\Models\FlashDeck;
 use App\Models\IntellijProject;
 use App\Models\LinkCollection;
 use App\Models\MarkdownText;
@@ -17,6 +16,7 @@ use App\Models\Selector;
 use App\Models\TestResult;
 use App\Models\YoutubeVideo;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Override;
 use Tests\TestCase;
 
 class ActividadesExtraTest extends TestCase
@@ -24,7 +24,7 @@ class ActividadesExtraTest extends TestCase
     use DatabaseTransactions;
 
     #[Override]
-    public function setUp(): void
+    protected function setUp(): void
     {
         parent::setUp();
         parent::crearUsuarios();
@@ -32,7 +32,7 @@ class ActividadesExtraTest extends TestCase
 
     // --- plantillas (route group + controller middleware: role:profesor|admin) ---
 
-    public function testPlantillas()
+    public function test_plantillas()
     {
         // Auth - profesor o admin
         $this->actingAs($this->admin);
@@ -48,7 +48,7 @@ class ActividadesExtraTest extends TestCase
         $response->assertSuccessful();
     }
 
-    public function testProfesorNotPlantillas()
+    public function test_profesor_not_plantillas()
     {
         // Auth - not_admin (alumno+profesor+tutor) es profesor: puede
         $this->actingAs($this->not_admin);
@@ -64,7 +64,7 @@ class ActividadesExtraTest extends TestCase
         $response->assertSuccessful();
     }
 
-    public function testNotAuthNotPlantillas()
+    public function test_not_auth_not_plantillas()
     {
         // When
         $response = $this->get(route('actividades.plantillas'));
@@ -75,7 +75,7 @@ class ActividadesExtraTest extends TestCase
 
     // --- preview (exception in __construct: no role:admin, only role:alumno|profesor) ---
 
-    public function testPreview()
+    public function test_preview()
     {
         // Auth - profesor can access preview (excluded from admin-only constraint)
         $this->actingAs($this->profesor);
@@ -90,7 +90,7 @@ class ActividadesExtraTest extends TestCase
         $response->assertSuccessful();
     }
 
-    public function testAlumnoNotPlantillaNotPreview()
+    public function test_alumno_not_plantilla_not_preview()
     {
         // Auth
         $this->actingAs($this->alumno);
@@ -105,7 +105,7 @@ class ActividadesExtraTest extends TestCase
         $response->assertNotFound();
     }
 
-    public function testAlumnoWithTareaPreview()
+    public function test_alumno_with_tarea_preview()
     {
         // Auth
         $this->actingAs($this->alumno);
@@ -121,7 +121,7 @@ class ActividadesExtraTest extends TestCase
         $response->assertSuccessful();
     }
 
-    public function testNotAuthNotPreview()
+    public function test_not_auth_not_preview()
     {
         // Given
         $actividad = Actividad::factory()->create();
@@ -135,7 +135,7 @@ class ActividadesExtraTest extends TestCase
 
     // --- reordenar (profesor|admin: route group + controller middleware) ---
 
-    public function testReordenar()
+    public function test_reordenar()
     {
         // Auth
         $this->actingAs($this->admin);
@@ -155,7 +155,7 @@ class ActividadesExtraTest extends TestCase
         $this->assertDatabaseHas('actividades', ['id' => $a2->id, 'orden' => 1]);
     }
 
-    public function testNotAdminNotReordenar()
+    public function test_not_admin_not_reordenar()
     {
         // Auth - not_admin (alumno+profesor+tutor) es profesor: puede
         $this->actingAs($this->not_admin);
@@ -177,7 +177,7 @@ class ActividadesExtraTest extends TestCase
 
     // --- reordenar_recursos (profesor|admin: route group + controller middleware) ---
 
-    public function testReordenarRecursos()
+    public function test_reordenar_recursos()
     {
         // Auth
         $this->actingAs($this->admin);
@@ -203,7 +203,7 @@ class ActividadesExtraTest extends TestCase
         $this->assertSame($v1->id, $recursos->get(2)->id);
     }
 
-    public function testNotAdminNotReordenarRecursos()
+    public function test_not_admin_not_reordenar_recursos()
     {
         // Auth - not_admin (alumno+profesor+tutor) es profesor: puede
         $this->actingAs($this->not_admin);
@@ -225,7 +225,7 @@ class ActividadesExtraTest extends TestCase
         $response->assertRedirect();
     }
 
-    public function testReordenarRecursosNoYoutubeVideos()
+    public function test_reordenar_recursos_no_youtube_videos()
     {
         // Auth
         $this->actingAs($this->admin);
@@ -255,7 +255,7 @@ class ActividadesExtraTest extends TestCase
 
     // --- recurso_modificar_columnas (profesor|admin: route group + controller middleware) ---
 
-    public function testRecursoModificarColumnasSumar()
+    public function test_recurso_modificar_columnas_sumar()
     {
         // Auth
         $this->actingAs($this->admin);
@@ -276,7 +276,7 @@ class ActividadesExtraTest extends TestCase
         $this->assertDatabaseHas('actividad_youtube_video', ['youtube_video_id' => $video->id, 'columnas' => 7]);
     }
 
-    public function testRecursoModificarColumnasRestar()
+    public function test_recurso_modificar_columnas_restar()
     {
         // Auth
         $this->actingAs($this->admin);
@@ -297,7 +297,7 @@ class ActividadesExtraTest extends TestCase
         $this->assertDatabaseHas('actividad_youtube_video', ['youtube_video_id' => $video->id, 'columnas' => 5]);
     }
 
-    public function testNotAdminNotRecursoModificarColumnas()
+    public function test_not_admin_not_recurso_modificar_columnas()
     {
         // Auth - not_admin (alumno+profesor+tutor) es profesor: puede
         $this->actingAs($this->not_admin);
@@ -320,7 +320,7 @@ class ActividadesExtraTest extends TestCase
 
     // --- revisar (role:profesor|admin) ---
 
-    public function testRevisar()
+    public function test_revisar()
     {
         // Auth - admin required due to controller __construct middleware
         $this->actingAs($this->admin);
@@ -336,7 +336,7 @@ class ActividadesExtraTest extends TestCase
         $this->assertDatabaseMissing('actividades', ['id' => $actividad->id, 'fecha_revision' => null]);
     }
 
-    public function testNotAdminNotRevisar()
+    public function test_not_admin_not_revisar()
     {
         // Auth - not_admin (alumno+profesor+tutor) es profesor: puede
         $this->actingAs($this->not_admin);
@@ -351,7 +351,7 @@ class ActividadesExtraTest extends TestCase
         $response->assertRedirect();
     }
 
-    public function testNotAuthNotRevisar()
+    public function test_not_auth_not_revisar()
     {
         // Given
         $actividad = Actividad::factory()->create();
@@ -365,7 +365,7 @@ class ActividadesExtraTest extends TestCase
 
     // --- duplicar ---
 
-    public function testDuplicar()
+    public function test_duplicar()
     {
         // Auth
         $this->actingAs($this->admin);
@@ -382,7 +382,7 @@ class ActividadesExtraTest extends TestCase
         $this->assertSame($count + 1, Actividad::count());
     }
 
-    public function testNotAdminNotDuplicar()
+    public function test_not_admin_not_duplicar()
     {
         // Auth
         $this->actingAs($this->not_admin);
@@ -397,7 +397,7 @@ class ActividadesExtraTest extends TestCase
         $response->assertForbidden();
     }
 
-    public function testNotAuthNotDuplicar()
+    public function test_not_auth_not_duplicar()
     {
         // Given
         $actividad = Actividad::factory()->create();
@@ -411,7 +411,7 @@ class ActividadesExtraTest extends TestCase
 
     // --- duplicar_grupo (covers crear_duplicado, mover, mover_multiple private methods) ---
 
-    public function testDuplicarGrupo()
+    public function test_duplicar_grupo()
     {
         // Auth
         $this->actingAs($this->admin);
@@ -431,7 +431,7 @@ class ActividadesExtraTest extends TestCase
         $this->assertSame($count + 1, Actividad::count());
     }
 
-    public function testDuplicarGrupoMove()
+    public function test_duplicar_grupo_move()
     {
         // Auth
         $this->actingAs($this->admin);
@@ -451,7 +451,7 @@ class ActividadesExtraTest extends TestCase
         $response->assertRedirect();
     }
 
-    public function testNotAdminNotDuplicarGrupo()
+    public function test_not_admin_not_duplicar_grupo()
     {
         // Auth
         $this->actingAs($this->not_admin);
@@ -471,7 +471,7 @@ class ActividadesExtraTest extends TestCase
 
     // --- export ---
 
-    public function testExport()
+    public function test_export()
     {
         // Auth
         $this->actingAs($this->admin);
@@ -487,7 +487,7 @@ class ActividadesExtraTest extends TestCase
         $response->assertSuccessful();
     }
 
-    public function testNotAdminNotExport()
+    public function test_not_admin_not_export()
     {
         // Auth
         $this->actingAs($this->not_admin);
@@ -501,7 +501,7 @@ class ActividadesExtraTest extends TestCase
 
     // --- ampliar_plazo_todas (requires role:profesor|tutor AND role:admin → use not_profesor = alumno+admin+tutor) ---
 
-    public function testAmpliarPlazoTodas()
+    public function test_ampliar_plazo_todas()
     {
         // Auth - needs admin (controller __construct) AND profesor|tutor (route group)
         // not_profesor = alumno+admin+tutor: has both admin and tutor
@@ -517,7 +517,7 @@ class ActividadesExtraTest extends TestCase
         $response->assertRedirect();
     }
 
-    public function testNotProfesorTutorNotAmpliarPlazoTodas()
+    public function test_not_profesor_tutor_not_ampliar_plazo_todas()
     {
         // Auth - alumno has neither prof|tutor nor admin
         $this->actingAs($this->alumno);
@@ -532,7 +532,7 @@ class ActividadesExtraTest extends TestCase
         $response->assertForbidden();
     }
 
-    public function testNotAuthNotAmpliarPlazoTodas()
+    public function test_not_auth_not_ampliar_plazo_todas()
     {
         // Given
         $curso = Curso::factory()->create();
@@ -546,7 +546,7 @@ class ActividadesExtraTest extends TestCase
 
     // --- duplicar_grupo with mm action (covers mover_multiple private method) ---
 
-    public function testDuplicarGrupoMoverMultiple()
+    public function test_duplicar_grupo_mover_multiple()
     {
         $this->actingAs($this->admin);
 
@@ -570,7 +570,7 @@ class ActividadesExtraTest extends TestCase
         $response->assertRedirect();
     }
 
-    public function testDuplicarGrupoMoverMultipleSubir()
+    public function test_duplicar_grupo_mover_multiple_subir()
     {
         $this->actingAs($this->admin);
 
@@ -593,7 +593,7 @@ class ActividadesExtraTest extends TestCase
         $response->assertRedirect();
     }
 
-    public function testDuplicarGrupoMoverMultipleConUnidadFiltro()
+    public function test_duplicar_grupo_mover_multiple_con_unidad_filtro()
     {
         $this->actingAs($this->admin);
 
@@ -619,14 +619,14 @@ class ActividadesExtraTest extends TestCase
 
     // --- Actividad model method tests ---
 
-    public function testIsExpiredConAutoAvance()
+    public function test_is_expired_con_auto_avance()
     {
         $actividad = Actividad::factory()->create(['auto_avance' => true]);
 
         $this->assertFalse($actividad->is_expired);
     }
 
-    public function testEnvioPermitidoConIntellijProjectSinFork()
+    public function test_envio_permitido_con_intellij_project_sin_fork()
     {
         $actividad = Actividad::factory()->create();
         $project = IntellijProject::factory()->create();
@@ -641,7 +641,7 @@ class ActividadesExtraTest extends TestCase
         $this->assertFalse($actividad->envioPermitido());
     }
 
-    public function testEnvioPermitidoConCuestionarioSinResponder()
+    public function test_envio_permitido_con_cuestionario_sin_responder()
     {
         $actividad = Actividad::factory()->create();
         $cuestionario = Cuestionario::factory()->create(['respondido' => false]);
@@ -655,7 +655,7 @@ class ActividadesExtraTest extends TestCase
         $this->assertFalse($actividad->envioPermitido());
     }
 
-    public function testEnvioPermitidoConFileUploadSinArchivos()
+    public function test_envio_permitido_con_file_upload_sin_archivos()
     {
         $actividad = Actividad::factory()->create();
         $file_upload = FileUpload::factory()->create();
@@ -674,7 +674,7 @@ class ActividadesExtraTest extends TestCase
         return array_merge(['orden' => 0, 'titulo_visible' => true, 'descripcion_visible' => true, 'columnas' => 1], $extra);
     }
 
-    public function testDuplicarRecursosConsumiblesConAleatorios()
+    public function test_duplicar_recursos_consumibles_con_aleatorios()
     {
         $actividad = Actividad::factory()->create();
         $project = IntellijProject::factory()->create();
@@ -686,7 +686,7 @@ class ActividadesExtraTest extends TestCase
         $this->assertCount(1, $actividad->fresh()->intellij_projects);
     }
 
-    public function testDuplicarRecursosConsumiblesConCuestionario()
+    public function test_duplicar_recursos_consumibles_con_cuestionario()
     {
         $actividad = Actividad::factory()->create();
         $cuestionario = Cuestionario::factory()->create();
@@ -699,7 +699,7 @@ class ActividadesExtraTest extends TestCase
         $this->assertNotEquals($cuestionario->id, $actividad->fresh()->cuestionarios->first()->id);
     }
 
-    public function testDuplicarRecursosConsumiblesConFileUpload()
+    public function test_duplicar_recursos_consumibles_con_file_upload()
     {
         $actividad = Actividad::factory()->create();
         $file_upload = FileUpload::factory()->create();
@@ -711,7 +711,7 @@ class ActividadesExtraTest extends TestCase
         $this->assertNotEquals($file_upload->id, $actividad->fresh()->file_uploads->first()->id);
     }
 
-    public function testDuplicarRecursosConsumiblesConRubric()
+    public function test_duplicar_recursos_consumibles_con_rubric()
     {
         $actividad = Actividad::factory()->create();
         $rubric = Rubric::factory()->create();
@@ -723,7 +723,7 @@ class ActividadesExtraTest extends TestCase
         $this->assertNotEquals($rubric->id, $actividad->fresh()->rubrics->first()->id);
     }
 
-    public function testDuplicarRecursosConsumiblesConTestResult()
+    public function test_duplicar_recursos_consumibles_con_test_result()
     {
         $actividad = Actividad::factory()->create();
         $test_result = TestResult::factory()->create();
@@ -735,7 +735,7 @@ class ActividadesExtraTest extends TestCase
         $this->assertNotEquals($test_result->id, $actividad->fresh()->test_results->first()->id);
     }
 
-    public function testDuplicarRecursosConCursoNull()
+    public function test_duplicar_recursos_con_curso_null()
     {
         $actividad = Actividad::factory()->create();
         $pivot = $this->pivotData();
@@ -780,4 +780,3 @@ class ActividadesExtraTest extends TestCase
         $this->assertCount(1, $fresh->flash_decks);
     }
 }
-

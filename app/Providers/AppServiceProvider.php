@@ -34,13 +34,13 @@ class AppServiceProvider extends ServiceProvider
         URL::forceScheme('https');
 
         if (config('app.env', 'local') !== 'production') {
-            $this->app->singleton(fn(): Generator => Factory::create('es_ES'));
+            $this->app->singleton(fn (): Generator => Factory::create('es_ES'));
         }
 
         if (!App::runningInConsole()) {
             $subdomain = subdominio();
             $organization = Cache::tags('organization_' . $subdomain)
-                ->remember('organization', config('ikasgela.eloquent_cache_time'), fn() => Organization::where('slug', $subdomain)->first());
+                ->remember('organization', config('ikasgela.eloquent_cache_time'), fn () => Organization::where('slug', $subdomain)->first());
             View::share('current_organization', $organization);
         }
 

@@ -25,7 +25,7 @@ trait FiltroUsuario
                     session(['filtrar_user_actual' => $user_id]);
                 }
             }
-        } else if (!empty(session('filtrar_user_actual'))) {
+        } elseif (!empty(session('filtrar_user_actual'))) {
             $candidate = User::find(session('filtrar_user_actual'));
             if ($candidate && $this->usuarioPerteneceAlCursoActual($candidate)) {
                 $user = $candidate;

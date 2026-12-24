@@ -29,7 +29,7 @@ class BorrarUsuario implements ShouldQueue
         $user = $this->user;
 
         Log::debug('Iniciando borrado de usuario...', [
-            'user' => $user->username
+            'user' => $user->username,
         ]);
 
         // Borrar el usuario de Gitea
@@ -39,7 +39,7 @@ class BorrarUsuario implements ShouldQueue
             } catch (Exception $e) {
                 Log::error('Gitea: Error al borrar el usuario.', [
                     'username' => $user->username,
-                    'exception' => $e->getMessage()
+                    'exception' => $e->getMessage(),
                 ]);
             }
         }
@@ -62,7 +62,7 @@ class BorrarUsuario implements ShouldQueue
         // UserObserver::deleted() llama a $user->clearCache() automáticamente.
 
         Log::debug('Usuario borrado.', [
-            'user' => $user->username
+            'user' => $user->username,
         ]);
     }
 }

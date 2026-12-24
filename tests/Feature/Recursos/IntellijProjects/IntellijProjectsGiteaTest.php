@@ -18,7 +18,7 @@ class IntellijProjectsGiteaTest extends TestCase
     private Curso $curso;
 
     #[Override]
-    public function setUp(): void
+    protected function setUp(): void
     {
         parent::setUp();
         parent::crearUsuarios();
@@ -50,7 +50,7 @@ class IntellijProjectsGiteaTest extends TestCase
     // copia() — lista repos del root
     // ---------------------------------------------------------------------------
 
-    public function testCopiaListsRepositoriesFromGitea(): void
+    public function test_copia_lists_repositories_from_gitea(): void
     {
         Http::fake([
             '*/api/v1/users/root' => Http::response(['id' => 1, 'login' => 'root'], 200),
@@ -67,7 +67,7 @@ class IntellijProjectsGiteaTest extends TestCase
         $this->assertEquals('test-repo', $proyectos[0]['name']);
     }
 
-    public function testCopiaPassesEmptyArrayWhenGiteaFails(): void
+    public function test_copia_passes_empty_array_when_gitea_fails(): void
     {
         Http::fake([
             '*/api/v1/users/root' => Http::response([], 500),
@@ -85,7 +85,7 @@ class IntellijProjectsGiteaTest extends TestCase
     // borrar() — elimina repo en Gitea
     // ---------------------------------------------------------------------------
 
-    public function testBorrarDeletesRepositoryOnGitea(): void
+    public function test_borrar_deletes_repository_on_gitea(): void
     {
         Http::fake([
             '*/api/v1/repositories/42' => Http::response($this->fakeRepoData(), 200),
@@ -106,7 +106,7 @@ class IntellijProjectsGiteaTest extends TestCase
         });
     }
 
-    public function testBorrarDoesNothingWhenRepoNotFoundInGitea(): void
+    public function test_borrar_does_nothing_when_repo_not_found_in_gitea(): void
     {
         Http::fake([
             '*/api/v1/repositories/99' => Http::response([], 404),
@@ -126,7 +126,7 @@ class IntellijProjectsGiteaTest extends TestCase
     // clonar() — clona un repositorio plantilla en Gitea y crea IntellijProject
     // ---------------------------------------------------------------------------
 
-    public function testClonarCreatesRepoOnGiteaAndIntellijProjectRecord(): void
+    public function test_clonar_creates_repo_on_gitea_and_intellij_project_record(): void
     {
         $clonedData = $this->fakeRepoData([
             'id' => 43,
@@ -170,7 +170,7 @@ class IntellijProjectsGiteaTest extends TestCase
         });
     }
 
-    public function testClonarHandlesConflictAndRetries(): void
+    public function test_clonar_handles_conflict_and_retries(): void
     {
         $firstCloneData = $this->fakeRepoData([
             'name' => 'test-repo-clone',
@@ -211,7 +211,7 @@ class IntellijProjectsGiteaTest extends TestCase
     // download() — descarga el ZIP del repo
     // ---------------------------------------------------------------------------
 
-    public function testDownloadStreamsZipFromGitea(): void
+    public function test_download_streams_zip_from_gitea(): void
     {
         $project = IntellijProject::factory()->create([
             'curso_id' => $this->curso->id,
@@ -232,7 +232,7 @@ class IntellijProjectsGiteaTest extends TestCase
         $response->assertHeader('Content-Disposition');
     }
 
-    public function testDownloadCuandoStreamEsNullRetornaRespuestaOk(): void
+    public function test_download_cuando_stream_es_null_retorna_respuesta_ok(): void
     {
         $project = IntellijProject::factory()->create([
             'curso_id' => $this->curso->id,
@@ -262,7 +262,7 @@ class IntellijProjectsGiteaTest extends TestCase
     // clonar() — variantes de recurso_type adicionales
     // ---------------------------------------------------------------------------
 
-    public function testClonarCreaProyectoPhpStorm(): void
+    public function test_clonar_crea_proyecto_php_storm(): void
     {
         $clonedData = $this->fakeRepoData([
             'id' => 44,
@@ -295,7 +295,7 @@ class IntellijProjectsGiteaTest extends TestCase
         $this->assertEquals('phpstorm', $nuevo->open_with);
     }
 
-    public function testClonarCreaProyectoDataGrip(): void
+    public function test_clonar_crea_proyecto_data_grip(): void
     {
         $clonedData = $this->fakeRepoData([
             'id' => 45,
@@ -328,7 +328,7 @@ class IntellijProjectsGiteaTest extends TestCase
         $this->assertEquals('datagrip', $nuevo->open_with);
     }
 
-    public function testClonarCreaProyectoGenericoIntellijProject(): void
+    public function test_clonar_crea_proyecto_generico_intellij_project(): void
     {
         $clonedData = $this->fakeRepoData([
             'id' => 46,
@@ -361,7 +361,7 @@ class IntellijProjectsGiteaTest extends TestCase
         $this->assertEquals('', $nuevo->open_with);
     }
 
-    public function testClonarCreaMarkdownText(): void
+    public function test_clonar_crea_markdown_text(): void
     {
         $clonedData = $this->fakeRepoData([
             'id' => 47,
@@ -394,7 +394,7 @@ class IntellijProjectsGiteaTest extends TestCase
         $this->assertEquals('root/md-repo', $nuevo->repositorio);
     }
 
-    public function testClonarConTipoDesconocidoNoCreaRecurso(): void
+    public function test_clonar_con_tipo_desconocido_no_crea_recurso(): void
     {
         $clonedData = $this->fakeRepoData([
             'id' => 48,
@@ -426,7 +426,7 @@ class IntellijProjectsGiteaTest extends TestCase
         $this->assertEquals($mdCount, MarkdownText::count());
     }
 
-    public function testClonarConDestinoVacioUsaDatosDelOrigen(): void
+    public function test_clonar_con_destino_vacio_usa_datos_del_origen(): void
     {
         $clonedData = $this->fakeRepoData([
             'id' => 49,
@@ -453,7 +453,7 @@ class IntellijProjectsGiteaTest extends TestCase
         $response->assertRedirect();
     }
 
-    public function testClonarConvierteOrigenAPlantillaSiNoEsTemplate(): void
+    public function test_clonar_convierte_origen_a_plantilla_si_no_es_template(): void
     {
         $noTemplate = $this->fakeRepoData(['template' => false]);
         $clonedData = $this->fakeRepoData([

@@ -17,13 +17,15 @@ if (!function_exists('memorizar_ruta')) {
             if (!$excluir) {
                 $accion = request()->route()->getActionMethod(); // index
 
-                if ($accion == 'index')
+                if ($accion == 'index') {
                     $rutas = [];
-                else
+                } else {
                     $rutas = session('_rutas') ?? [];
+                }
 
-                if (count($rutas) == 0 || $rutas[0] != $actual) // Vacío o no es un page reload
+                if (count($rutas) == 0 || $rutas[0] != $actual) { // Vacío o no es un page reload
                     array_unshift($rutas, $actual);
+                }
 
                 if (count($rutas) > 2 && $rutas[0] == $rutas[2]) { // Después de un cancelar
                     array_shift($rutas);
@@ -78,11 +80,13 @@ if (!function_exists('memorizar_ruta')) {
         for ($i = $niveles; $i < count($rutas); $i++) {
             if (es_ruta_valida($rutas[$i])) {
                 olvidar($i);
+
                 return redirect(url($rutas[$i]));
             }
         }
 
         olvidar($niveles);
+
         return redirect(url('/'));
     }
 }

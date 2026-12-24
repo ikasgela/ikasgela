@@ -10,8 +10,9 @@ trait ClonarRepoGitea
     {
         $n = 2;
 
-        if (empty($username))
+        if (empty($username)) {
             $username = 'root';
+        }
 
         $ruta = $destino;
         $ruta_temp = $ruta;
@@ -21,7 +22,7 @@ trait ClonarRepoGitea
         do {
             $result = GiteaClient::clone($repositorio, $username, $ruta, $descripcion);
 
-            if ($result == 409) { //&& Str::contains($error_message, 'has already been taken')) {
+            if ($result == 409) { // && Str::contains($error_message, 'has already been taken')) {
                 $ruta = $ruta_temp . "-$n";
                 $n += 1;
             } else {

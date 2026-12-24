@@ -13,7 +13,7 @@ class JPlag extends Model
     use HasFactory;
 
     protected $fillable = [
-        'tarea_id', 'match_id', 'percent'
+        'tarea_id', 'match_id', 'percent',
     ];
 
     public function tarea()

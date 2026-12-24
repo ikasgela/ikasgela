@@ -2,10 +2,10 @@
 
 namespace Tests\Feature\SafeExam;
 
-use Override;
 use App\Models\Actividad;
 use App\Models\SafeExam;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Override;
 use Tests\TestCase;
 
 class SafeExamActividadTest extends TestCase
@@ -13,13 +13,13 @@ class SafeExamActividadTest extends TestCase
     use DatabaseTransactions;
 
     #[Override]
-    public function setUp(): void
+    protected function setUp(): void
     {
         parent::setUp();
         parent::crearUsuarios();
     }
 
-    public function testPreviewMuestraBotonSafeExamParaPlantilla()
+    public function test_preview_muestra_boton_safe_exam_para_plantilla()
     {
         // Auth
         $this->actingAs($this->profesor);
@@ -36,7 +36,7 @@ class SafeExamActividadTest extends TestCase
         $response->assertSee(route('safe_exam.allowed', [$actividad->safe_exam->id]));
     }
 
-    public function testPreviewNoMuestraBotonSafeExamParaNoPlantilla()
+    public function test_preview_no_muestra_boton_safe_exam_para_no_plantilla()
     {
         // Auth
         $this->actingAs($this->profesor);
@@ -53,7 +53,7 @@ class SafeExamActividadTest extends TestCase
         $this->assertDatabaseMissing('safe_exams', ['actividad_id' => $actividad->id]);
     }
 
-    public function testPreviewNoMuestraBotonSafeExamParaAlumno()
+    public function test_preview_no_muestra_boton_safe_exam_para_alumno()
     {
         // Auth
         $this->actingAs($this->alumno);
@@ -70,7 +70,7 @@ class SafeExamActividadTest extends TestCase
         $this->assertDatabaseMissing('safe_exams', ['actividad_id' => $actividad->id]);
     }
 
-    public function testAllowedActividad()
+    public function test_allowed_actividad()
     {
         // Auth
         $this->actingAs($this->admin);
@@ -89,7 +89,7 @@ class SafeExamActividadTest extends TestCase
         $response->assertSee(route('actividades.preview', [$actividad->id]), escape: false);
     }
 
-    public function testAllowedActividadProfesor()
+    public function test_allowed_actividad_profesor()
     {
         // Auth
         $this->actingAs($this->profesor);
@@ -106,7 +106,7 @@ class SafeExamActividadTest extends TestCase
         $response->assertSee($actividad->pretty_name);
     }
 
-    public function testAllowedActividadBackAPreview()
+    public function test_allowed_actividad_back_a_preview()
     {
         // Auth
         $this->actingAs($this->admin);

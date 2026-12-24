@@ -2,9 +2,9 @@
 
 namespace Tests\Feature\Estructura;
 
-use Override;
 use App\Models\Unidad;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Override;
 use Tests\TestCase;
 
 class UnidadesCRUDTest extends TestCase
@@ -12,17 +12,17 @@ class UnidadesCRUDTest extends TestCase
     use DatabaseTransactions;
 
     private $required = [
-        'nombre', 'curso_id'
+        'nombre', 'curso_id',
     ];
 
     #[Override]
-    public function setUp(): void
+    protected function setUp(): void
     {
         parent::setUp();
         parent::crearUsuarios();
     }
 
-    public function testIndex()
+    public function test_index()
     {
         // Auth
         $this->actingAs($this->admin);
@@ -38,7 +38,7 @@ class UnidadesCRUDTest extends TestCase
         $response->assertSuccessful()->assertSee($unidad->nombre);
     }
 
-    public function testNotAdminNotIndex()
+    public function test_not_admin_not_index()
     {
         // Auth
         $this->actingAs($this->not_admin);
@@ -51,7 +51,7 @@ class UnidadesCRUDTest extends TestCase
         $response->assertForbidden();
     }
 
-    public function testNotAuthNotIndex()
+    public function test_not_auth_not_index()
     {
         // Auth
         // Given
@@ -62,7 +62,7 @@ class UnidadesCRUDTest extends TestCase
         $response->assertRedirect(route('login'));
     }
 
-    public function testCreate()
+    public function test_create()
     {
         // Auth
         $this->actingAs($this->admin);
@@ -75,7 +75,7 @@ class UnidadesCRUDTest extends TestCase
         $response->assertSuccessful()->assertSeeInOrder([__('New unit'), __('Save')]);
     }
 
-    public function testNotAdminNotCreate()
+    public function test_not_admin_not_create()
     {
         // Auth
         $this->actingAs($this->not_admin);
@@ -88,7 +88,7 @@ class UnidadesCRUDTest extends TestCase
         $response->assertForbidden();
     }
 
-    public function testNotAuthNotCreate()
+    public function test_not_auth_not_create()
     {
         // Auth
         // Given
@@ -99,7 +99,7 @@ class UnidadesCRUDTest extends TestCase
         $response->assertRedirect(route('login'));
     }
 
-    public function testStore()
+    public function test_store()
     {
         // Auth
         $this->actingAs($this->admin);
@@ -115,7 +115,7 @@ class UnidadesCRUDTest extends TestCase
         $this->assertEquals($total + 1, Unidad::all()->count());
     }
 
-    public function testNotAdminNotStore()
+    public function test_not_admin_not_store()
     {
         // Auth
         $this->actingAs($this->not_admin);
@@ -130,7 +130,7 @@ class UnidadesCRUDTest extends TestCase
         $response->assertForbidden();
     }
 
-    public function testNotAuthNotStore()
+    public function test_not_auth_not_store()
     {
         // Auth
         // Given
@@ -143,7 +143,7 @@ class UnidadesCRUDTest extends TestCase
         $response->assertRedirect(route('login'));
     }
 
-    public function testStoreUntestedRequiredFields()
+    public function test_store_untested_required_fields()
     {
         // Auth
         $this->actingAs($this->admin);
@@ -151,7 +151,7 @@ class UnidadesCRUDTest extends TestCase
         // Given
         $total = Unidad::all()->count();
 
-        $empty = new Unidad();
+        $empty = new Unidad;
         foreach ($this->required as $field) {
             $empty->$field = '0';
         }
@@ -178,14 +178,14 @@ class UnidadesCRUDTest extends TestCase
         $response->assertSessionHasErrors($field);
     }
 
-    public function testStoreTestingNotRequiredFields()
+    public function test_store_testing_not_required_fields()
     {
         foreach ($this->required as $field) {
             $this->storeRequires($field);
         }
     }
 
-    public function testShow()
+    public function test_show()
     {
         // Auth
         $this->actingAs($this->admin);
@@ -200,7 +200,7 @@ class UnidadesCRUDTest extends TestCase
         $response->assertStatus(404);
     }
 
-    public function testNotAdminNotShow()
+    public function test_not_admin_not_show()
     {
         // Auth
         $this->actingAs($this->not_admin);
@@ -215,7 +215,7 @@ class UnidadesCRUDTest extends TestCase
         $response->assertForbidden();
     }
 
-    public function testNotAuthNotShow()
+    public function test_not_auth_not_show()
     {
         // Given
         $unidad = Unidad::factory()->create();
@@ -227,7 +227,7 @@ class UnidadesCRUDTest extends TestCase
         $response->assertRedirect(route('login'));
     }
 
-    public function testEdit()
+    public function test_edit()
     {
         // Auth
         $this->actingAs($this->admin);
@@ -242,7 +242,7 @@ class UnidadesCRUDTest extends TestCase
         $response->assertSuccessful()->assertSeeInOrder([$unidad->nombre, __('Save')]);
     }
 
-    public function testNotAdminNotEdit()
+    public function test_not_admin_not_edit()
     {
         // Auth
         $this->actingAs($this->not_admin);
@@ -257,7 +257,7 @@ class UnidadesCRUDTest extends TestCase
         $response->assertForbidden();
     }
 
-    public function testNotAuthNotEdit()
+    public function test_not_auth_not_edit()
     {
         // Auth
         // Given
@@ -270,14 +270,14 @@ class UnidadesCRUDTest extends TestCase
         $response->assertRedirect(route('login'));
     }
 
-    public function testUpdate()
+    public function test_update()
     {
         // Auth
         $this->actingAs($this->admin);
 
         // Given
         $unidad = Unidad::factory()->create();
-        $unidad->nombre = "Updated";
+        $unidad->nombre = 'Updated';
 
         // When
         $this->put(route('unidades.update', $unidad), $unidad->toArray());
@@ -286,14 +286,14 @@ class UnidadesCRUDTest extends TestCase
         $this->assertDatabaseHas('unidades', ['id' => $unidad->id, 'nombre' => $unidad->nombre]);
     }
 
-    public function testNotAdminNotUpdate()
+    public function test_not_admin_not_update()
     {
         // Auth
         $this->actingAs($this->not_admin);
 
         // Given
         $unidad = Unidad::factory()->create();
-        $unidad->nombre = "Updated";
+        $unidad->nombre = 'Updated';
 
         // When
         $response = $this->put(route('unidades.update', $unidad), $unidad->toArray());
@@ -302,12 +302,12 @@ class UnidadesCRUDTest extends TestCase
         $response->assertForbidden();
     }
 
-    public function testNotAuthNotUpdate()
+    public function test_not_auth_not_update()
     {
         // Auth
         // Given
         $unidad = Unidad::factory()->create();
-        $unidad->nombre = "Updated";
+        $unidad->nombre = 'Updated';
 
         // When
         $response = $this->put(route('unidades.update', $unidad), $unidad->toArray());
@@ -316,14 +316,14 @@ class UnidadesCRUDTest extends TestCase
         $response->assertRedirect(route('login'));
     }
 
-    public function testUpdateUntestedRequiredFields()
+    public function test_update_untested_required_fields()
     {
         // Auth
         $this->actingAs($this->admin);
 
         // Given
         $unidad = Unidad::factory()->create();
-        $empty = new Unidad();
+        $empty = new Unidad;
         foreach ($this->required as $field) {
             $empty->$field = '0';
         }
@@ -351,14 +351,14 @@ class UnidadesCRUDTest extends TestCase
         $response->assertSessionHasErrors($field);
     }
 
-    public function testUpdateTestingNotRequiredFields()
+    public function test_update_testing_not_required_fields()
     {
         foreach ($this->required as $field) {
             $this->updateRequires($field);
         }
     }
 
-    public function testDelete()
+    public function test_delete()
     {
         // Auth
         $this->actingAs($this->admin);
@@ -374,7 +374,7 @@ class UnidadesCRUDTest extends TestCase
         $this->assertDatabaseMissing('unidades', $unidad->toArray());
     }
 
-    public function testNotAdminNotDelete()
+    public function test_not_admin_not_delete()
     {
         // Auth
         $this->actingAs($this->not_admin);
@@ -389,7 +389,7 @@ class UnidadesCRUDTest extends TestCase
         $response->assertForbidden();
     }
 
-    public function testNotAuthNotDelete()
+    public function test_not_auth_not_delete()
     {
         // Auth
         // Given
@@ -402,7 +402,7 @@ class UnidadesCRUDTest extends TestCase
         $response->assertRedirect(route('login'));
     }
 
-    public function testReordenar()
+    public function test_reordenar()
     {
         // Auth
         $this->actingAs($this->admin);
@@ -421,7 +421,7 @@ class UnidadesCRUDTest extends TestCase
         $this->assertDatabaseHas('unidades', ['id' => $a2->id, 'orden' => $orden1]);
     }
 
-    public function testNotAdminProfesorNotReordenar()
+    public function test_not_admin_profesor_not_reordenar()
     {
         // Auth
         $this->actingAs($this->not_admin_profesor);
@@ -437,7 +437,7 @@ class UnidadesCRUDTest extends TestCase
         $response->assertForbidden();
     }
 
-    public function testNotAuthNotReordenar()
+    public function test_not_auth_not_reordenar()
     {
         // Auth
         // Given

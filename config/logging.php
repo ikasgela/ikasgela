@@ -3,6 +3,7 @@
 use Hedii\LaravelGelfLogger\GelfLoggerFactory;
 use Hedii\LaravelGelfLogger\Processors\NullStringProcessor;
 use Monolog\Handler\StreamHandler;
+use Weijukeji\LaravelOpenObserve\Logging\OpenObserveLogger;
 
 return [
 
@@ -129,7 +130,7 @@ return [
 
         'openobserve' => [
             'driver' => 'custom',
-            'via' => \Weijukeji\LaravelOpenObserve\Logging\OpenObserveLogger::class,
+            'via' => OpenObserveLogger::class,
             'level' => env('LOG_LEVEL', 'debug'),
             'name' => 'openobserve',
         ],

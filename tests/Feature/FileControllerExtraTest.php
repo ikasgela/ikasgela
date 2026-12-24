@@ -16,13 +16,13 @@ class FileControllerExtraTest extends TestCase
     use DatabaseTransactions;
 
     #[Override]
-    public function setUp(): void
+    protected function setUp(): void
     {
         parent::setUp();
         parent::crearUsuarios();
     }
 
-    public function testImageUpload()
+    public function test_image_upload()
     {
         Storage::fake('s3');
 
@@ -41,50 +41,50 @@ class FileControllerExtraTest extends TestCase
         $response->assertSessionHas('success');
     }
 
-    public function testDocumentUpload()
+    public function test_document_upload()
     {
         Storage::fake('s3');
 
-         $fileResource = FileResource::factory()->create();
+        $fileResource = FileResource::factory()->create();
 
-         $this->actingAs($this->admin);
+        $this->actingAs($this->admin);
 
-         $fakeFile = UploadedFile::fake()->create('document.pdf', 100, 'application/pdf');
+        $fakeFile = UploadedFile::fake()->create('document.pdf', 100, 'application/pdf');
 
-         $response = $this->post(route('files.upload.document'), [
-             'file' => $fakeFile,
-             'file_resource_id' => $fileResource->id,
-         ]);
+        $response = $this->post(route('files.upload.document'), [
+            'file' => $fakeFile,
+            'file_resource_id' => $fileResource->id,
+        ]);
 
-         $response->assertRedirect();
-         $response->assertSessionHas('success');
+        $response->assertRedirect();
+        $response->assertSessionHas('success');
     }
 
-    public function testDocumentUploadRejectsExecutableForNonAdmin()
+    public function test_document_upload_rejects_executable_for_non_admin()
     {
         Storage::fake('s3');
 
-         $fileResource = FileResource::factory()->create();
+        $fileResource = FileResource::factory()->create();
 
-         // Los no-administradores no deben poder subir binarios ejecutables
-         $this->actingAs($this->alumno);
+        // Los no-administradores no deben poder subir binarios ejecutables
+        $this->actingAs($this->alumno);
 
-         $fakeExe = UploadedFile::fake()->create('malware.exe', 100, 'application/x-msdownload');
+        $fakeExe = UploadedFile::fake()->create('malware.exe', 100, 'application/x-msdownload');
 
-         $response = $this->post(route('files.upload.document'), [
-             'file' => $fakeExe,
-             'file_resource_id' => $fileResource->id,
-         ]);
+        $response = $this->post(route('files.upload.document'), [
+            'file' => $fakeExe,
+            'file_resource_id' => $fileResource->id,
+        ]);
 
         // La validación de tipos mimes rechaza el ejecutable
-         $response->assertSessionHasErrors('file');
-         $this->assertFalse(
+        $response->assertSessionHasErrors('file');
+        $this->assertFalse(
             File::where('extension', 'exe')->exists(),
             'Un fichero ejecutable no debe guardarse para un usuario no administrador.'
-         );
+        );
     }
 
-    public function testRotateLeft()
+    public function test_rotate_left()
     {
         // Create a real PNG file in fake S3 storage
         Storage::fake('s3');
@@ -105,7 +105,7 @@ class FileControllerExtraTest extends TestCase
         $response->assertRedirect();
     }
 
-    public function testRotateRight()
+    public function test_rotate_right()
     {
         Storage::fake('s3');
 

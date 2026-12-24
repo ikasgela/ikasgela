@@ -42,7 +42,7 @@ class PeriodController extends Controller
         Period::create([
             'organization_id' => request('organization_id'),
             'name' => request('name'),
-            'slug' => Str::slug(request('name'))
+            'slug' => Str::slug(request('name')),
         ]);
 
         return retornar();
@@ -70,9 +70,9 @@ class PeriodController extends Controller
         $period->update([
             'organization_id' => request('organization_id'),
             'name' => request('name'),
-            'slug' => strlen((string)request('slug')) > 0
+            'slug' => strlen((string) request('slug')) > 0
                 ? Str::slug(request('slug'))
-                : Str::slug(request('name'))
+                : Str::slug(request('name')),
         ]);
 
         return retornar();

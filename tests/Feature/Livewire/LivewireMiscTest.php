@@ -14,13 +14,13 @@ class LivewireMiscTest extends TestCase
 {
     use DatabaseTransactions;
 
-    public function setUp(): void
+    protected function setUp(): void
     {
         parent::setUp();
         $this->crearUsuarios();
     }
 
-    public function testBotonAccionRender()
+    public function test_boton_accion_render()
     {
         $actividad = Actividad::factory()->create();
         $tarea = Tarea::factory()->create([
@@ -36,7 +36,7 @@ class LivewireMiscTest extends TestCase
             ->assertOk();
     }
 
-    public function testExportarUsuarioRenderNoExport()
+    public function test_exportar_usuario_render_no_export()
     {
         Livewire::actingAs($this->alumno)
             ->test(ExportarUsuario::class)
@@ -45,7 +45,7 @@ class LivewireMiscTest extends TestCase
             ->assertSet('already_exported', false);
     }
 
-    public function testExportarUsuarioExport()
+    public function test_exportar_usuario_export()
     {
         Livewire::actingAs($this->alumno)
             ->test(ExportarUsuario::class)

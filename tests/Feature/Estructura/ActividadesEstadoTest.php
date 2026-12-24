@@ -2,16 +2,15 @@
 
 namespace Tests\Feature\Estructura;
 
-use Override;
 use App\Http\Controllers\ActividadController;
 use App\Models\Actividad;
 use App\Models\Curso;
-use App\Models\Registro;
 use App\Models\Role;
 use App\Models\Tarea;
 use App\Models\Unidad;
 use App\Models\User;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Override;
 use Tests\TestCase;
 
 /**
@@ -23,7 +22,7 @@ class ActividadesEstadoTest extends TestCase
     use DatabaseTransactions;
 
     #[Override]
-    public function setUp(): void
+    protected function setUp(): void
     {
         parent::setUp();
         parent::crearUsuarios();
@@ -46,7 +45,7 @@ class ActividadesEstadoTest extends TestCase
     }
 
     // ===== actualizarEstado - case 20: start =====
-    public function testActualizarEstadoCase20()
+    public function test_actualizar_estado_case20()
     {
         $this->actingAs($this->alumno);
         ['actividad' => $actividad, 'tarea' => $tarea] = $this->crearTareaConCursoActual(10);
@@ -61,7 +60,7 @@ class ActividadesEstadoTest extends TestCase
     }
 
     // ===== actualizarEstado - case 30: submit =====
-    public function testActualizarEstadoCase30()
+    public function test_actualizar_estado_case30()
     {
         $this->actingAs($this->alumno);
         ['actividad' => $actividad, 'tarea' => $tarea] = $this->crearTareaConCursoActual(20);
@@ -76,7 +75,7 @@ class ActividadesEstadoTest extends TestCase
     }
 
     // ===== actualizarEstado - case 31: reset =====
-    public function testActualizarEstadoCase31Admin()
+    public function test_actualizar_estado_case31_admin()
     {
         $this->actingAs($this->not_profesor);
         ['actividad' => $actividad, 'tarea' => $tarea] = $this->crearTareaConCursoActual(30);
@@ -92,7 +91,7 @@ class ActividadesEstadoTest extends TestCase
     }
 
     // ===== actualizarEstado - case 32: reopen =====
-    public function testActualizarEstadoCase32Admin()
+    public function test_actualizar_estado_case32_admin()
     {
         $this->actingAs($this->not_profesor);
         ['actividad' => $actividad, 'tarea' => $tarea] = $this->crearTareaConCursoActual(30);
@@ -108,7 +107,7 @@ class ActividadesEstadoTest extends TestCase
     }
 
     // ===== actualizarEstado - case 40: revisada OK =====
-    public function testActualizarEstadoCase40Admin()
+    public function test_actualizar_estado_case40_admin()
     {
         $this->actingAs($this->not_profesor);
         ['actividad' => $actividad, 'tarea' => $tarea] = $this->crearTareaConCursoActual(30);
@@ -126,7 +125,7 @@ class ActividadesEstadoTest extends TestCase
     }
 
     // ===== actualizarEstado - case 41: revisada ERROR =====
-    public function testActualizarEstadoCase41Admin()
+    public function test_actualizar_estado_case41_admin()
     {
         $this->actingAs($this->not_profesor);
         ['actividad' => $actividad, 'tarea' => $tarea] = $this->crearTareaConCursoActual(30);
@@ -142,7 +141,7 @@ class ActividadesEstadoTest extends TestCase
     }
 
     // ===== actualizarEstado - case 42: auto-avance =====
-    public function testActualizarEstadoCase42Admin()
+    public function test_actualizar_estado_case42_admin()
     {
         $this->actingAs($this->not_profesor);
         ['actividad' => $actividad, 'tarea' => $tarea] = $this->crearTareaConCursoActual(30);
@@ -158,7 +157,7 @@ class ActividadesEstadoTest extends TestCase
     }
 
     // ===== actualizarEstado - case 50 =====
-    public function testActualizarEstadoCase50Admin()
+    public function test_actualizar_estado_case50_admin()
     {
         $this->actingAs($this->not_profesor);
         ['actividad' => $actividad, 'tarea' => $tarea] = $this->crearTareaConCursoActual(40);
@@ -174,7 +173,7 @@ class ActividadesEstadoTest extends TestCase
     }
 
     // ===== actualizarEstado - case 60: archive =====
-    public function testActualizarEstadoCase60Admin()
+    public function test_actualizar_estado_case60_admin()
     {
         $this->actingAs($this->not_profesor);
         ['actividad' => $actividad, 'tarea' => $tarea] = $this->crearTareaConCursoActual(40);
@@ -190,7 +189,7 @@ class ActividadesEstadoTest extends TestCase
     }
 
     // ===== actualizarEstado - case 62 =====
-    public function testActualizarEstadoCase62Admin()
+    public function test_actualizar_estado_case62_admin()
     {
         $this->actingAs($this->not_profesor);
         ['actividad' => $actividad, 'tarea' => $tarea] = $this->crearTareaConCursoActual(40);
@@ -206,7 +205,7 @@ class ActividadesEstadoTest extends TestCase
     }
 
     // ===== actualizarEstado - case 63: ampliar plazo =====
-    public function testActualizarEstadoCase63Admin()
+    public function test_actualizar_estado_case63_admin()
     {
         $this->actingAs($this->not_profesor);
         ['actividad' => $actividad, 'tarea' => $tarea] = $this->crearTareaConCursoActual(20);
@@ -222,7 +221,7 @@ class ActividadesEstadoTest extends TestCase
     }
 
     // ===== actualizarEstado - case 64: auto-avance y archivada =====
-    public function testActualizarEstadoCase64Admin()
+    public function test_actualizar_estado_case64_admin()
     {
         $this->actingAs($this->not_profesor);
         ['actividad' => $actividad, 'tarea' => $tarea] = $this->crearTareaConCursoActual(20);
@@ -238,7 +237,7 @@ class ActividadesEstadoTest extends TestCase
     }
 
     // ===== actualizarEstado - case 70: toggle final =====
-    public function testActualizarEstadoCase70Admin()
+    public function test_actualizar_estado_case70_admin()
     {
         $this->actingAs($this->not_profesor);
         ['actividad' => $actividad, 'tarea' => $tarea] = $this->crearTareaConCursoActual(10);
@@ -255,7 +254,7 @@ class ActividadesEstadoTest extends TestCase
     }
 
     // ===== Seguridad: autoevaluación =====
-    public function testActualizarEstadoStudentCannotSelfGrade()
+    public function test_actualizar_estado_student_cannot_self_grade()
     {
         $this->actingAs($this->alumno);
         ['actividad' => $actividad, 'tarea' => $tarea] = $this->crearTareaConCursoActual(30);
@@ -272,7 +271,7 @@ class ActividadesEstadoTest extends TestCase
         $this->assertNull($tarea->puntuacion);
     }
 
-    public function testActualizarEstadoStudentCannotUseAutoAdvanceOnManualActivity()
+    public function test_actualizar_estado_student_cannot_use_auto_advance_on_manual_activity()
     {
         $this->actingAs($this->alumno);
         ['actividad' => $actividad, 'tarea' => $tarea] = $this->crearTareaConCursoActual(20);
@@ -287,7 +286,7 @@ class ActividadesEstadoTest extends TestCase
         $this->assertNull($tarea->puntuacion);
     }
 
-    public function testActualizarEstadoStudentAutoAdvanceAllowedOnAutoAvanceActivity()
+    public function test_actualizar_estado_student_auto_advance_allowed_on_auto_avance_activity()
     {
         $this->actingAs($this->alumno);
         ['actividad' => $actividad, 'tarea' => $tarea] = $this->crearTareaConCursoActual(20);
@@ -304,7 +303,7 @@ class ActividadesEstadoTest extends TestCase
     }
 
     // ===== Seguridad: validación de puntuación =====
-    public function testActualizarEstadoScoreAboveMaxRejected()
+    public function test_actualizar_estado_score_above_max_rejected()
     {
         $this->actingAs($this->not_profesor);
         ['actividad' => $actividad, 'tarea' => $tarea] = $this->crearTareaConCursoActual(30);
@@ -324,7 +323,7 @@ class ActividadesEstadoTest extends TestCase
     }
 
     // ===== Seguridad: ampliación de plazo =====
-    public function testActualizarEstadoStudentCannotExtendDeadlineOnActiveActivity()
+    public function test_actualizar_estado_student_cannot_extend_deadline_on_active_activity()
     {
         $this->actingAs($this->alumno);
         ['actividad' => $actividad, 'tarea' => $tarea] = $this->crearTareaConCursoActual(20);
@@ -341,7 +340,7 @@ class ActividadesEstadoTest extends TestCase
         $this->assertEquals($original, $actividad->fecha_limite->toDateTimeString());
     }
 
-    public function testActualizarEstadoStudentCannotExtendDeadlineBeyondCap()
+    public function test_actualizar_estado_student_cannot_extend_deadline_beyond_cap()
     {
         $this->actingAs($this->alumno);
         ['actividad' => $actividad, 'tarea' => $tarea] = $this->crearTareaConCursoActual(20);
@@ -360,7 +359,7 @@ class ActividadesEstadoTest extends TestCase
     }
 
     // ===== Seguridad: toggle final solo staff =====
-    public function testActualizarEstadoStudentCannotToggleFinal()
+    public function test_actualizar_estado_student_cannot_toggle_final()
     {
         $this->actingAs($this->alumno);
         ['actividad' => $actividad, 'tarea' => $tarea] = $this->crearTareaConCursoActual(10);
@@ -376,7 +375,7 @@ class ActividadesEstadoTest extends TestCase
     }
 
     // ===== actualizarEstado - case 10: undo pending =====
-    public function testActualizarEstadoCase10Admin()
+    public function test_actualizar_estado_case10_admin()
     {
         $this->actingAs($this->not_profesor);
         ['actividad' => $actividad, 'tarea' => $tarea] = $this->crearTareaConCursoActual(11);
@@ -392,7 +391,7 @@ class ActividadesEstadoTest extends TestCase
     }
 
     // ===== actualizarEstado - case 21: reopen from 41 =====
-    public function testActualizarEstadoCase21Admin()
+    public function test_actualizar_estado_case21_admin()
     {
         $this->actingAs($this->not_profesor);
         ['actividad' => $actividad, 'tarea' => $tarea] = $this->crearTareaConCursoActual(41);
@@ -408,7 +407,7 @@ class ActividadesEstadoTest extends TestCase
     }
 
     // ===== actualizarEstado - mostrarSiguienteActividad (case 71) =====
-    public function testActualizarEstadoCase71Admin()
+    public function test_actualizar_estado_case71_admin()
     {
         $this->actingAs($this->not_profesor);
         ['actividad' => $actividad, 'tarea' => $tarea] = $this->crearTareaConCursoActual(20);
@@ -422,7 +421,7 @@ class ActividadesEstadoTest extends TestCase
     }
 
     // ===== actualizarEstado - profesor redirect path =====
-    public function testActualizarEstadoAsProfesor()
+    public function test_actualizar_estado_as_profesor()
     {
         $this->actingAs($this->profesor);
         ['actividad' => $actividad, 'tarea' => $tarea] = $this->crearTareaConCursoActual(10);
@@ -436,22 +435,22 @@ class ActividadesEstadoTest extends TestCase
     }
 
     // ===== clonarActividad =====
-    public function testClonarActividad()
+    public function test_clonar_actividad()
     {
         $actividad = Actividad::factory()->create(['plantilla' => true]);
-        $controller = new ActividadController();
+        $controller = new ActividadController;
         $clon = $controller->clonarActividad($actividad);
         $this->assertNotNull($clon);
         $this->assertEquals($actividad->id, $clon->plantilla_id);
     }
 
     // ===== archivarTarea =====
-    public function testArchivarTarea()
+    public function test_archivar_tarea()
     {
         ['actividad' => $actividad, 'tarea' => $tarea] = $this->crearTareaConCursoActual(40);
         setting_usuario(['curso_actual' => $actividad->unidad->curso->id], $this->alumno);
 
-        $controller = new ActividadController();
+        $controller = new ActividadController;
         $tarea->estado = 60;
         $controller->archivarTarea($tarea, $actividad, $this->alumno);
         $this->assertTrue(true);
@@ -486,7 +485,7 @@ class ActividadesEstadoTest extends TestCase
             ->first();
     }
 
-    public function testActualizarEstadoProfesorSaltaAlSiguienteAlumnoConPendientes()
+    public function test_actualizar_estado_profesor_salta_al_siguiente_alumno_con_pendientes()
     {
         $this->actingAs($this->profesor);
 
@@ -513,7 +512,7 @@ class ActividadesEstadoTest extends TestCase
         ]));
     }
 
-    public function testActualizarEstadoProfesorVolteaAlPrimerAlumnoConPendientes()
+    public function test_actualizar_estado_profesor_voltea_al_primer_alumno_con_pendientes()
     {
         $this->actingAs($this->profesor);
 
@@ -541,7 +540,7 @@ class ActividadesEstadoTest extends TestCase
         ]));
     }
 
-    public function testActualizarEstadoProfesorSinOtroPendienteVaAlPanelDeTareas()
+    public function test_actualizar_estado_profesor_sin_otro_pendiente_va_al_panel_de_tareas()
     {
         $this->actingAs($this->profesor);
 
@@ -565,7 +564,7 @@ class ActividadesEstadoTest extends TestCase
         $response->assertRedirect(route('profesor.tareas', ['user' => $alumno1->id]));
     }
 
-    public function testActualizarEstadoProfesorSinFiltroRNoSaltaEntreAlumnos()
+    public function test_actualizar_estado_profesor_sin_filtro_r_no_salta_entre_alumnos()
     {
         $this->actingAs($this->profesor);
 
@@ -589,7 +588,7 @@ class ActividadesEstadoTest extends TestCase
         $response->assertRedirect(route('profesor.tareas', ['user' => $alumno1->id]));
     }
 
-    public function testActualizarEstadoProfesorSequedaEnElMismoAlumnoSiTieneMasPendientes()
+    public function test_actualizar_estado_profesor_sequeda_en_el_mismo_alumno_si_tiene_mas_pendientes()
     {
         $this->actingAs($this->profesor);
 
@@ -622,7 +621,7 @@ class ActividadesEstadoTest extends TestCase
      * normales, la revisión de una normal redirige a la primera pendiente de
      * examen del propio alumno
      */
-    public function testActualizarEstadoProfesorEAbreExamenSiHayPendienteDeExamen()
+    public function test_actualizar_estado_profesor_e_abre_examen_si_hay_pendiente_de_examen()
     {
         $this->actingAs($this->profesor);
 
@@ -655,7 +654,7 @@ class ActividadesEstadoTest extends TestCase
      * Con los filtros R y E, si al revisar el alumno ya no tiene pendientes de
      * examen, se abre la primera pendiente normal
      */
-    public function testActualizarEstadoProfesorESinExamenPendienteAbreNormal()
+    public function test_actualizar_estado_profesor_e_sin_examen_pendiente_abre_normal()
     {
         $this->actingAs($this->profesor);
 
@@ -688,7 +687,7 @@ class ActividadesEstadoTest extends TestCase
      * Con los filtros R y E, al agotar las pendientes de un alumno se salta al
      * siguiente alumno con pendientes y se abre la suya de examen (prioridad)
      */
-    public function testActualizarEstadoProfesorESaltaAlSiguienteAlumnoYAbreSuExamen()
+    public function test_actualizar_estado_profesor_e_salta_al_siguiente_alumno_y_abre_su_examen()
     {
         $this->actingAs($this->profesor);
 
@@ -723,7 +722,7 @@ class ActividadesEstadoTest extends TestCase
      * Con los filtros R y E, si el siguiente alumno solo tiene pendientes
      * normales (sin exámenes), se abre la primera normal
      */
-    public function testActualizarEstadoProfesorESaltaAlSiguienteAlumnoYSinExamenAbreNormal()
+    public function test_actualizar_estado_profesor_e_salta_al_siguiente_alumno_y_sin_examen_abre_normal()
     {
         $this->actingAs($this->profesor);
 
@@ -758,7 +757,7 @@ class ActividadesEstadoTest extends TestCase
      * E, la revisión de una normal también redirige a la pendiente de examen
      * del propio alumno
      */
-    public function testActualizarEstadoProfesorFiltroAConEAbreExamenSiHayPendienteDeExamen()
+    public function test_actualizar_estado_profesor_filtro_a_con_e_abre_examen_si_hay_pendiente_de_examen()
     {
         $this->actingAs($this->profesor);
 
@@ -793,7 +792,7 @@ class ActividadesEstadoTest extends TestCase
      * tiene exámenes, se abre la primera pendiente de examen de B (no la
      * normal de A)
      */
-    public function testActualizarEstadoProfesorERevisaExamenDelOtroAlumnoAunqueElActualTengaNormales()
+    public function test_actualizar_estado_profesor_e_revisa_examen_del_otro_alumno_aunque_el_actual_tenga_normales()
     {
         $this->actingAs($this->profesor);
 
@@ -829,7 +828,7 @@ class ActividadesEstadoTest extends TestCase
      * las normales de un alumno se salta al siguiente alumno con pendientes
      * normales (nivel normales entre alumnos)
      */
-    public function testActualizarEstadoProfesorERevisaNormalDelSiguienteAlumnoSinExamenEnElCurso()
+    public function test_actualizar_estado_profesor_e_revisa_normal_del_siguiente_alumno_sin_examen_en_el_curso()
     {
         $this->actingAs($this->profesor);
 
@@ -860,7 +859,7 @@ class ActividadesEstadoTest extends TestCase
     }
 
     // ===== actualizarEstado - not authenticated =====
-    public function testActualizarEstadoNotAuth()
+    public function test_actualizar_estado_not_auth()
     {
         $actividad = Actividad::factory()->create(['plantilla' => false]);
         $tarea = Tarea::factory()->create(['actividad_id' => $actividad->id, 'estado' => 10]);

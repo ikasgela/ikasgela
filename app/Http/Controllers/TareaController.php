@@ -143,9 +143,6 @@ class TareaController extends Controller
         return redirect(route('profesor.index'));
     }
 
-    /**
-     * @param Tarea $tarea
-     */
     private function borrarTarea(Tarea $tarea): void
     {
         // Si la tarea ya fue borrada (p. ej. al procesar otra del mismo equipo en un
@@ -181,7 +178,7 @@ class TareaController extends Controller
                 try {
                     GiteaClient::borrar_repo($repo['id']);
                 } catch (Exception) {
-                    Log::error("No se ha podido borrar el repositorio", ['tarea' => $tarea->id, 'repo' => $repo['path_with_namespace']]);
+                    Log::error('No se ha podido borrar el repositorio', ['tarea' => $tarea->id, 'repo' => $repo['path_with_namespace']]);
                 }
             }
         }

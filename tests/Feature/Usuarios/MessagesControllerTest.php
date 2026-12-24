@@ -2,13 +2,16 @@
 
 namespace Tests\Feature\Usuarios;
 
+use App\Http\Controllers\MessagesController;
 use App\Models\Curso;
 use App\Models\Hilo;
+use App\Models\Team;
 use Carbon\Carbon;
 use Cmgmyr\Messenger\Models\Message;
 use Cmgmyr\Messenger\Models\Participant;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\View\View;
 use Override;
 use Tests\TestCase;
 
@@ -17,7 +20,7 @@ class MessagesControllerTest extends TestCase
     use DatabaseTransactions;
 
     #[Override]
-    public function setUp(): void
+    protected function setUp(): void
     {
         parent::setUp();
         parent::crearUsuarios();
@@ -46,7 +49,7 @@ class MessagesControllerTest extends TestCase
         return $hilo;
     }
 
-    public function testIndex()
+    public function test_index()
     {
         // Auth
         $this->actingAs($this->alumno);
@@ -58,7 +61,7 @@ class MessagesControllerTest extends TestCase
         $response->assertSuccessful();
     }
 
-    public function testNotAuthNotIndex()
+    public function test_not_auth_not_index()
     {
         // When
         $response = $this->get(route('messages'));
@@ -67,7 +70,7 @@ class MessagesControllerTest extends TestCase
         $response->assertRedirect(route('login'));
     }
 
-    public function testCreate()
+    public function test_create()
     {
         // Auth
         $this->actingAs($this->alumno);
@@ -84,7 +87,7 @@ class MessagesControllerTest extends TestCase
         $response->assertSuccessful();
     }
 
-    public function testNotAuthNotCreate()
+    public function test_not_auth_not_create()
     {
         // When
         $response = $this->get(route('messages.create'));
@@ -93,7 +96,7 @@ class MessagesControllerTest extends TestCase
         $response->assertRedirect(route('login'));
     }
 
-    public function testCreateTeam()
+    public function test_create_team()
     {
         // Auth
         $this->actingAs($this->alumno);
@@ -102,7 +105,7 @@ class MessagesControllerTest extends TestCase
         $curso = Curso::factory()->create();
         $curso->users()->attach($this->alumno);
         setting_usuario(['curso_actual' => $curso->id]);
-        $team = \App\Models\Team::factory()->create();
+        $team = Team::factory()->create();
         $team->users()->attach($this->alumno);
 
         // When
@@ -114,7 +117,7 @@ class MessagesControllerTest extends TestCase
         $response->assertSuccessful();
     }
 
-    public function testStore()
+    public function test_store()
     {
         // Auth
         $this->actingAs($this->alumno);
@@ -137,7 +140,7 @@ class MessagesControllerTest extends TestCase
         $this->assertDatabaseHas('threads', ['subject' => 'Test subject']);
     }
 
-    public function testNotAuthNotStore()
+    public function test_not_auth_not_store()
     {
         // When
         $response = $this->post(route('messages.store'), [
@@ -150,7 +153,7 @@ class MessagesControllerTest extends TestCase
         $response->assertRedirect(route('login'));
     }
 
-    public function testShow()
+    public function test_show()
     {
         // Auth
         $this->actingAs($this->alumno);
@@ -167,7 +170,7 @@ class MessagesControllerTest extends TestCase
         $response->assertSuccessful();
     }
 
-    public function testShowNotFound()
+    public function test_show_not_found()
     {
         // Auth
         $this->actingAs($this->alumno);
@@ -183,7 +186,7 @@ class MessagesControllerTest extends TestCase
         $response->assertRedirect(route('messages'));
     }
 
-    public function testNotAuthNotShow()
+    public function test_not_auth_not_show()
     {
         // When
         $response = $this->get(route('messages.show', 1));
@@ -192,7 +195,7 @@ class MessagesControllerTest extends TestCase
         $response->assertRedirect(route('login'));
     }
 
-    public function testUpdate()
+    public function test_update()
     {
         // Auth
         $this->actingAs($this->alumno);
@@ -212,7 +215,7 @@ class MessagesControllerTest extends TestCase
         $response->assertRedirect(route('messages.show', $hilo->id));
     }
 
-    public function testNotAuthNotUpdate()
+    public function test_not_auth_not_update()
     {
         // When
         $response = $this->put(route('messages.update', 1), [
@@ -223,7 +226,7 @@ class MessagesControllerTest extends TestCase
         $response->assertRedirect(route('login'));
     }
 
-    public function testDestroy()
+    public function test_destroy()
     {
         // Auth
         $this->actingAs($this->alumno);
@@ -240,7 +243,7 @@ class MessagesControllerTest extends TestCase
         $this->assertSoftDeleted('threads', ['id' => $hilo->id]);
     }
 
-    public function testNotAuthNotDestroy()
+    public function test_not_auth_not_destroy()
     {
         // When
         $response = $this->delete(route('messages.destroy', 1));
@@ -249,7 +252,7 @@ class MessagesControllerTest extends TestCase
         $response->assertRedirect(route('login'));
     }
 
-    public function testDestroyMessage()
+    public function test_destroy_message()
     {
         // Auth
         $this->actingAs($this->alumno);
@@ -267,7 +270,7 @@ class MessagesControllerTest extends TestCase
         $this->assertSoftDeleted('messages', ['id' => $message->id]);
     }
 
-    public function testNotAuthNotDestroyMessage()
+    public function test_not_auth_not_destroy_message()
     {
         // When
         $response = $this->delete(route('messages.destroy_message', 1));
@@ -276,15 +279,15 @@ class MessagesControllerTest extends TestCase
         $response->assertRedirect(route('login'));
     }
 
-    public function testAllMethod()
+    public function test_all_method()
     {
         // The all() method has no route; call it directly
         $this->actingAs($this->alumno);
         setting_usuario(['curso_actual' => null]);
 
-        $controller = app(\App\Http\Controllers\MessagesController::class);
+        $controller = app(MessagesController::class);
         $response = $controller->all();
 
-        $this->assertInstanceOf(\Illuminate\View\View::class, $response);
+        $this->assertInstanceOf(View::class, $response);
     }
 }

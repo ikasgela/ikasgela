@@ -16,13 +16,13 @@ class RubricsCRUDTest extends TestCase
     ];
 
     #[Override]
-    public function setUp(): void
+    protected function setUp(): void
     {
         parent::setUp();
         parent::crearUsuarios();
     }
 
-    public function testIndex()
+    public function test_index()
     {
         // Auth
         $this->actingAs($this->profesor);
@@ -40,7 +40,7 @@ class RubricsCRUDTest extends TestCase
         $response->assertSuccessful()->assertSee($rubric->titulo);
     }
 
-    public function testNotPlantillaNotIndex()
+    public function test_not_plantilla_not_index()
     {
         // Auth
         $this->actingAs($this->profesor);
@@ -55,7 +55,7 @@ class RubricsCRUDTest extends TestCase
         $response->assertDontSee($rubric->titulo);
     }
 
-    public function testIndexAdminFiltro()
+    public function test_index_admin_filtro()
     {
         // Auth
         $this->actingAs($this->admin);
@@ -72,7 +72,7 @@ class RubricsCRUDTest extends TestCase
         $response->assertSuccessful()->assertSee($rubric->titulo);
     }
 
-    public function testNotAdminProfesorNotIndex()
+    public function test_not_admin_profesor_not_index()
     {
         // Auth
         $this->actingAs($this->not_admin_profesor);
@@ -85,7 +85,7 @@ class RubricsCRUDTest extends TestCase
         $response->assertForbidden();
     }
 
-    public function testNotAuthNotIndex()
+    public function test_not_auth_not_index()
     {
         // Auth
         // Given
@@ -96,7 +96,7 @@ class RubricsCRUDTest extends TestCase
         $response->assertRedirect(route('login'));
     }
 
-    public function testCreate()
+    public function test_create()
     {
         // Auth
         $this->actingAs($this->profesor);
@@ -109,7 +109,7 @@ class RubricsCRUDTest extends TestCase
         $response->assertSuccessful()->assertSeeInOrder([__('New rubric'), __('Save')]);
     }
 
-    public function testNotAdminProfesorNotCreate()
+    public function test_not_admin_profesor_not_create()
     {
         // Auth
         $this->actingAs($this->not_admin_profesor);
@@ -122,7 +122,7 @@ class RubricsCRUDTest extends TestCase
         $response->assertForbidden();
     }
 
-    public function testNotAuthNotCreate()
+    public function test_not_auth_not_create()
     {
         // Auth
         // Given
@@ -133,7 +133,7 @@ class RubricsCRUDTest extends TestCase
         $response->assertRedirect(route('login'));
     }
 
-    public function testStore()
+    public function test_store()
     {
         // Auth
         $this->actingAs($this->profesor);
@@ -149,7 +149,7 @@ class RubricsCRUDTest extends TestCase
         $this->assertEquals($total + 1, Rubric::all()->count());
     }
 
-    public function testNotAdminProfesorNotStore()
+    public function test_not_admin_profesor_not_store()
     {
         // Auth
         $this->actingAs($this->not_admin_profesor);
@@ -164,7 +164,7 @@ class RubricsCRUDTest extends TestCase
         $response->assertForbidden();
     }
 
-    public function testNotAuthNotStore()
+    public function test_not_auth_not_store()
     {
         // Auth
         // Given
@@ -177,7 +177,7 @@ class RubricsCRUDTest extends TestCase
         $response->assertRedirect(route('login'));
     }
 
-    public function testStoreUntestedRequiredFields()
+    public function test_store_untested_required_fields()
     {
         // Auth
         $this->actingAs($this->profesor);
@@ -185,7 +185,7 @@ class RubricsCRUDTest extends TestCase
         // Given
         $total = Rubric::all()->count();
 
-        $empty = new Rubric();
+        $empty = new Rubric;
         foreach ($this->required as $field) {
             $empty->$field = '0';
         }
@@ -212,14 +212,14 @@ class RubricsCRUDTest extends TestCase
         $response->assertSessionHasErrors($field);
     }
 
-    public function testStoreTestingNotRequiredFields()
+    public function test_store_testing_not_required_fields()
     {
         foreach ($this->required as $field) {
             $this->storeRequires($field);
         }
     }
 
-    public function testShow()
+    public function test_show()
     {
         // Auth
         $this->actingAs($this->profesor);
@@ -234,7 +234,7 @@ class RubricsCRUDTest extends TestCase
         $response->assertSuccessful()->assertSeeInOrder([__('Rubric'), $rubric->titulo]);
     }
 
-    public function testNotAdminProfesorNotShow()
+    public function test_not_admin_profesor_not_show()
     {
         // Auth
         $this->actingAs($this->not_admin_profesor);
@@ -249,7 +249,7 @@ class RubricsCRUDTest extends TestCase
         $response->assertForbidden();
     }
 
-    public function testNotAuthNotShow()
+    public function test_not_auth_not_show()
     {
         // Given
         $rubric = Rubric::factory()->create();
@@ -261,7 +261,7 @@ class RubricsCRUDTest extends TestCase
         $response->assertRedirect(route('login'));
     }
 
-    public function testEdit()
+    public function test_edit()
     {
         // Auth
         $this->actingAs($this->profesor);
@@ -276,7 +276,7 @@ class RubricsCRUDTest extends TestCase
         $response->assertSuccessful()->assertSeeInOrder([$rubric->titulo, __('Save')]);
     }
 
-    public function testNotAdminProfesorNotEdit()
+    public function test_not_admin_profesor_not_edit()
     {
         // Auth
         $this->actingAs($this->not_admin_profesor);
@@ -291,7 +291,7 @@ class RubricsCRUDTest extends TestCase
         $response->assertForbidden();
     }
 
-    public function testNotAuthNotEdit()
+    public function test_not_auth_not_edit()
     {
         // Auth
         // Given
@@ -304,14 +304,14 @@ class RubricsCRUDTest extends TestCase
         $response->assertRedirect(route('login'));
     }
 
-    public function testUpdate()
+    public function test_update()
     {
         // Auth
         $this->actingAs($this->profesor);
 
         // Given
         $rubric = Rubric::factory()->create();
-        $rubric->titulo = "Updated";
+        $rubric->titulo = 'Updated';
 
         // When
         $this->put(route('rubrics.update', $rubric), $rubric->toArray());
@@ -320,14 +320,14 @@ class RubricsCRUDTest extends TestCase
         $this->assertDatabaseHas('rubrics', ['id' => $rubric->id, 'titulo' => $rubric->titulo]);
     }
 
-    public function testNotAdminProfesorNotUpdate()
+    public function test_not_admin_profesor_not_update()
     {
         // Auth
         $this->actingAs($this->not_admin_profesor);
 
         // Given
         $rubric = Rubric::factory()->create();
-        $rubric->titulo = "Updated";
+        $rubric->titulo = 'Updated';
 
         // When
         $response = $this->put(route('rubrics.update', $rubric), $rubric->toArray());
@@ -336,12 +336,12 @@ class RubricsCRUDTest extends TestCase
         $response->assertForbidden();
     }
 
-    public function testNotAuthNotUpdate()
+    public function test_not_auth_not_update()
     {
         // Auth
         // Given
         $rubric = Rubric::factory()->create();
-        $rubric->titulo = "Updated";
+        $rubric->titulo = 'Updated';
 
         // When
         $response = $this->put(route('rubrics.update', $rubric), $rubric->toArray());
@@ -350,14 +350,14 @@ class RubricsCRUDTest extends TestCase
         $response->assertRedirect(route('login'));
     }
 
-    public function testUpdateUntestedRequiredFields()
+    public function test_update_untested_required_fields()
     {
         // Auth
         $this->actingAs($this->profesor);
 
         // Given
         $rubric = Rubric::factory()->create();
-        $empty = new Rubric();
+        $empty = new Rubric;
         foreach ($this->required as $field) {
             $empty->$field = '0';
         }
@@ -385,14 +385,14 @@ class RubricsCRUDTest extends TestCase
         $response->assertSessionHasErrors($field);
     }
 
-    public function testUpdateTestingNotRequiredFields()
+    public function test_update_testing_not_required_fields()
     {
         foreach ($this->required as $field) {
             $this->updateRequires($field);
         }
     }
 
-    public function testDelete()
+    public function test_delete()
     {
         // Auth
         $this->actingAs($this->profesor);
@@ -407,7 +407,7 @@ class RubricsCRUDTest extends TestCase
         $this->assertDatabaseMissing('rubrics', $rubric->toArray());
     }
 
-    public function testNotAdminProfesorNotDelete()
+    public function test_not_admin_profesor_not_delete()
     {
         // Auth
         $this->actingAs($this->not_admin_profesor);
@@ -422,7 +422,7 @@ class RubricsCRUDTest extends TestCase
         $response->assertForbidden();
     }
 
-    public function testNotAuthNotDelete()
+    public function test_not_auth_not_delete()
     {
         // Auth
         // Given
@@ -435,7 +435,7 @@ class RubricsCRUDTest extends TestCase
         $response->assertRedirect(route('login'));
     }
 
-    public function testDuplicar()
+    public function test_duplicar()
     {
         // Auth
         $this->actingAs($this->profesor);
@@ -452,7 +452,7 @@ class RubricsCRUDTest extends TestCase
         $this->assertSame($count + 1, Rubric::count());
     }
 
-    public function testNotAuthNotDuplicar()
+    public function test_not_auth_not_duplicar()
     {
         // Auth
         $this->actingAs($this->not_admin_profesor);

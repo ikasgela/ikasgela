@@ -16,10 +16,12 @@ class LivewireCriteriaTest extends TestCase
     use DatabaseTransactions;
 
     private Rubric $rubric;
+
     private CriteriaGroup $group;
+
     private Criteria $criteria;
 
-    public function setUp(): void
+    protected function setUp(): void
     {
         parent::setUp();
         $this->crearUsuarios();
@@ -34,14 +36,14 @@ class LivewireCriteriaTest extends TestCase
     }
 
     // CriteriaComponent tests
-    public function testCriteriaComponentRender()
+    public function test_criteria_component_render()
     {
         Livewire::actingAs($this->alumno)
             ->test(CriteriaComponent::class, ['criteria' => $this->criteria])
             ->assertOk();
     }
 
-    public function testCriteriaComponentRefresh()
+    public function test_criteria_component_refresh()
     {
         Livewire::actingAs($this->alumno)
             ->test(CriteriaComponent::class, ['criteria' => $this->criteria])
@@ -49,7 +51,7 @@ class LivewireCriteriaTest extends TestCase
             ->assertOk();
     }
 
-    public function testCriteriaComponentIsFirstInGroup()
+    public function test_criteria_component_is_first_in_group()
     {
         $component = Livewire::actingAs($this->alumno)
             ->test(CriteriaComponent::class, ['criteria' => $this->criteria]);
@@ -57,7 +59,7 @@ class LivewireCriteriaTest extends TestCase
         $this->assertTrue($component->get('is_first_in_group'));
     }
 
-    public function testCriteriaComponentIsLastInGroup()
+    public function test_criteria_component_is_last_in_group()
     {
         $component = Livewire::actingAs($this->alumno)
             ->test(CriteriaComponent::class, ['criteria' => $this->criteria]);
@@ -65,16 +67,16 @@ class LivewireCriteriaTest extends TestCase
         $this->assertTrue($component->get('is_last_in_group'));
     }
 
-    public function testCriteriaComponentIsRubricCompleted()
+    public function test_criteria_component_is_rubric_completed()
     {
         $component = Livewire::actingAs($this->alumno)
             ->test(CriteriaComponent::class, ['criteria' => $this->criteria]);
 
-        $this->assertFalse((bool)$component->get('is_rubric_completed'));
+        $this->assertFalse((bool) $component->get('is_rubric_completed'));
     }
 
     // CriteriaGroupComponent tests
-    public function testCriteriaGroupComponentRender()
+    public function test_criteria_group_component_render()
     {
         Livewire::actingAs($this->alumno)
             ->test(CriteriaGroupComponent::class, ['criteria_group' => $this->group])
@@ -82,7 +84,7 @@ class LivewireCriteriaTest extends TestCase
             ->assertSet('titulo', $this->group->titulo);
     }
 
-    public function testCriteriaGroupComponentSeleccionar()
+    public function test_criteria_group_component_seleccionar()
     {
         Livewire::actingAs($this->alumno)
             ->test(CriteriaGroupComponent::class, ['criteria_group' => $this->group])
@@ -90,10 +92,10 @@ class LivewireCriteriaTest extends TestCase
             ->assertDispatched('hideModal');
 
         $this->criteria->refresh();
-        $this->assertTrue((bool)$this->criteria->seleccionado);
+        $this->assertTrue((bool) $this->criteria->seleccionado);
     }
 
-    public function testCriteriaGroupComponentAddCriteria()
+    public function test_criteria_group_component_add_criteria()
     {
         $before = $this->group->criterias()->count();
 
@@ -104,7 +106,7 @@ class LivewireCriteriaTest extends TestCase
         $this->assertEquals($before + 1, $this->group->criterias()->count());
     }
 
-    public function testCriteriaGroupComponentDeleteCriteria()
+    public function test_criteria_group_component_delete_criteria()
     {
         $extra = Criteria::factory()->create(['criteria_group_id' => $this->group->id]);
 
@@ -115,7 +117,7 @@ class LivewireCriteriaTest extends TestCase
         $this->assertNull(Criteria::find($extra->id));
     }
 
-    public function testCriteriaGroupComponentDuplicateCriteria()
+    public function test_criteria_group_component_duplicate_criteria()
     {
         // Serie con huecos (ADR-005): 1000, 2000, 3000
         $c1 = $this->criteria;
@@ -148,7 +150,7 @@ class LivewireCriteriaTest extends TestCase
         $this->assertSame($orden3, $c3->fresh()->orden);
     }
 
-    public function testCriteriaGroupComponentDuplicateCriteriaSinHuecoRegeneraLaSerie()
+    public function test_criteria_group_component_duplicate_criteria_sin_hueco_regenera_la_serie()
     {
         $c1 = $this->criteria;
         $c1->update(['orden' => $this->ordenTs(1000)]);
@@ -176,7 +178,7 @@ class LivewireCriteriaTest extends TestCase
         $this->assertSame($ordenes, $ordenado);
     }
 
-    public function testCriteriaGroupComponentLeftRightCriteria()
+    public function test_criteria_group_component_left_right_criteria()
     {
         $c2 = Criteria::factory()->create(['criteria_group_id' => $this->group->id]);
 
@@ -202,7 +204,7 @@ class LivewireCriteriaTest extends TestCase
         $this->assertEquals($orden2, $c2->orden);
     }
 
-    public function testCriteriaGroupComponentToggleEdit()
+    public function test_criteria_group_component_toggle_edit()
     {
         Livewire::actingAs($this->alumno)
             ->test(CriteriaGroupComponent::class, ['criteria_group' => $this->group])
@@ -211,17 +213,17 @@ class LivewireCriteriaTest extends TestCase
             ->assertSet('is_editing', true);
     }
 
-    public function testCriteriaGroupComponentToggleCabeceraHorizontal()
+    public function test_criteria_group_component_toggle_cabecera_horizontal()
     {
         Livewire::actingAs($this->alumno)
             ->test(CriteriaGroupComponent::class, ['criteria_group' => $this->group])
             ->call('toggle_cabecera_horizontal');
 
         $this->group->refresh();
-        $this->assertTrue((bool)$this->group->cabecera_horizontal);
+        $this->assertTrue((bool) $this->group->cabecera_horizontal);
     }
 
-    public function testCriteriaGroupComponentSave()
+    public function test_criteria_group_component_save()
     {
         $group = CriteriaGroup::factory()->create([
             'rubric_id' => $this->rubric->id,
@@ -240,7 +242,7 @@ class LivewireCriteriaTest extends TestCase
         $this->assertEquals('Nuevo titulo', $group->titulo);
     }
 
-    public function testCriteriaGroupComponentRefresh()
+    public function test_criteria_group_component_refresh()
     {
         Livewire::actingAs($this->alumno)
             ->test(CriteriaGroupComponent::class, ['criteria_group' => $this->group])
@@ -248,7 +250,7 @@ class LivewireCriteriaTest extends TestCase
             ->assertOk();
     }
 
-    public function testCriteriaGroupComponentTotal()
+    public function test_criteria_group_component_total()
     {
         $this->criteria->update(['seleccionado' => true, 'puntuacion' => 7]);
 
@@ -258,7 +260,7 @@ class LivewireCriteriaTest extends TestCase
         $this->assertEquals(7, $component->get('total'));
     }
 
-    public function testCriteriaGroupComponentMaxTotal()
+    public function test_criteria_group_component_max_total()
     {
         $component = Livewire::actingAs($this->alumno)
             ->test(CriteriaGroupComponent::class, ['criteria_group' => $this->group]);
@@ -266,15 +268,15 @@ class LivewireCriteriaTest extends TestCase
         $this->assertEquals(5, $component->get('max_total'));
     }
 
-    public function testCriteriaGroupComponentIsRubricCompleted()
+    public function test_criteria_group_component_is_rubric_completed()
     {
         $component = Livewire::actingAs($this->alumno)
             ->test(CriteriaGroupComponent::class, ['criteria_group' => $this->group]);
 
-        $this->assertFalse((bool)$component->get('is_rubric_completed'));
+        $this->assertFalse((bool) $component->get('is_rubric_completed'));
     }
 
-    public function testCriteriaGroupComponentIsFirstAndLast()
+    public function test_criteria_group_component_is_first_and_last()
     {
         $component = Livewire::actingAs($this->alumno)
             ->test(CriteriaGroupComponent::class, ['criteria_group' => $this->group]);
@@ -303,6 +305,6 @@ class LivewireCriteriaTest extends TestCase
      */
     private function ordenTs(int $ts): string
     {
-        return sprintf('%08x-%04x-7000-8000-000000000000', $ts >> 16, $ts & 0xffff);
+        return sprintf('%08x-%04x-7000-8000-000000000000', $ts >> 16, $ts & 0xFFFF);
     }
 }

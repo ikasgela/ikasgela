@@ -20,7 +20,6 @@ class ActivarUsuario
     /**
      * Handle the event.
      *
-     * @param Verified $event
      * @return void
      */
     public function handle(Verified $event)

@@ -2,13 +2,13 @@
 
 namespace Tests\Feature\Usuarios;
 
-use Override;
 use App\Jobs\BorrarUsuario;
 use App\Models\Curso;
 use App\Models\Milestone;
 use App\Models\User;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\Queue;
+use Override;
 use Tests\TestCase;
 
 class UsersExtraTest extends TestCase
@@ -16,13 +16,13 @@ class UsersExtraTest extends TestCase
     use DatabaseTransactions;
 
     #[Override]
-    public function setUp(): void
+    protected function setUp(): void
     {
         parent::setUp();
         parent::crearUsuarios();
     }
 
-    public function testToggleHelp()
+    public function test_toggle_help()
     {
         // Auth
         $this->actingAs($this->alumno);
@@ -36,10 +36,10 @@ class UsersExtraTest extends TestCase
         // Then
         $response->assertRedirect();
         $this->alumno->refresh();
-        $this->assertNotSame((bool)$initial, (bool)$this->alumno->tutorial);
+        $this->assertNotSame((bool) $initial, (bool) $this->alumno->tutorial);
     }
 
-    public function testNotAuthNotToggleHelp()
+    public function test_not_auth_not_toggle_help()
     {
         // Auth (no user)
         // When
@@ -49,7 +49,7 @@ class UsersExtraTest extends TestCase
         $response->assertRedirect(route('login'));
     }
 
-    public function testPassword()
+    public function test_password()
     {
         // Auth
         $this->actingAs($this->admin);
@@ -64,7 +64,7 @@ class UsersExtraTest extends TestCase
         $response->assertSuccessful()->assertSeeInOrder([__('Change password')]);
     }
 
-    public function testNotAuthNotPassword()
+    public function test_not_auth_not_password()
     {
         // Auth
         $this->actingAs($this->not_admin);
@@ -79,7 +79,7 @@ class UsersExtraTest extends TestCase
         $response->assertForbidden();
     }
 
-    public function testUpdatePassword()
+    public function test_update_password()
     {
         // Auth
         $this->actingAs($this->admin);
@@ -97,7 +97,7 @@ class UsersExtraTest extends TestCase
         $response->assertRedirect();
     }
 
-    public function testNotAuthNotUpdatePassword()
+    public function test_not_auth_not_update_password()
     {
         // Auth
         $this->actingAs($this->not_admin);
@@ -115,7 +115,7 @@ class UsersExtraTest extends TestCase
         $response->assertForbidden();
     }
 
-    public function testLimpiarCache()
+    public function test_limpiar_cache()
     {
         // Auth
         $this->actingAs($this->profesor);
@@ -130,7 +130,7 @@ class UsersExtraTest extends TestCase
         $response->assertRedirect();
     }
 
-    public function testNotAuthNotLimpiarCache()
+    public function test_not_auth_not_limpiar_cache()
     {
         // Auth
         $this->actingAs($this->not_profesor_tutor);
@@ -145,7 +145,7 @@ class UsersExtraTest extends TestCase
         $response->assertForbidden();
     }
 
-    public function testManualActivation()
+    public function test_manual_activation()
     {
         // Auth
         $this->actingAs($this->admin);
@@ -164,7 +164,7 @@ class UsersExtraTest extends TestCase
         $this->assertNotNull($user->email_verified_at);
     }
 
-    public function testNotAuthNotManualActivation()
+    public function test_not_auth_not_manual_activation()
     {
         // Auth
         $this->actingAs($this->not_admin);
@@ -178,7 +178,7 @@ class UsersExtraTest extends TestCase
         $response->assertForbidden();
     }
 
-    public function testToggleBlocked()
+    public function test_toggle_blocked()
     {
         // Auth
         $this->actingAs($this->admin);
@@ -197,7 +197,7 @@ class UsersExtraTest extends TestCase
         $this->assertNotNull($user->blocked_date);
     }
 
-    public function testNotAuthNotToggleBlocked()
+    public function test_not_auth_not_toggle_blocked()
     {
         // Auth
         $this->actingAs($this->not_admin);
@@ -214,7 +214,7 @@ class UsersExtraTest extends TestCase
         $response->assertForbidden();
     }
 
-    public function testAccionesGrupoVerify()
+    public function test_acciones_grupo_verify()
     {
         // Auth
         $this->actingAs($this->admin);
@@ -235,7 +235,7 @@ class UsersExtraTest extends TestCase
         $this->assertNotNull($user1->email_verified_at);
     }
 
-    public function testAccionesGrupoTag()
+    public function test_acciones_grupo_tag()
     {
         // Auth
         $this->actingAs($this->admin);
@@ -254,7 +254,7 @@ class UsersExtraTest extends TestCase
         $response->assertRedirect();
     }
 
-    public function testAccionesGrupoUntag()
+    public function test_acciones_grupo_untag()
     {
         // Auth
         $this->actingAs($this->admin);
@@ -275,7 +275,7 @@ class UsersExtraTest extends TestCase
         $this->assertSame(['c'], $user->etiquetas());
     }
 
-    public function testAccionesGrupoUntagConservaResto()
+    public function test_acciones_grupo_untag_conserva_resto()
     {
         // Auth
         $this->actingAs($this->admin);
@@ -296,7 +296,7 @@ class UsersExtraTest extends TestCase
         $this->assertSame(['extra'], $user->etiquetas());
     }
 
-    public function testAccionesGrupoEnroll()
+    public function test_acciones_grupo_enroll()
     {
         // Auth
         $this->actingAs($this->admin);
@@ -320,7 +320,7 @@ class UsersExtraTest extends TestCase
         ]);
     }
 
-    public function testNotAuthNotAccionesGrupo()
+    public function test_not_auth_not_acciones_grupo()
     {
         // Auth
         $this->actingAs($this->not_admin);
@@ -335,7 +335,7 @@ class UsersExtraTest extends TestCase
         $response->assertForbidden();
     }
 
-    public function testAccionesGrupoBlock()
+    public function test_acciones_grupo_block()
     {
         // Auth
         $this->actingAs($this->admin);
@@ -355,7 +355,7 @@ class UsersExtraTest extends TestCase
         $this->assertNotNull($user->blocked_date);
     }
 
-    public function testAccionesGrupoUnblock()
+    public function test_acciones_grupo_unblock()
     {
         // Auth
         $this->actingAs($this->admin);
@@ -375,7 +375,7 @@ class UsersExtraTest extends TestCase
         $this->assertNull($user->blocked_date);
     }
 
-    public function testAccionesGrupoDelete()
+    public function test_acciones_grupo_delete()
     {
         // Auth
         $this->actingAs($this->admin);
@@ -399,7 +399,7 @@ class UsersExtraTest extends TestCase
     // User model — quick coverage wins
     // ---------------------------------------------------------------------------
 
-    public function testAvatarUrlConGravatarEmail(): void
+    public function test_avatar_url_con_gravatar_email(): void
     {
         $user = User::factory()->create([
             'gravatar_email' => 'gravatar@example.com',
@@ -411,7 +411,7 @@ class UsersExtraTest extends TestCase
         $this->assertStringContainsString($hash, $url);
     }
 
-    public function testHasAnyRoleConString(): void
+    public function test_has_any_role_con_string(): void
     {
         // Calling hasAnyRole with a plain string (non-array) hits the else branch
         $result = $this->alumno->hasAnyRole('alumno');
@@ -419,7 +419,7 @@ class UsersExtraTest extends TestCase
         $this->assertTrue($result);
     }
 
-    public function testMilestonesRelationship(): void
+    public function test_milestones_relationship(): void
     {
         $curso = Curso::factory()->create();
         $milestone = Milestone::factory()->create(['curso_id' => $curso->id]);
@@ -429,7 +429,7 @@ class UsersExtraTest extends TestCase
         $this->assertTrue($this->alumno->milestones->contains($milestone));
     }
 
-    public function testNewThreadsCountConCurso(): void
+    public function test_new_threads_count_con_curso(): void
     {
         $curso = Curso::factory()->create();
 

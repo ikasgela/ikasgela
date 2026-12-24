@@ -4,7 +4,6 @@ namespace Tests\Feature;
 
 use App\Listeners\ActivarUsuario;
 use App\Listeners\ZipStreamedListener;
-use App\Models\User;
 use Illuminate\Auth\Events\Verified;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\Storage;
@@ -17,7 +16,7 @@ class ListenersTest extends TestCase
 
     // --- ZipStreamedListener::handle ---
 
-    public function testZipStreamedListenerHandle()
+    public function test_zip_streamed_listener_handle()
     {
         Storage::fake('temp');
         Storage::disk('temp')->makeDirectory('my-export-dir');
@@ -26,7 +25,7 @@ class ListenersTest extends TestCase
 
         $event = $this->createStub(ZipStreamed::class);
 
-        $listener = new ZipStreamedListener();
+        $listener = new ZipStreamedListener;
         $listener->handle($event);
 
         // Session key should be forgotten
@@ -35,15 +34,15 @@ class ListenersTest extends TestCase
 
     // --- ActivarUsuario::__construct ---
 
-    public function testActivarUsuarioConstruct()
+    public function test_activar_usuario_construct()
     {
-        $listener = new ActivarUsuario();
+        $listener = new ActivarUsuario;
         $this->assertInstanceOf(ActivarUsuario::class, $listener);
     }
 
     // --- ActivarUsuario::handle ---
 
-    public function testActivarUsuarioHandle()
+    public function test_activar_usuario_handle()
     {
         // Disable Gitea so GiteaClient is not called
         config(['ikasgela.gitea_enabled' => false]);
@@ -53,7 +52,7 @@ class ListenersTest extends TestCase
 
         $event = new Verified($this->alumno);
 
-        $listener = new ActivarUsuario();
+        $listener = new ActivarUsuario;
         $listener->handle($event);
 
         // Just assert that the method ran without throwing

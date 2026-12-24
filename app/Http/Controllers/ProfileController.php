@@ -8,6 +8,7 @@ use Ikasgela\Gitea\GiteaClient;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+
 use function back;
 use function config;
 use function view;
@@ -78,7 +79,7 @@ class ProfileController extends Controller
         $this->validate($request, [
             'current' => 'required',
             'password' => 'required|string|min:8|confirmed',
-            'password_confirmation' => 'required|string|min:8'
+            'password_confirmation' => 'required|string|min:8',
         ]);
 
         $user = User::find(Auth::id());

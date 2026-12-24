@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Illuminate\Support\Facades\View;
 use Override;
 use Tests\TestCase;
 
@@ -11,13 +12,13 @@ class HomeControllerTest extends TestCase
     use DatabaseTransactions;
 
     #[Override]
-    public function setUp(): void
+    protected function setUp(): void
     {
         parent::setUp();
         parent::crearUsuarios();
     }
 
-    public function testIndexProfesorRedirectsToProfesor()
+    public function test_index_profesor_redirects_to_profesor()
     {
         // Auth
         $this->actingAs($this->profesor);
@@ -29,7 +30,7 @@ class HomeControllerTest extends TestCase
         $response->assertRedirect(route('profesor.index'));
     }
 
-    public function testIndexAdminRedirectsToAdmin()
+    public function test_index_admin_redirects_to_admin()
     {
         // Auth
         $this->actingAs($this->admin);
@@ -41,7 +42,7 @@ class HomeControllerTest extends TestCase
         $response->assertRedirect(route('admin.index'));
     }
 
-    public function testIndexTutorRedirectsToTutor()
+    public function test_index_tutor_redirects_to_tutor()
     {
         // Auth
         $this->actingAs($this->tutor);
@@ -53,7 +54,7 @@ class HomeControllerTest extends TestCase
         $response->assertRedirect(route('tutor.index'));
     }
 
-    public function testIndexAlumnoRedirectsToUsersHome()
+    public function test_index_alumno_redirects_to_users_home()
     {
         // Auth
         $this->actingAs($this->alumno);
@@ -65,7 +66,7 @@ class HomeControllerTest extends TestCase
         $response->assertRedirect(route('users.home'));
     }
 
-    public function testPortadaAsAdminRedirectsToAdmin()
+    public function test_portada_as_admin_redirects_to_admin()
     {
         $this->actingAs($this->admin);
 
@@ -74,10 +75,10 @@ class HomeControllerTest extends TestCase
         $response->assertRedirect(route('admin.index'));
     }
 
-    public function testIndexGuestShowsWelcomeView()
+    public function test_index_guest_shows_welcome_view()
     {
         // No auth (guest) — share current_organization as the view expects it
-        \Illuminate\Support\Facades\View::share('current_organization', null);
+        View::share('current_organization', null);
 
         $response = $this->get(route('portada'));
 

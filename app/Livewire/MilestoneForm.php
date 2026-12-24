@@ -19,15 +19,25 @@ class MilestoneForm extends Component
     public ?int $curso_id = null;
 
     public string $name = '';
+
     public ?string $date = null;
+
     public ?string $start_date = null;
+
     public bool $published = false;
+
     public ?string $decimals = null;
+
     public bool $truncate = false;
+
     public bool $normalizar_nota = false;
+
     public ?string $ajuste_proporcional_nota = null;
+
     public string $etiquetas = 'base';
+
     public ?string $num_actividades_obligatorias = null;
+
     public ?string $qualification_id = null;
 
     public function mount(?Milestone $milestone = null, ?int $curso_id = null)

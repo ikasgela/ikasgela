@@ -17,13 +17,13 @@ class SelectorsCRUDTest extends TestCase
     ];
 
     #[Override]
-    public function setUp(): void
+    protected function setUp(): void
     {
         parent::setUp();
         parent::crearUsuarios();
     }
 
-    public function testIndex()
+    public function test_index()
     {
         // Auth
         $this->actingAs($this->profesor);
@@ -39,7 +39,7 @@ class SelectorsCRUDTest extends TestCase
         $response->assertSuccessful()->assertSee($selector->titulo);
     }
 
-    public function testIndexAdminFiltro()
+    public function test_index_admin_filtro()
     {
         // Auth
         $this->actingAs($this->admin);
@@ -54,7 +54,7 @@ class SelectorsCRUDTest extends TestCase
         $response->assertSuccessful()->assertSee($selector->titulo);
     }
 
-    public function testNotAdminProfesorNotIndex()
+    public function test_not_admin_profesor_not_index()
     {
         // Auth
         $this->actingAs($this->not_admin_profesor);
@@ -67,7 +67,7 @@ class SelectorsCRUDTest extends TestCase
         $response->assertForbidden();
     }
 
-    public function testNotAuthNotIndex()
+    public function test_not_auth_not_index()
     {
         // Auth
         // Given
@@ -78,7 +78,7 @@ class SelectorsCRUDTest extends TestCase
         $response->assertRedirect(route('login'));
     }
 
-    public function testCreate()
+    public function test_create()
     {
         // Auth
         $this->actingAs($this->profesor);
@@ -91,7 +91,7 @@ class SelectorsCRUDTest extends TestCase
         $response->assertSuccessful()->assertSeeInOrder([__('New selector'), __('Save')]);
     }
 
-    public function testNotAdminProfesorNotCreate()
+    public function test_not_admin_profesor_not_create()
     {
         // Auth
         $this->actingAs($this->not_admin_profesor);
@@ -104,7 +104,7 @@ class SelectorsCRUDTest extends TestCase
         $response->assertForbidden();
     }
 
-    public function testNotAuthNotCreate()
+    public function test_not_auth_not_create()
     {
         // Auth
         // Given
@@ -115,7 +115,7 @@ class SelectorsCRUDTest extends TestCase
         $response->assertRedirect(route('login'));
     }
 
-    public function testStore()
+    public function test_store()
     {
         // Auth
         $this->actingAs($this->profesor);
@@ -131,7 +131,7 @@ class SelectorsCRUDTest extends TestCase
         $this->assertEquals($total + 1, Selector::all()->count());
     }
 
-    public function testNotAdminProfesorNotStore()
+    public function test_not_admin_profesor_not_store()
     {
         // Auth
         $this->actingAs($this->not_admin_profesor);
@@ -146,7 +146,7 @@ class SelectorsCRUDTest extends TestCase
         $response->assertForbidden();
     }
 
-    public function testNotAuthNotStore()
+    public function test_not_auth_not_store()
     {
         // Auth
         // Given
@@ -159,7 +159,7 @@ class SelectorsCRUDTest extends TestCase
         $response->assertRedirect(route('login'));
     }
 
-    public function testStoreUntestedRequiredFields()
+    public function test_store_untested_required_fields()
     {
         // Auth
         $this->actingAs($this->profesor);
@@ -168,7 +168,7 @@ class SelectorsCRUDTest extends TestCase
         $curso = Curso::factory()->create();
         setting_usuario(['curso_actual' => $curso->id]);
         $total = Selector::all()->count();
-        $empty = new Selector();
+        $empty = new Selector;
         foreach ($this->required as $field) {
             $empty->$field = '0';
         }
@@ -195,14 +195,14 @@ class SelectorsCRUDTest extends TestCase
         $response->assertSessionHasErrors($field);
     }
 
-    public function testStoreTestingNotRequiredFields()
+    public function test_store_testing_not_required_fields()
     {
         foreach ($this->required as $field) {
             $this->storeRequires($field);
         }
     }
 
-    public function testShow()
+    public function test_show()
     {
         // Auth
         $this->actingAs($this->profesor);
@@ -217,7 +217,7 @@ class SelectorsCRUDTest extends TestCase
         $response->assertSuccessful()->assertSee($selector->titulo);
     }
 
-    public function testNotAdminProfesorNotShow()
+    public function test_not_admin_profesor_not_show()
     {
         // Auth
         $this->actingAs($this->not_admin_profesor);
@@ -232,7 +232,7 @@ class SelectorsCRUDTest extends TestCase
         $response->assertForbidden();
     }
 
-    public function testNotAuthNotShow()
+    public function test_not_auth_not_show()
     {
         // Given
         $selector = Selector::factory()->create();
@@ -244,7 +244,7 @@ class SelectorsCRUDTest extends TestCase
         $response->assertRedirect(route('login'));
     }
 
-    public function testEdit()
+    public function test_edit()
     {
         // Auth
         $this->actingAs($this->profesor);
@@ -259,7 +259,7 @@ class SelectorsCRUDTest extends TestCase
         $response->assertSuccessful()->assertSeeInOrder([$selector->titulo, __('Save')]);
     }
 
-    public function testNotAdminProfesorNotEdit()
+    public function test_not_admin_profesor_not_edit()
     {
         // Auth
         $this->actingAs($this->not_admin_profesor);
@@ -274,7 +274,7 @@ class SelectorsCRUDTest extends TestCase
         $response->assertForbidden();
     }
 
-    public function testNotAuthNotEdit()
+    public function test_not_auth_not_edit()
     {
         // Auth
         // Given
@@ -287,7 +287,7 @@ class SelectorsCRUDTest extends TestCase
         $response->assertRedirect(route('login'));
     }
 
-    public function testUpdate()
+    public function test_update()
     {
         // Auth
         $this->actingAs($this->profesor);
@@ -303,7 +303,7 @@ class SelectorsCRUDTest extends TestCase
         $this->assertDatabaseHas('selectors', ['id' => $selector->id, 'titulo' => 'Updated']);
     }
 
-    public function testNotAdminProfesorNotUpdate()
+    public function test_not_admin_profesor_not_update()
     {
         // Auth
         $this->actingAs($this->not_admin_profesor);
@@ -319,7 +319,7 @@ class SelectorsCRUDTest extends TestCase
         $response->assertForbidden();
     }
 
-    public function testNotAuthNotUpdate()
+    public function test_not_auth_not_update()
     {
         // Auth
         // Given
@@ -333,14 +333,14 @@ class SelectorsCRUDTest extends TestCase
         $response->assertRedirect(route('login'));
     }
 
-    public function testUpdateUntestedRequiredFields()
+    public function test_update_untested_required_fields()
     {
         // Auth
         $this->actingAs($this->profesor);
 
         // Given
         $selector = Selector::factory()->create();
-        $empty = new Selector();
+        $empty = new Selector;
         foreach ($this->required as $field) {
             $empty->$field = '0';
         }
@@ -368,14 +368,14 @@ class SelectorsCRUDTest extends TestCase
         $response->assertSessionHasErrors($field);
     }
 
-    public function testUpdateTestingNotRequiredFields()
+    public function test_update_testing_not_required_fields()
     {
         foreach ($this->required as $field) {
             $this->updateRequires($field);
         }
     }
 
-    public function testDelete()
+    public function test_delete()
     {
         // Auth
         $this->actingAs($this->profesor);
@@ -390,7 +390,7 @@ class SelectorsCRUDTest extends TestCase
         $this->assertDatabaseMissing('selectors', ['id' => $selector->id]);
     }
 
-    public function testNotAdminProfesorNotDelete()
+    public function test_not_admin_profesor_not_delete()
     {
         // Auth
         $this->actingAs($this->not_admin_profesor);
@@ -405,7 +405,7 @@ class SelectorsCRUDTest extends TestCase
         $response->assertForbidden();
     }
 
-    public function testNotAuthNotDelete()
+    public function test_not_auth_not_delete()
     {
         // Auth
         // Given

@@ -2,11 +2,11 @@
 
 namespace Tests\Feature\Recursos\TestResults;
 
-use Override;
 use App\Models\Actividad;
 use App\Models\Curso;
 use App\Models\TestResult;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Override;
 use Tests\TestCase;
 
 class TestResultsExtraTest extends TestCase
@@ -14,13 +14,13 @@ class TestResultsExtraTest extends TestCase
     use DatabaseTransactions;
 
     #[Override]
-    public function setUp(): void
+    protected function setUp(): void
     {
         parent::setUp();
         parent::crearUsuarios();
     }
 
-    public function testToggleTituloVisible()
+    public function test_toggle_titulo_visible()
     {
         // Auth
         $this->actingAs($this->profesor);
@@ -47,7 +47,7 @@ class TestResultsExtraTest extends TestCase
         ]);
     }
 
-    public function testToggleDescripcionVisible()
+    public function test_toggle_descripcion_visible()
     {
         // Auth
         $this->actingAs($this->profesor);
@@ -74,7 +74,7 @@ class TestResultsExtraTest extends TestCase
         ]);
     }
 
-    public function testDuplicar()
+    public function test_duplicar()
     {
         // Auth
         $this->actingAs($this->profesor);
@@ -91,7 +91,7 @@ class TestResultsExtraTest extends TestCase
         $this->assertSame($count + 1, TestResult::count());
     }
 
-    public function testRellenar()
+    public function test_rellenar()
     {
         // Auth
         $this->actingAs($this->profesor);
@@ -115,7 +115,7 @@ class TestResultsExtraTest extends TestCase
         ]);
     }
 
-    public function testNotAuthNotToggle()
+    public function test_not_auth_not_toggle()
     {
         // Auth
         $this->actingAs($this->not_admin_profesor);
@@ -131,7 +131,7 @@ class TestResultsExtraTest extends TestCase
         $response->assertForbidden();
     }
 
-    public function testNotAuthNotDuplicar()
+    public function test_not_auth_not_duplicar()
     {
         // Auth
         $this->actingAs($this->not_admin_profesor);
@@ -146,14 +146,14 @@ class TestResultsExtraTest extends TestCase
         $response->assertForbidden();
     }
 
-    public function testResultadoCuandoSinPreguntas()
+    public function test_resultado_cuando_sin_preguntas()
     {
         $test_result = TestResult::factory()->create(['num_preguntas' => 0]);
 
         $this->assertEquals('?', $test_result->resultado());
     }
 
-    public function testDuplicarConCursoDestino()
+    public function test_duplicar_con_curso_destino()
     {
         $curso_destino = Curso::factory()->create();
         $test_result = TestResult::factory()->create();

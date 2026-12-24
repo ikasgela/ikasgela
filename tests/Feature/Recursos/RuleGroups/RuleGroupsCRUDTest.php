@@ -19,13 +19,13 @@ class RuleGroupsCRUDTest extends TestCase
     ];
 
     #[Override]
-    public function setUp(): void
+    protected function setUp(): void
     {
         parent::setUp();
         parent::crearUsuarios();
     }
 
-    public function testCreate()
+    public function test_create()
     {
         // Auth
         $this->actingAs($this->profesor);
@@ -40,7 +40,7 @@ class RuleGroupsCRUDTest extends TestCase
         $response->assertSuccessful()->assertSeeInOrder([__('New rule group'), __('Save')]);
     }
 
-    public function testNotAdminProfesorNotCreate()
+    public function test_not_admin_profesor_not_create()
     {
         // Auth
         $this->actingAs($this->not_admin_profesor);
@@ -55,7 +55,7 @@ class RuleGroupsCRUDTest extends TestCase
         $response->assertForbidden();
     }
 
-    public function testNotAuthNotCreate()
+    public function test_not_auth_not_create()
     {
         // Auth
         // Given
@@ -68,7 +68,7 @@ class RuleGroupsCRUDTest extends TestCase
         $response->assertRedirect(route('login'));
     }
 
-    public function testStore()
+    public function test_store()
     {
         // Auth
         $this->actingAs($this->profesor);
@@ -84,7 +84,7 @@ class RuleGroupsCRUDTest extends TestCase
         $this->assertEquals($total + 1, RuleGroup::all()->count());
     }
 
-    public function testNotAdminProfesorNotStore()
+    public function test_not_admin_profesor_not_store()
     {
         // Auth
         $this->actingAs($this->not_admin_profesor);
@@ -99,7 +99,7 @@ class RuleGroupsCRUDTest extends TestCase
         $response->assertForbidden();
     }
 
-    public function testNotAuthNotStore()
+    public function test_not_auth_not_store()
     {
         // Auth
         // Given
@@ -112,7 +112,7 @@ class RuleGroupsCRUDTest extends TestCase
         $response->assertRedirect(route('login'));
     }
 
-    public function testStoreRequiresOperador()
+    public function test_store_requires_operador()
     {
         // Auth
         $this->actingAs($this->profesor);
@@ -127,7 +127,7 @@ class RuleGroupsCRUDTest extends TestCase
         $response->assertSessionHasErrors('operador');
     }
 
-    public function testStoreRequiresAccion()
+    public function test_store_requires_accion()
     {
         // Auth
         $this->actingAs($this->profesor);
@@ -142,7 +142,7 @@ class RuleGroupsCRUDTest extends TestCase
         $response->assertSessionHasErrors('accion');
     }
 
-    public function testStoreRequiresResultado()
+    public function test_store_requires_resultado()
     {
         // Auth
         $this->actingAs($this->profesor);
@@ -157,7 +157,7 @@ class RuleGroupsCRUDTest extends TestCase
         $response->assertSessionHasErrors('resultado');
     }
 
-    public function testEdit()
+    public function test_edit()
     {
         // Auth
         $this->actingAs($this->profesor);
@@ -172,7 +172,7 @@ class RuleGroupsCRUDTest extends TestCase
         $response->assertSuccessful()->assertSeeInOrder([__('Edit rule group'), __('Save')]);
     }
 
-    public function testNotAdminProfesorNotEdit()
+    public function test_not_admin_profesor_not_edit()
     {
         // Auth
         $this->actingAs($this->not_admin_profesor);
@@ -187,7 +187,7 @@ class RuleGroupsCRUDTest extends TestCase
         $response->assertForbidden();
     }
 
-    public function testNotAuthNotEdit()
+    public function test_not_auth_not_edit()
     {
         // Auth
         // Given
@@ -200,7 +200,7 @@ class RuleGroupsCRUDTest extends TestCase
         $response->assertRedirect(route('login'));
     }
 
-    public function testUpdate()
+    public function test_update()
     {
         // Auth
         $this->actingAs($this->profesor);
@@ -216,7 +216,7 @@ class RuleGroupsCRUDTest extends TestCase
         $this->assertDatabaseHas('rule_groups', ['id' => $rule_group->id, 'operador' => 'or']);
     }
 
-    public function testNotAdminProfesorNotUpdate()
+    public function test_not_admin_profesor_not_update()
     {
         // Auth
         $this->actingAs($this->not_admin_profesor);
@@ -231,7 +231,7 @@ class RuleGroupsCRUDTest extends TestCase
         $response->assertForbidden();
     }
 
-    public function testNotAuthNotUpdate()
+    public function test_not_auth_not_update()
     {
         // Auth
         // Given
@@ -244,7 +244,7 @@ class RuleGroupsCRUDTest extends TestCase
         $response->assertRedirect(route('login'));
     }
 
-    public function testDelete()
+    public function test_delete()
     {
         // Auth
         $this->actingAs($this->profesor);
@@ -259,7 +259,7 @@ class RuleGroupsCRUDTest extends TestCase
         $this->assertDatabaseMissing('rule_groups', ['id' => $rule_group->id]);
     }
 
-    public function testNotAdminProfesorNotDelete()
+    public function test_not_admin_profesor_not_delete()
     {
         // Auth
         $this->actingAs($this->not_admin_profesor);
@@ -274,7 +274,7 @@ class RuleGroupsCRUDTest extends TestCase
         $response->assertForbidden();
     }
 
-    public function testNotAuthNotDelete()
+    public function test_not_auth_not_delete()
     {
         // Auth
         // Given
@@ -287,7 +287,7 @@ class RuleGroupsCRUDTest extends TestCase
         $response->assertRedirect(route('login'));
     }
 
-    public function testDuplicar()
+    public function test_duplicar()
     {
         // Auth
         $this->actingAs($this->profesor);
@@ -303,7 +303,7 @@ class RuleGroupsCRUDTest extends TestCase
         $this->assertEquals($total + 1, RuleGroup::all()->count());
     }
 
-    public function testNotAdminProfesorNotDuplicar()
+    public function test_not_admin_profesor_not_duplicar()
     {
         // Auth
         $this->actingAs($this->not_admin_profesor);
@@ -318,7 +318,7 @@ class RuleGroupsCRUDTest extends TestCase
         $response->assertForbidden();
     }
 
-    public function testNotAuthNotDuplicar()
+    public function test_not_auth_not_duplicar()
     {
         // Auth
         // Given
@@ -331,7 +331,7 @@ class RuleGroupsCRUDTest extends TestCase
         $response->assertRedirect(route('login'));
     }
 
-    public function testIndex()
+    public function test_index()
     {
         // Auth
         $this->actingAs($this->profesor);
@@ -343,7 +343,7 @@ class RuleGroupsCRUDTest extends TestCase
         $response->assertNotFound();
     }
 
-    public function testShow()
+    public function test_show()
     {
         // Auth
         $this->actingAs($this->profesor);

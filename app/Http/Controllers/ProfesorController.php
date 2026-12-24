@@ -30,8 +30,8 @@ use Zip;
 
 class ProfesorController extends Controller
 {
-    use PaginarUltima;
     use JPlagRunner;
+    use PaginarUltima;
 
     public function __construct()
     {
@@ -97,7 +97,7 @@ class ProfesorController extends Controller
                     $alumnos = $alumnos->whereHas('actividades', function ($query) {
                         $query->where('auto_avance', false)->where('estado', 30);
                     });
-                } else if (session('profesor_filtro_alumnos') == 'C') {
+                } elseif (session('profesor_filtro_alumnos') == 'C') {
                     $alumnos = $alumnos->whereHas('actividades', function ($query) {
                         $query->where('auto_avance', false)
                             ->where('fecha_limite', '<', now())
@@ -109,11 +109,11 @@ class ProfesorController extends Controller
                     $alumnos = $alumnos->whereHas('actividades', function ($query) {
                         $query->where('auto_avance', false)->tag('examen', false)->where('estado', 30);
                     });
-                } else if (session('profesor_filtro_alumnos') == 'ACT') {
+                } elseif (session('profesor_filtro_alumnos') == 'ACT') {
                     $alumnos = $alumnos->whereHas('actividades', function ($query) {
                         $query->where('auto_avance', false)->tag('examen', false)->whereIn('estado', [10, 11, 20, 21]);
                     });
-                } else if (session('profesor_filtro_alumnos') == 'C') {
+                } elseif (session('profesor_filtro_alumnos') == 'C') {
                     $alumnos = $alumnos->whereHas('actividades', function ($query) {
                         $query->where('auto_avance', false)
                             ->tag('examen', false)
@@ -123,8 +123,9 @@ class ProfesorController extends Controller
                 }
             }
 
-            if (!is_null(session('tags_usuario')))
+            if (!is_null(session('tags_usuario'))) {
                 $alumnos = $alumnos->tags(session('tags_usuario'));
+            }
 
             $usuarios = match (session('profesor_filtro_alumnos')) {
                 'R', 'ACT' => $alumnos->orderBy('last_active')->get(),
@@ -236,7 +237,7 @@ class ProfesorController extends Controller
             if (isset($usuarios[$pos + 1])) {
                 $user_siguiente = $usuarios[$pos + 1];
             }
-        } else if (count($usuarios) > 0) {
+        } elseif (count($usuarios) > 0) {
             $user_siguiente = $usuarios[0];
         }
 
@@ -420,10 +421,11 @@ class ProfesorController extends Controller
             $clon->plantilla_id = $actividad->id;
             $clon->orden = $clon->id;
 
-            if (request()->has('fecha_override_enable'))
+            if (request()->has('fecha_override_enable')) {
                 $clon->establecerFechaEntrega(request('fecha_override'));
-            else
+            } else {
                 $clon->establecerFechaEntrega();
+            }
 
             $clon->save();
 
@@ -432,7 +434,7 @@ class ProfesorController extends Controller
             CacheClear::create(['fecha' => $clon->fecha_entrega, 'user_id' => $user->id]);
             CacheClear::create(['fecha' => $clon->fecha_limite, 'user_id' => $user->id]);
 
-            $asignadas .= "- " . $clon->unidad->nombre . " - " . $clon->nombre . ".\n";
+            $asignadas .= '- ' . $clon->unidad->nombre . ' - ' . $clon->nombre . ".\n";
 
             // La tarea nace en estado 10 (o 11 si la plantilla es final)
             $estado_inicial = $clon->final ? 11 : 10;
@@ -470,16 +472,17 @@ class ProfesorController extends Controller
             $clon->plantilla_id = $actividad->id;
             $clon->orden = $clon->id;
 
-            if (request()->has('fecha_override_enable'))
+            if (request()->has('fecha_override_enable')) {
                 $clon->establecerFechaEntrega(request('fecha_override'));
-            else
+            } else {
                 $clon->establecerFechaEntrega();
+            }
 
             $clon->addEtiqueta('trabajo en equipo');
 
             $clon->save();
 
-            $asignadas .= "- " . $clon->unidad->nombre . " - " . $clon->nombre . ".\n";
+            $asignadas .= '- ' . $clon->unidad->nombre . ' - ' . $clon->nombre . ".\n";
 
             // Asociar la tarea al equipo
             $team->actividades()->attach($clon);
@@ -557,8 +560,9 @@ class ProfesorController extends Controller
 
     public function updateNotaManual(User $user, Curso $curso, Request $request, ?Milestone $milestone = null)
     {
-        if (!Auth::user()->hasAnyRole(['admin', 'profesor']))
+        if (!Auth::user()->hasAnyRole(['admin', 'profesor'])) {
             abort('403');
+        }
 
         abort_unless(
             Auth::user()->hasRole('admin') ||
@@ -636,6 +640,7 @@ class ProfesorController extends Controller
         if (session('profesor_filtro_actividades_etiquetas')) {
             $actividades = $actividades->tags(session('tags_actividades'));
         }
+
         return $actividades;
     }
 
@@ -648,7 +653,7 @@ class ProfesorController extends Controller
                 $alumnos = $alumnos->whereHas('actividades', function ($query) {
                     $query->where('auto_avance', false)->where('estado', 30);
                 });
-            } else if (session('profesor_filtro_alumnos') == 'C') {
+            } elseif (session('profesor_filtro_alumnos') == 'C') {
                 $alumnos = $alumnos->whereHas('actividades', function ($query) {
                     $query->where('auto_avance', false)
                         ->where('fecha_limite', '<', now())
@@ -660,11 +665,11 @@ class ProfesorController extends Controller
                 $alumnos = $alumnos->whereHas('actividades', function ($query) {
                     $query->where('auto_avance', false)->tag('examen', false)->where('estado', 30);
                 });
-            } else if (session('profesor_filtro_alumnos') == 'ACT') {
+            } elseif (session('profesor_filtro_alumnos') == 'ACT') {
                 $alumnos = $alumnos->whereHas('actividades', function ($query) {
                     $query->where('auto_avance', false)->tag('examen', false)->whereIn('estado', [10, 11, 20, 21]);
                 });
-            } else if (session('profesor_filtro_alumnos') == 'C') {
+            } elseif (session('profesor_filtro_alumnos') == 'C') {
                 $alumnos = $alumnos->whereHas('actividades', function ($query) {
                     $query->where('auto_avance', false)
                         ->tag('examen', false)
@@ -689,8 +694,9 @@ class ProfesorController extends Controller
             $alumnos = $alumnos->noBloqueado();
         }
 
-        if (!is_null(session('tags_usuario')))
+        if (!is_null(session('tags_usuario'))) {
             $alumnos = $alumnos->tags(session('tags_usuario'));
+        }
 
         return $alumnos;
     }
@@ -703,10 +709,10 @@ class ProfesorController extends Controller
      * (pendientes de revisión) activo, el alumno actual se queda sin pendientes
      * del tipo buscado.
      *
-     * @param User $alumno Alumno actual (se excluye de la búsqueda).
-     * @param bool|null $examen `true`: solo alumnos con pendientes de **examen**;
-     *   `false`: solo alumnos con pendientes **normales**; `null` (comportamiento
-     *   heredado): cualquier pendiente, incluidos exámenes si el filtro `E` está activo.
+     * @param  User  $alumno  Alumno actual (se excluye de la búsqueda).
+     * @param  bool|null  $examen  `true`: solo alumnos con pendientes de **examen**;
+     *                             `false`: solo alumnos con pendientes **normales**; `null` (comportamiento
+     *                             heredado): cualquier pendiente, incluidos exámenes si el filtro `E` está activo.
      * @return User|null
      */
     public function siguienteAlumnoConPendientes(User $alumno, ?bool $examen = null)
@@ -724,9 +730,9 @@ class ProfesorController extends Controller
 
                 if ($examen === true) {
                     $query->tag('examen', true);
-                } else if ($examen === false) {
+                } elseif ($examen === false) {
                     $query->tag('examen', false);
-                } else if (session('profesor_filtro_actividades_examen') != 'E') {
+                } elseif (session('profesor_filtro_actividades_examen') != 'E') {
                     // `null` (heredado): mismo criterio que el filtro R sin E
                     $query->tag('examen', false);
                 }

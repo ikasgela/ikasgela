@@ -13,14 +13,14 @@ class T1_TareasTest extends DuskTestCase
 {
     use BrowserUiHelpers;
 
-    public function testLogin()
+    public function test_login()
     {
         $this->browse(function (Browser $browser) {
             $this->loginAs($browser, 'marc@ikasgela.com', '12345Abcde', 'users.home');
         });
     }
 
-    public function testAceptarTareaBienvenida()
+    public function test_aceptar_tarea_bienvenida()
     {
         $this->browse(function (Browser $browser) {
             $browser->visit(route('users.home'));
@@ -30,7 +30,7 @@ class T1_TareasTest extends DuskTestCase
         });
     }
 
-    public function testArchivarTareaBienvenida()
+    public function test_archivar_tarea_bienvenida()
     {
         $this->browse(function (Browser $browser) {
             $browser->visit(route('users.home'));
@@ -41,7 +41,7 @@ class T1_TareasTest extends DuskTestCase
         });
     }
 
-    public function testActividad()
+    public function test_actividad()
     {
         $alumno = User::where('email', 'marc@ikasgela.com')->firstOrFail();
         $actividadAgenda = Actividad::where('plantilla', true)
@@ -148,7 +148,7 @@ class T1_TareasTest extends DuskTestCase
         });
     }
 
-    public function testLogout()
+    public function test_logout()
     {
         $this->browse(function (Browser $browser) {
             $this->logoutToPortada($browser);

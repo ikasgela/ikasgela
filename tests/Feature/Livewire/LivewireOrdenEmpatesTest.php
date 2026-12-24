@@ -38,7 +38,7 @@ class LivewireOrdenEmpatesTest extends TestCase
 
     private Rubric $rubric;
 
-    public function setUp(): void
+    protected function setUp(): void
     {
         parent::setUp();
         $this->crearUsuarios();
@@ -52,7 +52,7 @@ class LivewireOrdenEmpatesTest extends TestCase
      */
     private function orden(int $ts, int $fraccion = 0): string
     {
-        return sprintf('%08x-%04x-7%03x-8000-000000000000', $ts >> 16, $ts & 0xffff, $fraccion);
+        return sprintf('%08x-%04x-7%03x-8000-000000000000', $ts >> 16, $ts & 0xFFFF, $fraccion);
     }
 
     /**
@@ -73,7 +73,7 @@ class LivewireOrdenEmpatesTest extends TestCase
     // RubricComponent: grupos
     // ------------------------------------------------------------------
 
-    public function testDownGrupoPrimeroDelEmpateNoSaltaDosPosiciones(): void
+    public function test_down_grupo_primero_del_empate_no_salta_dos_posiciones(): void
     {
         // Serie: A(v2000, id<), B(v2000, id>), C(v3000)
         [$a, $b, $c] = $this->gruposConEmpate();
@@ -91,7 +91,7 @@ class LivewireOrdenEmpatesTest extends TestCase
         $this->assertSame($this->orden(3000), $c->fresh()->orden, 'C no debía tocarse');
     }
 
-    public function testDownGrupoSegundoDelEmpateCambiaAlSiguiente(): void
+    public function test_down_grupo_segundo_del_empate_cambia_al_siguiente(): void
     {
         // Serie: A(v2000, id<), B(v2000, id>), C(v3000)
         [$a, $b, $c] = $this->gruposConEmpate();
@@ -107,7 +107,7 @@ class LivewireOrdenEmpatesTest extends TestCase
         $this->assertSame($this->orden(2000), $a->fresh()->orden, 'A no debía tocarse');
     }
 
-    public function testUpGrupoUltimoNoSaltaDosPosiciones(): void
+    public function test_up_grupo_ultimo_no_salta_dos_posiciones(): void
     {
         // Serie: A(v1000), B(v2000, id<), C(v2000, id>) — C es la última.
         $a = CriteriaGroup::factory()->create(['rubric_id' => $this->rubric->id, 'titulo' => 'A', 'orden' => $this->orden(1000)]);
@@ -127,7 +127,7 @@ class LivewireOrdenEmpatesTest extends TestCase
         $this->assertSame($this->orden(1000), $a->fresh()->orden, 'A no debía tocarse');
     }
 
-    public function testUpGrupoTrasElEmpateCambiaAlVecino(): void
+    public function test_up_grupo_tras_el_empate_cambia_al_vecino(): void
     {
         // Serie: A(v1000), B(v2000, id<), C(v2000, id>) y D(v4000) posterior.
         $a = CriteriaGroup::factory()->create(['rubric_id' => $this->rubric->id, 'titulo' => 'A', 'orden' => $this->orden(1000)]);
@@ -150,7 +150,7 @@ class LivewireOrdenEmpatesTest extends TestCase
     // CriteriaGroupComponent: criterios
     // ------------------------------------------------------------------
 
-    public function testRightCriterioSegundoDelEmpateNoSaltaDosPosiciones(): void
+    public function test_right_criterio_segundo_del_empate_no_salta_dos_posiciones(): void
     {
         $grupo = CriteriaGroup::factory()->create(['rubric_id' => $this->rubric->id]);
 
@@ -177,7 +177,7 @@ class LivewireOrdenEmpatesTest extends TestCase
         $this->assertSame([$a->id, $b->id, $d->id, $c->id], $ids);
     }
 
-    public function testLeftCriterioTrasElEmpateNoSaltaDosPosiciones(): void
+    public function test_left_criterio_tras_el_empate_no_salta_dos_posiciones(): void
     {
         $grupo = CriteriaGroup::factory()->create(['rubric_id' => $this->rubric->id]);
 
@@ -199,7 +199,7 @@ class LivewireOrdenEmpatesTest extends TestCase
     // Estado primera/última (botones) con empates
     // ------------------------------------------------------------------
 
-    public function testIsFirstCriteriaGroupConEmpate(): void
+    public function test_is_first_criteria_group_con_empate(): void
     {
         // Empate en el `orden` mínimo: A(v2000, id<), B(v2000, id>), C(v3000)
         [$a, $b, $c] = $this->gruposConEmpate();
@@ -213,7 +213,7 @@ class LivewireOrdenEmpatesTest extends TestCase
         $this->assertFalse($componente->is_first_criteria_group($c->id));
     }
 
-    public function testIsLastCriteriaGroupConEmpate(): void
+    public function test_is_last_criteria_group_con_empate(): void
     {
         // Empate en el `orden` máximo: A(v1000), B(v2000, id<), C(v2000, id>)
         $a = CriteriaGroup::factory()->create(['rubric_id' => $this->rubric->id, 'orden' => $this->orden(1000)]);
@@ -235,14 +235,14 @@ class LivewireOrdenEmpatesTest extends TestCase
      */
     private function componenteGrupo(CriteriaGroup $grupo): CriteriaGroupComponent
     {
-        $componente = new CriteriaGroupComponent();
+        $componente = new CriteriaGroupComponent;
         $componente->criteria_group = $grupo;
         $componente->mount();
 
         return $componente;
     }
 
-    public function testIsFirstInGroupConEmpate(): void
+    public function test_is_first_in_group_con_empate(): void
     {
         $grupo = CriteriaGroup::factory()->create(['rubric_id' => $this->rubric->id]);
         // Empate en el `orden` mínimo: A(id<), B(id>), C por detrás
@@ -260,7 +260,7 @@ class LivewireOrdenEmpatesTest extends TestCase
         $this->assertFalse($componente($c->id));
     }
 
-    public function testIsLastInGroupConEmpate(): void
+    public function test_is_last_in_group_con_empate(): void
     {
         $grupo = CriteriaGroup::factory()->create(['rubric_id' => $this->rubric->id]);
         // Empate en el `orden` máximo: A(id<), B(id<), C(id>)
@@ -282,7 +282,7 @@ class LivewireOrdenEmpatesTest extends TestCase
     // La relación renderiza empates en orden `(orden, id)` determinista
     // ------------------------------------------------------------------
 
-    public function testRelacionOrdenaEmpatesPorId(): void
+    public function test_relacion_ordena_empates_por_id(): void
     {
         [$a, $b, $c] = $this->gruposConEmpate();
 

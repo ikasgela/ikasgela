@@ -10,14 +10,14 @@ class T3_ProfesorTest extends DuskTestCase
 {
     use BrowserUiHelpers;
 
-    public function testLogin()
+    public function test_login()
     {
         $this->browse(function (Browser $browser) {
             $this->loginAs($browser, 'profesor@ikasgela.com', '12345Abcde', 'profesor.index');
         });
     }
 
-    public function testPanel()
+    public function test_panel()
     {
         $this->browse(function (Browser $browser) {
             $browser->visit(route('profesor.index'));
@@ -28,7 +28,7 @@ class T3_ProfesorTest extends DuskTestCase
         });
     }
 
-    public function testTutoria()
+    public function test_tutoria()
     {
         $this->browse(function (Browser $browser) {
             $browser->visit(route('messages'));
@@ -38,7 +38,7 @@ class T3_ProfesorTest extends DuskTestCase
         });
     }
 
-    public function testEquipos()
+    public function test_equipos()
     {
         $this->browse(function (Browser $browser) {
             $browser->visit(route('teams.index'));
@@ -48,7 +48,7 @@ class T3_ProfesorTest extends DuskTestCase
         });
     }
 
-    public function testCursos()
+    public function test_cursos()
     {
         $this->browse(function (Browser $browser) {
             $browser->visit(route('users.portada'));
@@ -58,7 +58,7 @@ class T3_ProfesorTest extends DuskTestCase
         });
     }
 
-    public function testLogout()
+    public function test_logout()
     {
         $this->browse(function (Browser $browser) {
             $this->logoutToPortada($browser);

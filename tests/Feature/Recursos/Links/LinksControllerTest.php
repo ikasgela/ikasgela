@@ -2,10 +2,10 @@
 
 namespace Tests\Feature\Recursos\Links;
 
-use Override;
 use App\Models\Link;
 use App\Models\LinkCollection;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Override;
 use Tests\TestCase;
 
 class LinksControllerTest extends TestCase
@@ -13,13 +13,13 @@ class LinksControllerTest extends TestCase
     use DatabaseTransactions;
 
     #[Override]
-    public function setUp(): void
+    protected function setUp(): void
     {
         parent::setUp();
         parent::crearUsuarios();
     }
 
-    public function testStore()
+    public function test_store()
     {
         // Auth
         $this->actingAs($this->profesor);
@@ -42,7 +42,7 @@ class LinksControllerTest extends TestCase
         ]);
     }
 
-    public function testStoreRequiresUrl()
+    public function test_store_requires_url()
     {
         // Auth
         $this->actingAs($this->profesor);
@@ -59,7 +59,7 @@ class LinksControllerTest extends TestCase
         $response->assertSessionHasErrors('url');
     }
 
-    public function testNotAuthNotStore()
+    public function test_not_auth_not_store()
     {
         // Auth
         $this->actingAs($this->not_admin_profesor);
@@ -71,7 +71,7 @@ class LinksControllerTest extends TestCase
         $response->assertForbidden();
     }
 
-    public function testDestroy()
+    public function test_destroy()
     {
         // Auth
         $this->actingAs($this->profesor);
@@ -87,7 +87,7 @@ class LinksControllerTest extends TestCase
         $this->assertDatabaseMissing('links', ['id' => $link->id]);
     }
 
-    public function testNotAuthNotDestroy()
+    public function test_not_auth_not_destroy()
     {
         // Auth
         $this->actingAs($this->not_admin_profesor);
@@ -102,7 +102,7 @@ class LinksControllerTest extends TestCase
         $response->assertForbidden();
     }
 
-    public function testReordenar()
+    public function test_reordenar()
     {
         // Auth
         $this->actingAs($this->profesor);
@@ -121,7 +121,7 @@ class LinksControllerTest extends TestCase
         $this->assertDatabaseHas('links', ['id' => $link2->id, 'orden' => 1]);
     }
 
-    public function testNotAuthNotReordenar()
+    public function test_not_auth_not_reordenar()
     {
         // Auth
         $this->actingAs($this->not_admin_profesor);

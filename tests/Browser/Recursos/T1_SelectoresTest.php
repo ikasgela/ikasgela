@@ -28,10 +28,12 @@ class T1_SelectoresTest extends DuskTestCase
     use BrowserUiHelpers;
 
     private $selector;
+
     private $regla;
+
     private $plantilla;
 
-    public function testVolverDesdeLaFichaDelSelector(): void
+    public function test_volver_desde_la_ficha_del_selector(): void
     {
         $this->preparar();
 
@@ -56,7 +58,7 @@ class T1_SelectoresTest extends DuskTestCase
         });
     }
 
-    public function testVolverDesdeLaEdicionDelSelector(): void
+    public function test_volver_desde_la_edicion_del_selector(): void
     {
         $this->preparar();
 
@@ -82,7 +84,7 @@ class T1_SelectoresTest extends DuskTestCase
         });
     }
 
-    public function testVolverSinOrigenRegresaALaFichaDelSelector(): void
+    public function test_volver_sin_origen_regresa_a_la_ficha_del_selector(): void
     {
         $this->preparar();
 

@@ -7,17 +7,16 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
-
 /**
  * @mixin IdeHelperPeriod
  */
 class Period extends Model
 {
-    use HasFactory;
     use Cachable;
+    use HasFactory;
 
     protected $fillable = [
-        'organization_id', 'name', 'slug'
+        'organization_id', 'name', 'slug',
     ];
 
     public function getFullNameAttribute()

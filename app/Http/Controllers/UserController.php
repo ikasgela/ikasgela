@@ -47,7 +47,7 @@ class UserController extends Controller
 
         if (request('organization_id') >= -1) {
             session(['filtrar_organization_actual' => request('organization_id')]);
-        } else if (empty(session('filtrar_organization_actual'))) {
+        } elseif (empty(session('filtrar_organization_actual'))) {
             session(['filtrar_organization_actual' => setting_usuario('_organization_id')]);
         }
 
@@ -127,7 +127,7 @@ class UserController extends Controller
             } catch (Exception $e) {
                 Log::error('Gitea: Error al crear el usuario.', [
                     'username' => $nombre_usuario,
-                    'exception' => $e->getMessage()
+                    'exception' => $e->getMessage(),
                 ]);
             }
         }
@@ -153,7 +153,7 @@ class UserController extends Controller
 
         return view('users.edit', compact(['user', 'roles_disponibles',
             'cursos_disponibles', 'cursos_seleccionados', 'curso_actual',
-            'organizations_disponibles', 'organizations_seleccionados'
+            'organizations_disponibles', 'organizations_seleccionados',
         ]));
     }
 
@@ -204,6 +204,7 @@ class UserController extends Controller
     public function destroy(User $user)
     {
         BorrarUsuario::dispatch($user);
+
         return back();
     }
 
@@ -387,10 +388,10 @@ class UserController extends Controller
             case 'verify':
                 $this->verificar_email_grupo($request);
                 break;
-            // @codeCoverageIgnoreStart
+                // @codeCoverageIgnoreStart
             default:
                 break;
-            // @codeCoverageIgnoreEnd
+                // @codeCoverageIgnoreEnd
         }
 
         return back();
@@ -405,7 +406,7 @@ class UserController extends Controller
     {
         $this->validate($request, [
             'password' => 'required|string|min:8|confirmed',
-            'password_confirmation' => 'required|string|min:8'
+            'password_confirmation' => 'required|string|min:8',
         ]);
 
         $user->password = Hash::make($request->password);

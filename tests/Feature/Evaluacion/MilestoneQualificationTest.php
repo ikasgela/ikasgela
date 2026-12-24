@@ -26,7 +26,9 @@ class MilestoneQualificationTest extends TestCase
     use DatabaseTransactions;
 
     private Curso $curso;
+
     private Unidad $unidad;
+
     private ?array $cualif = null;
 
     /**
@@ -66,7 +68,7 @@ class MilestoneQualificationTest extends TestCase
     }
 
     #[Override]
-    public function setUp(): void
+    protected function setUp(): void
     {
         parent::setUp();
         parent::crearUsuarios();
@@ -133,7 +135,7 @@ class MilestoneQualificationTest extends TestCase
      * - sin cualificación propia: 10·388/800 = 4.85 (las 4 skills vacías la diluyen);
      * - con la cualificación parcial: 10·388/400 = 9.70 (nota realista).
      */
-    public function testMilestoneConCualificacionParcial(): void
+    public function test_milestone_con_cualificacion_parcial(): void
     {
         $skills = $this->crearCualificaciones()['skills'];
 
@@ -170,7 +172,7 @@ class MilestoneQualificationTest extends TestCase
      * Sin `qualification_id` se conserva el comportamiento histórico (cualificación
      * del curso).
      */
-    public function testSinCualificacionMilestoneUsaLaDelCurso(): void
+    public function test_sin_cualificacion_milestone_usa_la_del_curso(): void
     {
         $skills = $this->crearCualificaciones()['skills'];
 
@@ -195,7 +197,7 @@ class MilestoneQualificationTest extends TestCase
      * Con `qualification_id` en colgante (FK sin restricción dura en datos
      * legacy) se vuelve a la cualificación del curso sin crasar.
      */
-    public function testCualificacionMilestoneEnColganteUsaLaDelCurso(): void
+    public function test_cualificacion_milestone_en_colgante_usa_la_del_curso(): void
     {
         $skills = $this->crearCualificaciones()['skills'];
 
@@ -222,7 +224,7 @@ class MilestoneQualificationTest extends TestCase
      * Una actividad cuya cualificación propia trae una skill **fuera** de la
      * cualificación del milestone se incorpora al DTO (R-EVAL-3/7) y cuenta.
      */
-    public function testSkillFueraDeLaCualificacionDelMilestoneSeIncorpora(): void
+    public function test_skill_fuera_de_la_cualificacion_del_milestone_se_incorpora(): void
     {
         $skills = $this->crearCualificaciones()['skills'];
 
@@ -251,7 +253,7 @@ class MilestoneQualificationTest extends TestCase
     // Caché: al cambiar la cualificación del milestone se recalcula
     // ------------------------------------------------------------------
 
-    public function testCambiaLaCualificacionDelMilestoneSePurgaLaCaché(): void
+    public function test_cambia_la_cualificacion_del_milestone_se_purga_la_caché(): void
     {
         $skills = $this->crearCualificaciones()['skills'];
         $parcial = $this->crearCualificaciones()['parcial'];
@@ -286,7 +288,7 @@ class MilestoneQualificationTest extends TestCase
     // CRUD: formulario y controlador
     // ------------------------------------------------------------------
 
-    public function testFormMilestoneGuardaLaCualificacion(): void
+    public function test_form_milestone_guarda_la_cualificacion(): void
     {
         $this->actingAs($this->admin);
 
@@ -304,7 +306,7 @@ class MilestoneQualificationTest extends TestCase
         $this->assertEquals($parcial->id, $creado->qualification_id);
     }
 
-    public function testFormMilestoneEditaLaCualificacion(): void
+    public function test_form_milestone_edita_la_cualificacion(): void
     {
         $this->actingAs($this->admin);
 
@@ -327,7 +329,7 @@ class MilestoneQualificationTest extends TestCase
         $this->assertEquals($parcial->id, $milestone->fresh()->qualification_id);
     }
 
-    public function testControladorStoreYUpdateAceptanCualificacion(): void
+    public function test_controlador_store_y_update_aceptan_cualificacion(): void
     {
         $this->actingAs($this->admin);
 
@@ -356,7 +358,7 @@ class MilestoneQualificationTest extends TestCase
         $this->assertEquals($qc->id, $milestone->fresh()->qualification_id);
     }
 
-    public function testControladorValidaCualificacionInexistente(): void
+    public function test_controlador_valida_cualificacion_inexistente(): void
     {
         $this->actingAs($this->admin);
 

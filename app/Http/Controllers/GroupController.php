@@ -43,7 +43,7 @@ class GroupController extends Controller
         Group::create([
             'period_id' => request('period_id'),
             'name' => request('name'),
-            'slug' => Str::slug(request('name'))
+            'slug' => Str::slug(request('name')),
         ]);
 
         return retornar();
@@ -76,9 +76,9 @@ class GroupController extends Controller
         $group->update([
             'period_id' => request('period_id'),
             'name' => request('name'),
-            'slug' => strlen((string)request('slug')) > 0
+            'slug' => strlen((string) request('slug')) > 0
                 ? Str::slug(request('slug'))
-                : Str::slug(request('name'))
+                : Str::slug(request('name')),
         ]);
 
         $group->cursos()->sync($request->input('cursos_seleccionados'));

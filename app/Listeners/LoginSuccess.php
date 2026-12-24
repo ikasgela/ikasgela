@@ -19,7 +19,7 @@ class LoginSuccess
     /**
      * Handle the event.
      *
-     * @param object $event
+     * @param  object  $event
      * @return void
      */
     public function handle(Login $event)

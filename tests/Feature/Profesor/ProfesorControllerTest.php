@@ -2,10 +2,13 @@
 
 namespace Tests\Feature\Profesor;
 
+use App\Mail\ActividadAsignada;
 use App\Models\Actividad;
 use App\Models\Curso;
+use App\Models\Group;
 use App\Models\Role;
 use App\Models\Tarea;
+use App\Models\Team;
 use App\Models\Unidad;
 use App\Models\User;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
@@ -19,13 +22,13 @@ class ProfesorControllerTest extends TestCase
     use DatabaseTransactions;
 
     #[Override]
-    public function setUp(): void
+    protected function setUp(): void
     {
         parent::setUp();
         parent::crearUsuarios();
     }
 
-    public function testIndex()
+    public function test_index()
     {
         // Auth
         $this->actingAs($this->profesor);
@@ -37,7 +40,7 @@ class ProfesorControllerTest extends TestCase
         $response->assertSuccessful();
     }
 
-    public function testNotAdminProfesorNotIndex()
+    public function test_not_admin_profesor_not_index()
     {
         // Auth
         $this->actingAs($this->not_admin_profesor);
@@ -49,7 +52,7 @@ class ProfesorControllerTest extends TestCase
         $response->assertForbidden();
     }
 
-    public function testNotAuthNotIndex()
+    public function test_not_auth_not_index()
     {
         // When
         $response = $this->get(route('profesor.index'));
@@ -58,7 +61,7 @@ class ProfesorControllerTest extends TestCase
         $response->assertRedirect(route('login'));
     }
 
-    public function testTareas()
+    public function test_tareas()
     {
         // Auth
         $this->actingAs($this->profesor);
@@ -77,7 +80,7 @@ class ProfesorControllerTest extends TestCase
         $response->assertSuccessful();
     }
 
-    public function testTareasConFiltroPendientesDeRevision()
+    public function test_tareas_con_filtro_pendientes_de_revision()
     {
         // Auth
         $this->actingAs($this->profesor);
@@ -108,7 +111,7 @@ class ProfesorControllerTest extends TestCase
         $this->assertEquals('R', session('profesor_filtro_alumnos'));
     }
 
-    public function testNotAdminProfesorNotTareas()
+    public function test_not_admin_profesor_not_tareas()
     {
         // Auth
         $this->actingAs($this->not_admin_profesor);
@@ -123,7 +126,7 @@ class ProfesorControllerTest extends TestCase
         $response->assertForbidden();
     }
 
-    public function testNotAuthNotTareas()
+    public function test_not_auth_not_tareas()
     {
         // Given
         $alumno = User::factory()->create();
@@ -135,7 +138,7 @@ class ProfesorControllerTest extends TestCase
         $response->assertRedirect(route('login'));
     }
 
-    public function testRevisar()
+    public function test_revisar()
     {
         // Auth
         $this->actingAs($this->profesor);
@@ -157,7 +160,7 @@ class ProfesorControllerTest extends TestCase
         $response->assertSuccessful();
     }
 
-    public function testNotAdminProfesorNotRevisar()
+    public function test_not_admin_profesor_not_revisar()
     {
         // Auth
         $this->actingAs($this->not_admin_profesor);
@@ -172,7 +175,7 @@ class ProfesorControllerTest extends TestCase
         $response->assertForbidden();
     }
 
-    public function testNotAuthNotRevisar()
+    public function test_not_auth_not_revisar()
     {
         // Given
         $tarea = Tarea::factory()->create();
@@ -184,7 +187,7 @@ class ProfesorControllerTest extends TestCase
         $response->assertRedirect(route('login'));
     }
 
-    public function testEditNotaManual()
+    public function test_edit_nota_manual()
     {
         // Auth
         $this->actingAs($this->admin);
@@ -201,7 +204,7 @@ class ProfesorControllerTest extends TestCase
         $response->assertSuccessful();
     }
 
-    public function testNotAdminProfesorNotEditNotaManual()
+    public function test_not_admin_profesor_not_edit_nota_manual()
     {
         // Auth
         $this->actingAs($this->not_admin_profesor);
@@ -218,7 +221,7 @@ class ProfesorControllerTest extends TestCase
         $response->assertForbidden();
     }
 
-    public function testNotAuthNotEditNotaManual()
+    public function test_not_auth_not_edit_nota_manual()
     {
         // Given
         $user = User::factory()->create();
@@ -231,7 +234,7 @@ class ProfesorControllerTest extends TestCase
         $response->assertRedirect(route('login'));
     }
 
-    public function testUpdateNotaManual()
+    public function test_update_nota_manual()
     {
         // Auth
         $this->actingAs($this->admin);
@@ -250,7 +253,7 @@ class ProfesorControllerTest extends TestCase
         $response->assertRedirect();
     }
 
-    public function testNotAdminProfesorNotUpdateNotaManual()
+    public function test_not_admin_profesor_not_update_nota_manual()
     {
         // Auth
         $this->actingAs($this->not_admin_profesor);
@@ -268,7 +271,7 @@ class ProfesorControllerTest extends TestCase
         $response->assertForbidden();
     }
 
-    public function testNotAuthNotUpdateNotaManual()
+    public function test_not_auth_not_update_nota_manual()
     {
         // Given
         $user = User::factory()->create();
@@ -283,7 +286,7 @@ class ProfesorControllerTest extends TestCase
         $response->assertRedirect(route('login'));
     }
 
-    public function testAsignarTarea()
+    public function test_asignar_tarea()
     {
         // Auth
         $this->actingAs($this->profesor);
@@ -297,7 +300,7 @@ class ProfesorControllerTest extends TestCase
         // Create a plantilla actividad in that curso
         $actividad = Actividad::factory()->create([
             'plantilla' => true,
-            'unidad_id' => \App\Models\Unidad::factory()->create(['curso_id' => $curso->id])->id,
+            'unidad_id' => Unidad::factory()->create(['curso_id' => $curso->id])->id,
         ]);
 
         // Target alumno
@@ -313,7 +316,7 @@ class ProfesorControllerTest extends TestCase
         $response->assertRedirect();
     }
 
-    public function testAsignarTareasGrupo()
+    public function test_asignar_tareas_grupo()
     {
         // Auth
         $this->actingAs($this->profesor);
@@ -326,7 +329,7 @@ class ProfesorControllerTest extends TestCase
 
         $actividad = Actividad::factory()->create([
             'plantilla' => true,
-            'unidad_id' => \App\Models\Unidad::factory()->create(['curso_id' => $curso->id])->id,
+            'unidad_id' => Unidad::factory()->create(['curso_id' => $curso->id])->id,
         ]);
 
         $alumno = User::factory()->create();
@@ -342,7 +345,7 @@ class ProfesorControllerTest extends TestCase
         $response->assertRedirect();
     }
 
-    public function testAsignarTareasEquipo()
+    public function test_asignar_tareas_equipo()
     {
         $this->actingAs($this->profesor);
         Mail::fake();
@@ -353,11 +356,11 @@ class ProfesorControllerTest extends TestCase
 
         $actividad = Actividad::factory()->create([
             'plantilla' => true,
-            'unidad_id' => \App\Models\Unidad::factory()->create(['curso_id' => $curso->id])->id,
+            'unidad_id' => Unidad::factory()->create(['curso_id' => $curso->id])->id,
         ]);
 
-        $group = \App\Models\Group::factory()->create();
-        $team = \App\Models\Team::factory()->create(['group_id' => $group->id]);
+        $group = Group::factory()->create();
+        $team = Team::factory()->create(['group_id' => $group->id]);
 
         $alumno = User::factory()->create();
         $team->users()->attach($alumno);
@@ -370,7 +373,7 @@ class ProfesorControllerTest extends TestCase
         $response->assertRedirect();
     }
 
-    public function testAsignarTareaEquipo()
+    public function test_asignar_tarea_equipo()
     {
         $this->actingAs($this->profesor);
         Mail::fake();
@@ -381,11 +384,11 @@ class ProfesorControllerTest extends TestCase
 
         $actividad = Actividad::factory()->create([
             'plantilla' => true,
-            'unidad_id' => \App\Models\Unidad::factory()->create(['curso_id' => $curso->id])->id,
+            'unidad_id' => Unidad::factory()->create(['curso_id' => $curso->id])->id,
         ]);
 
-        $group = \App\Models\Group::factory()->create();
-        $team = \App\Models\Team::factory()->create(['group_id' => $group->id]);
+        $group = Group::factory()->create();
+        $team = Team::factory()->create(['group_id' => $group->id]);
 
         $alumno = User::factory()->create();
         $team->users()->attach($alumno);
@@ -397,7 +400,7 @@ class ProfesorControllerTest extends TestCase
         $response->assertRedirect();
     }
 
-    public function testJplag()
+    public function test_jplag()
     {
         $this->actingAs($this->profesor);
 
@@ -408,7 +411,7 @@ class ProfesorControllerTest extends TestCase
         $response->assertRedirect();
     }
 
-    public function testIndexWithFiltros()
+    public function test_index_with_filtros()
     {
         $this->actingAs($this->profesor);
 
@@ -431,7 +434,7 @@ class ProfesorControllerTest extends TestCase
         $this->assertEquals('E', session('profesor_filtro_actividades_examen'));
     }
 
-    public function testIndexToggleFiltros()
+    public function test_index_toggle_filtros()
     {
         $this->actingAs($this->profesor);
 
@@ -453,7 +456,7 @@ class ProfesorControllerTest extends TestCase
         $this->assertEquals('', session('profesor_filtro_alumnos_bloqueados'));
     }
 
-    public function testIndexWithUserIdFilter()
+    public function test_index_with_user_id_filter()
     {
         $this->actingAs($this->profesor);
 
@@ -472,7 +475,7 @@ class ProfesorControllerTest extends TestCase
         $this->assertEquals($alumno->id, session('filtrar_user_actual'));
     }
 
-    public function testIndexWithEtiquetas()
+    public function test_index_with_etiquetas()
     {
         $this->actingAs($this->profesor);
 
@@ -490,7 +493,7 @@ class ProfesorControllerTest extends TestCase
         $this->assertEquals([], session('tags_usuario'));
     }
 
-    public function testJplagDownload()
+    public function test_jplag_download()
     {
         $this->actingAs($this->profesor);
 
@@ -504,7 +507,7 @@ class ProfesorControllerTest extends TestCase
         $response->assertRedirect();
     }
 
-    public function testAsignarTareaConFechaOverride()
+    public function test_asignar_tarea_con_fecha_override()
     {
         $this->actingAs($this->profesor);
         Mail::fake();
@@ -515,7 +518,7 @@ class ProfesorControllerTest extends TestCase
 
         $actividad = Actividad::factory()->create([
             'plantilla' => true,
-            'unidad_id' => \App\Models\Unidad::factory()->create(['curso_id' => $curso->id])->id,
+            'unidad_id' => Unidad::factory()->create(['curso_id' => $curso->id])->id,
         ]);
 
         $alumno = User::factory()->create();
@@ -531,7 +534,7 @@ class ProfesorControllerTest extends TestCase
         $response->assertRedirect();
     }
 
-    public function testAsignarTareaConNotificacion()
+    public function test_asignar_tarea_con_notificacion()
     {
         $this->actingAs($this->profesor);
         Mail::fake();
@@ -543,7 +546,7 @@ class ProfesorControllerTest extends TestCase
 
         $actividad = Actividad::factory()->create([
             'plantilla' => true,
-            'unidad_id' => \App\Models\Unidad::factory()->create(['curso_id' => $curso->id])->id,
+            'unidad_id' => Unidad::factory()->create(['curso_id' => $curso->id])->id,
         ]);
 
         $alumno = User::factory()->create();
@@ -558,10 +561,10 @@ class ProfesorControllerTest extends TestCase
         ]);
 
         $response->assertRedirect();
-        Mail::assertQueued(\App\Mail\ActividadAsignada::class);
+        Mail::assertQueued(ActividadAsignada::class);
     }
 
-    public function testAsignarTareasEquipoConFechaOverride()
+    public function test_asignar_tareas_equipo_con_fecha_override()
     {
         $this->actingAs($this->profesor);
         Mail::fake();
@@ -572,11 +575,11 @@ class ProfesorControllerTest extends TestCase
 
         $actividad = Actividad::factory()->create([
             'plantilla' => true,
-            'unidad_id' => \App\Models\Unidad::factory()->create(['curso_id' => $curso->id])->id,
+            'unidad_id' => Unidad::factory()->create(['curso_id' => $curso->id])->id,
         ]);
 
-        $group = \App\Models\Group::factory()->create();
-        $team = \App\Models\Team::factory()->create(['group_id' => $group->id]);
+        $group = Group::factory()->create();
+        $team = Team::factory()->create(['group_id' => $group->id]);
         $alumno = User::factory()->create();
         $alumno->cursos()->syncWithoutDetaching($curso);
         $team->users()->attach($alumno);
@@ -590,7 +593,7 @@ class ProfesorControllerTest extends TestCase
         $response->assertRedirect();
     }
 
-    public function testAsignarTareasEquipoConNotificacion()
+    public function test_asignar_tareas_equipo_con_notificacion()
     {
         $this->actingAs($this->profesor);
         Mail::fake();
@@ -601,11 +604,11 @@ class ProfesorControllerTest extends TestCase
 
         $actividad = Actividad::factory()->create([
             'plantilla' => true,
-            'unidad_id' => \App\Models\Unidad::factory()->create(['curso_id' => $curso->id])->id,
+            'unidad_id' => Unidad::factory()->create(['curso_id' => $curso->id])->id,
         ]);
 
-        $group = \App\Models\Group::factory()->create();
-        $team = \App\Models\Team::factory()->create(['group_id' => $group->id]);
+        $group = Group::factory()->create();
+        $team = Team::factory()->create(['group_id' => $group->id]);
         $alumno = User::factory()->create();
         $alumno->cursos()->syncWithoutDetaching($curso);
         $team->users()->attach($alumno);
@@ -617,10 +620,10 @@ class ProfesorControllerTest extends TestCase
         ]);
 
         $response->assertRedirect();
-        Mail::assertQueued(\App\Mail\ActividadAsignada::class);
+        Mail::assertQueued(ActividadAsignada::class);
     }
 
-    public function testLimpiarCache()
+    public function test_limpiar_cache()
     {
         // Auth
         $this->actingAs($this->profesor);
@@ -643,7 +646,7 @@ class ProfesorControllerTest extends TestCase
         $response->assertSessionHas('profesor_filtro_alumnos', 'A');
     }
 
-    public function testNotAdminProfesorNotLimpiarCache()
+    public function test_not_admin_profesor_not_limpiar_cache()
     {
         // Auth
         $this->actingAs($this->not_admin_profesor);
@@ -659,7 +662,7 @@ class ProfesorControllerTest extends TestCase
         $this->assertNotNull(Cache::get('test_limpiar_cache_key'));
     }
 
-    public function testNotAuthNotLimpiarCache()
+    public function test_not_auth_not_limpiar_cache()
     {
         // When
         $response = $this->post(route('profesor.limpiar_cache'));

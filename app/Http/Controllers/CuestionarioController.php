@@ -14,8 +14,8 @@ use Illuminate\Support\Str;
 
 class CuestionarioController extends Controller
 {
-    use PaginarUltima;
     use FiltroCurso;
+    use PaginarUltima;
 
     public function __construct()
     {
@@ -123,6 +123,7 @@ class CuestionarioController extends Controller
         if ($request->boolean('volver_preview')) {
             return redirect(route('actividades.preview', ['actividad' => $actividad->id]));
         }
+
         return redirect(route('cuestionarios.actividad', ['actividad' => $actividad->id]));
     }
 
@@ -159,15 +160,17 @@ class CuestionarioController extends Controller
             foreach ($pregunta->items as $item) {
 
                 if (in_array($item->id, $values)) {
-                    if (!$item->correcto)
+                    if (!$item->correcto) {
                         $correcta = false;
-                    else
+                    } else {
                         $num_correctas += 1;
+                    }
                     $item->seleccionado = true;
                     $item->save();
                 } else {
-                    if ($item->correcto)
+                    if ($item->correcto) {
                         $correcta = false;
+                    }
                 }
             }
 

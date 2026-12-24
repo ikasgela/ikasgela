@@ -2,11 +2,11 @@
 
 namespace Tests\Feature\Recursos\Cuestionarios;
 
-use Override;
 use App\Models\Actividad;
 use App\Models\Cuestionario;
 use App\Models\Curso;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Override;
 use Tests\TestCase;
 
 class CuestionariosAsociarActividadTest extends TestCase
@@ -14,13 +14,13 @@ class CuestionariosAsociarActividadTest extends TestCase
     use DatabaseTransactions;
 
     #[Override]
-    public function setUp(): void
+    protected function setUp(): void
     {
         parent::setUp();
         parent::crearUsuarios();
     }
 
-    public function testActividad()
+    public function test_actividad()
     {
         // Auth
         $this->actingAs($this->profesor);
@@ -56,7 +56,7 @@ class CuestionariosAsociarActividadTest extends TestCase
         ]);
     }
 
-    public function testAsociar()
+    public function test_asociar()
     {
         // Auth
         $this->actingAs($this->profesor);
@@ -79,7 +79,7 @@ class CuestionariosAsociarActividadTest extends TestCase
         $this->assertCount(2, $actividad->cuestionarios()->get());
     }
 
-    public function testAsociarRequiresSeleccionadas()
+    public function test_asociar_requires_seleccionadas()
     {
         // Auth
         $this->actingAs($this->profesor);
@@ -94,7 +94,7 @@ class CuestionariosAsociarActividadTest extends TestCase
         $response->assertSessionHasErrors('seleccionadas');
     }
 
-    public function testDesasociar()
+    public function test_desasociar()
     {
         // Auth
         $this->actingAs($this->profesor);

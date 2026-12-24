@@ -8,7 +8,7 @@ use Tests\DuskTestCase;
 
 class T5_AdministradorTest extends DuskTestCase
 {
-    public function testLogin()
+    public function test_login()
     {
         $this->browse(function (Browser $browser) {
             $browser->visit(route('login'));
@@ -24,7 +24,7 @@ class T5_AdministradorTest extends DuskTestCase
 
     // Actividades
 
-    public function testActividadesPlantillas()
+    public function test_actividades_plantillas()
     {
         $this->browse(function (Browser $browser) {
             $browser->visit(route('actividades.plantillas'));
@@ -34,7 +34,7 @@ class T5_AdministradorTest extends DuskTestCase
         });
     }
 
-    public function testActividadesGrafoPlantillas()
+    public function test_actividades_grafo_plantillas()
     {
         $this->browse(function (Browser $browser) {
             $browser->visit(route('actividades.plantillas.grafo'));
@@ -44,7 +44,7 @@ class T5_AdministradorTest extends DuskTestCase
         });
     }
 
-    public function testActividadesClonador()
+    public function test_actividades_clonador()
     {
         $this->browse(function (Browser $browser) {
             $browser->visit(route('intellij_projects.copia'));
@@ -54,7 +54,7 @@ class T5_AdministradorTest extends DuskTestCase
         });
     }
 
-    public function testActividadesDescargar()
+    public function test_actividades_descargar()
     {
         $this->browse(function (Browser $browser) {
             $browser->visit(route('intellij_projects.descargar'));
@@ -66,7 +66,7 @@ class T5_AdministradorTest extends DuskTestCase
 
     // Recursos
 
-    public function testRecursosMarkdown()
+    public function test_recursos_markdown()
     {
         $this->browse(function (Browser $browser) {
             $browser->visit(route('markdown_texts.index'));
@@ -76,7 +76,7 @@ class T5_AdministradorTest extends DuskTestCase
         });
     }
 
-    public function testRecursosYoutube()
+    public function test_recursos_youtube()
     {
         $this->browse(function (Browser $browser) {
             $browser->visit(route('youtube_videos.index'));
@@ -86,7 +86,7 @@ class T5_AdministradorTest extends DuskTestCase
         });
     }
 
-    public function testRecursosEnlaces()
+    public function test_recursos_enlaces()
     {
         $this->browse(function (Browser $browser) {
             $browser->visit(route('link_collections.index'));
@@ -96,7 +96,7 @@ class T5_AdministradorTest extends DuskTestCase
         });
     }
 
-    public function testRecursosFicheros()
+    public function test_recursos_ficheros()
     {
         $this->browse(function (Browser $browser) {
             $browser->visit(route('file_resources.index'));
@@ -106,7 +106,7 @@ class T5_AdministradorTest extends DuskTestCase
         });
     }
 
-    public function testRecursosCuestionarios()
+    public function test_recursos_cuestionarios()
     {
         $this->browse(function (Browser $browser) {
             $browser->visit(route('cuestionarios.index'));
@@ -116,7 +116,7 @@ class T5_AdministradorTest extends DuskTestCase
         });
     }
 
-    public function testRecursosImagenes()
+    public function test_recursos_imagenes()
     {
         $this->browse(function (Browser $browser) {
             $browser->visit(route('file_uploads.index'));
@@ -126,7 +126,7 @@ class T5_AdministradorTest extends DuskTestCase
         });
     }
 
-    public function testRecursosIntellij()
+    public function test_recursos_intellij()
     {
         $this->browse(function (Browser $browser) {
             $browser->visit(route('intellij_projects.index'));
@@ -136,7 +136,7 @@ class T5_AdministradorTest extends DuskTestCase
         });
     }
 
-    public function testRecursosRubricas()
+    public function test_recursos_rubricas()
     {
         $this->browse(function (Browser $browser) {
             $browser->visit(route('rubrics.index'));
@@ -146,7 +146,7 @@ class T5_AdministradorTest extends DuskTestCase
         });
     }
 
-    public function testRecursosTestsResults()
+    public function test_recursos_tests_results()
     {
         $this->browse(function (Browser $browser) {
             $browser->visit(route('test_results.index'));
@@ -156,7 +156,7 @@ class T5_AdministradorTest extends DuskTestCase
         });
     }
 
-    public function testRecursosSelectores()
+    public function test_recursos_selectores()
     {
         $this->browse(function (Browser $browser) {
             $browser->visit(route('selectors.index'));
@@ -168,7 +168,7 @@ class T5_AdministradorTest extends DuskTestCase
 
     // Estructura
 
-    public function testEstructuraOrganizaciones()
+    public function test_estructura_organizaciones()
     {
         $this->browse(function (Browser $browser) {
             $browser->visit(route('organizations.index'));
@@ -178,7 +178,7 @@ class T5_AdministradorTest extends DuskTestCase
         });
     }
 
-    public function testEstructuraPeriodos()
+    public function test_estructura_periodos()
     {
         $this->browse(function (Browser $browser) {
             $browser->visit(route('periods.index'));
@@ -188,7 +188,7 @@ class T5_AdministradorTest extends DuskTestCase
         });
     }
 
-    public function testEstructuraCategorias()
+    public function test_estructura_categorias()
     {
         $this->browse(function (Browser $browser) {
             $browser->visit(route('categories.index'));
@@ -198,7 +198,7 @@ class T5_AdministradorTest extends DuskTestCase
         });
     }
 
-    public function testEstructuraCursos()
+    public function test_estructura_cursos()
     {
         $this->browse(function (Browser $browser) {
             $browser->visit(route('cursos.index'));
@@ -208,7 +208,7 @@ class T5_AdministradorTest extends DuskTestCase
         });
     }
 
-    public function testEstructuraUnidades()
+    public function test_estructura_unidades()
     {
         $this->browse(function (Browser $browser) {
             $browser->visit(route('unidades.index'));
@@ -218,7 +218,7 @@ class T5_AdministradorTest extends DuskTestCase
         });
     }
 
-    public function testEstructuraActividades()
+    public function test_estructura_actividades()
     {
         $this->browse(function (Browser $browser) {
             $browser->visit(route('actividades.index'));
@@ -230,7 +230,7 @@ class T5_AdministradorTest extends DuskTestCase
 
     // Usuarios
 
-    public function testUsuariosGrupos()
+    public function test_usuarios_grupos()
     {
         $this->browse(function (Browser $browser) {
             $browser->visit(route('groups.index'));
@@ -240,7 +240,7 @@ class T5_AdministradorTest extends DuskTestCase
         });
     }
 
-    public function testUsuariosEquipos()
+    public function test_usuarios_equipos()
     {
         $this->browse(function (Browser $browser) {
             $browser->visit(route('teams.index'));
@@ -250,7 +250,7 @@ class T5_AdministradorTest extends DuskTestCase
         });
     }
 
-    public function testUsuariosUsuarios()
+    public function test_usuarios_usuarios()
     {
         $this->browse(function (Browser $browser) {
             $browser->visit(route('users.index'));
@@ -260,7 +260,7 @@ class T5_AdministradorTest extends DuskTestCase
         });
     }
 
-    public function testUsuariosRoles()
+    public function test_usuarios_roles()
     {
         $this->browse(function (Browser $browser) {
             $browser->visit(route('roles.index'));
@@ -272,7 +272,7 @@ class T5_AdministradorTest extends DuskTestCase
 
     // Evaluación
 
-    public function testEvaluacionCualificaciones()
+    public function test_evaluacion_cualificaciones()
     {
         $this->browse(function (Browser $browser) {
             $browser->visit(route('qualifications.index'));
@@ -282,7 +282,7 @@ class T5_AdministradorTest extends DuskTestCase
         });
     }
 
-    public function testEvaluacionCompetencias()
+    public function test_evaluacion_competencias()
     {
         $this->browse(function (Browser $browser) {
             $browser->visit(route('skills.index'));
@@ -292,7 +292,7 @@ class T5_AdministradorTest extends DuskTestCase
         });
     }
 
-    public function testEvaluacionFeedback()
+    public function test_evaluacion_feedback()
     {
         $this->browse(function (Browser $browser) {
             $browser->visit(route('feedbacks.index'));
@@ -302,7 +302,7 @@ class T5_AdministradorTest extends DuskTestCase
         });
     }
 
-    public function testEvaluacionEvaluaciones()
+    public function test_evaluacion_evaluaciones()
     {
         $this->browse(function (Browser $browser) {
             $browser->visit(route('milestones.index'));
@@ -313,7 +313,7 @@ class T5_AdministradorTest extends DuskTestCase
     }
 
     // Regresión: al guardar un milestone la página no debe volver a modo claro
-    public function testModoOscuroSeMantieneAlGuardarMilestone()
+    public function test_modo_oscuro_se_mantiene_al_guardar_milestone()
     {
         $milestone = Milestone::where('name', 'Primera evaluación')->first();
 
@@ -358,7 +358,7 @@ class T5_AdministradorTest extends DuskTestCase
         }
     }
 
-    public function testEvaluacionSafeexam()
+    public function test_evaluacion_safeexam()
     {
         $this->browse(function (Browser $browser) {
             $browser->visit(route('safe_exam.index'));
@@ -370,7 +370,7 @@ class T5_AdministradorTest extends DuskTestCase
 
     // Registros
 
-    public function testRegistros()
+    public function test_registros()
     {
         $this->browse(function (Browser $browser) {
             $browser->visit(route('registros.index'));
@@ -380,7 +380,7 @@ class T5_AdministradorTest extends DuskTestCase
         });
     }
 
-    public function testLogs()
+    public function test_logs()
     {
         $this->browse(function (Browser $browser) {
             $browser->visit(route('logs'));
@@ -392,7 +392,7 @@ class T5_AdministradorTest extends DuskTestCase
 
     // General
 
-    public function testCursos()
+    public function test_cursos()
     {
         $this->browse(function (Browser $browser) {
             $browser->visit(route('users.portada'));
@@ -402,7 +402,7 @@ class T5_AdministradorTest extends DuskTestCase
         });
     }
 
-    public function testLogout()
+    public function test_logout()
     {
         $this->browse(function (Browser $browser) {
             $browser->logout();

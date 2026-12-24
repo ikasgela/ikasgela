@@ -14,8 +14,11 @@ class Alerta extends Mailable
     use Queueable, SerializesModels;
 
     public $hostName;
+
     public $titulo;
+
     public $preview;
+
     public $usuario;
 
     public function __construct(Message $mensaje)

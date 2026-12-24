@@ -23,7 +23,7 @@ class LogsDownloadTest extends TestCase
     use DatabaseTransactions;
 
     #[Override]
-    public function setUp(): void
+    protected function setUp(): void
     {
         $this->forzarLocaleRutaje('es');
 
@@ -42,7 +42,7 @@ class LogsDownloadTest extends TestCase
         parent::tearDown();
     }
 
-    public function testDownloadLogFile(): void
+    public function test_download_log_file(): void
     {
         $this->actingAs($this->admin);
 
@@ -55,7 +55,7 @@ class LogsDownloadTest extends TestCase
         $response->assertSuccessful();
     }
 
-    public function testViewLogPage(): void
+    public function test_view_log_page(): void
     {
         $this->actingAs($this->admin);
 

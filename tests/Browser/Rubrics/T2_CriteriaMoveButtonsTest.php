@@ -33,7 +33,7 @@ class T2_CriteriaMoveButtonsTest extends DuskTestCase
 {
     use BrowserUiHelpers;
 
-    public function testLogin(): void
+    public function test_login(): void
     {
         $this->browse(function (Browser $browser) {
             $this->loginAs($browser, 'profesor@ikasgela.com', '12345Abcde', 'profesor.index');
@@ -44,32 +44,32 @@ class T2_CriteriaMoveButtonsTest extends DuskTestCase
     // Criterios: mover el último a la izquierda (el escenario reportado)
     // -------------------------------------------------------------------------
 
-    public function testMoverUltimoCriteriaAIzquierdaActualizaLosBotones(): void
+    public function test_mover_ultimo_criteria_a_izquierda_actualiza_los_botones(): void
     {
         $rubric = Rubric::factory()->create(['titulo' => 'Rubric Botones Move Dusk']);
         $group = CriteriaGroup::factory()->create([
-            'titulo'    => 'Grupo Botones',
+            'titulo' => 'Grupo Botones',
             'rubric_id' => $rubric->id,
-            'orden'     => Str::uuid7(),
+            'orden' => Str::uuid7(),
         ]);
 
         Criteria::factory()->create([
-            'texto'             => 'Botones Criterio A',
-            'puntuacion'        => 1,
+            'texto' => 'Botones Criterio A',
+            'puntuacion' => 1,
             'criteria_group_id' => $group->id,
-            'orden'             => Str::uuid7(),
+            'orden' => Str::uuid7(),
         ]);
         Criteria::factory()->create([
-            'texto'             => 'Botones Criterio B',
-            'puntuacion'        => 2,
+            'texto' => 'Botones Criterio B',
+            'puntuacion' => 2,
             'criteria_group_id' => $group->id,
-            'orden'             => Str::uuid7(),
+            'orden' => Str::uuid7(),
         ]);
         Criteria::factory()->create([
-            'texto'             => 'Botones Criterio C',
-            'puntuacion'        => 3,
+            'texto' => 'Botones Criterio C',
+            'puntuacion' => 3,
             'criteria_group_id' => $group->id,
-            'orden'             => Str::uuid7(),
+            'orden' => Str::uuid7(),
         ]);
 
         $this->browse(function (Browser $browser) use ($rubric) {
@@ -102,32 +102,32 @@ class T2_CriteriaMoveButtonsTest extends DuskTestCase
     // Criterios: mover el primero a la derecha
     // -------------------------------------------------------------------------
 
-    public function testMoverPrimeroCriteriaADerechaActualizaLosBotones(): void
+    public function test_mover_primero_criteria_a_derecha_actualiza_los_botones(): void
     {
         $rubric = Rubric::factory()->create(['titulo' => 'Rubric Botones Move 2 Dusk']);
         $group = CriteriaGroup::factory()->create([
-            'titulo'    => 'Grupo Botones 2',
+            'titulo' => 'Grupo Botones 2',
             'rubric_id' => $rubric->id,
-            'orden'     => Str::uuid7(),
+            'orden' => Str::uuid7(),
         ]);
 
         Criteria::factory()->create([
-            'texto'             => 'Botones2 Criterio A',
-            'puntuacion'        => 1,
+            'texto' => 'Botones2 Criterio A',
+            'puntuacion' => 1,
             'criteria_group_id' => $group->id,
-            'orden'             => Str::uuid7(),
+            'orden' => Str::uuid7(),
         ]);
         Criteria::factory()->create([
-            'texto'             => 'Botones2 Criterio B',
-            'puntuacion'        => 2,
+            'texto' => 'Botones2 Criterio B',
+            'puntuacion' => 2,
             'criteria_group_id' => $group->id,
-            'orden'             => Str::uuid7(),
+            'orden' => Str::uuid7(),
         ]);
         Criteria::factory()->create([
-            'texto'             => 'Botones2 Criterio C',
-            'puntuacion'        => 3,
+            'texto' => 'Botones2 Criterio C',
+            'puntuacion' => 3,
             'criteria_group_id' => $group->id,
-            'orden'             => Str::uuid7(),
+            'orden' => Str::uuid7(),
         ]);
 
         $this->browse(function (Browser $browser) use ($rubric) {
@@ -153,7 +153,7 @@ class T2_CriteriaMoveButtonsTest extends DuskTestCase
     // Grupos: mover el último arriba (mismo mecanismo: ADR-013)
     // -------------------------------------------------------------------------
 
-    public function testMoverUltimoGrupoArribaActualizaLosBotones(): void
+    public function test_mover_ultimo_grupo_arriba_actualiza_los_botones(): void
     {
         $rubric = Rubric::factory()->create(['titulo' => 'Rubric Botones Grupo Dusk']);
         CriteriaGroup::factory()->create(['titulo' => 'Grupos Boton A', 'rubric_id' => $rubric->id, 'orden' => Str::uuid7()]);
@@ -188,32 +188,32 @@ class T2_CriteriaMoveButtonsTest extends DuskTestCase
     // Criterios: añadir → la que era la última debe activar el botón derecho
     // -------------------------------------------------------------------------
 
-    public function testAnadirCriteriaActualizaLosBotones(): void
+    public function test_anadir_criteria_actualiza_los_botones(): void
     {
         $rubric = Rubric::factory()->create(['titulo' => 'Rubric Botones Add Dusk']);
         $group = CriteriaGroup::factory()->create([
-            'titulo'    => 'Grupo Botones Add',
+            'titulo' => 'Grupo Botones Add',
             'rubric_id' => $rubric->id,
-            'orden'     => Str::uuid7(),
+            'orden' => Str::uuid7(),
         ]);
 
         Criteria::factory()->create([
-            'texto'             => 'BotonesA Criterio A',
-            'puntuacion'        => 1,
+            'texto' => 'BotonesA Criterio A',
+            'puntuacion' => 1,
             'criteria_group_id' => $group->id,
-            'orden'             => Str::uuid7(),
+            'orden' => Str::uuid7(),
         ]);
         Criteria::factory()->create([
-            'texto'             => 'BotonesA Criterio B',
-            'puntuacion'        => 2,
+            'texto' => 'BotonesA Criterio B',
+            'puntuacion' => 2,
             'criteria_group_id' => $group->id,
-            'orden'             => Str::uuid7(),
+            'orden' => Str::uuid7(),
         ]);
         Criteria::factory()->create([
-            'texto'             => 'BotonesA Criterio C',
-            'puntuacion'        => 3,
+            'texto' => 'BotonesA Criterio C',
+            'puntuacion' => 3,
             'criteria_group_id' => $group->id,
-            'orden'             => Str::uuid7(),
+            'orden' => Str::uuid7(),
         ]);
 
         $textoNuevo = (string) __('Write your criteria here');
@@ -227,7 +227,7 @@ class T2_CriteriaMoveButtonsTest extends DuskTestCase
             // Añadir un criterio (botón "+" del grupo; hay un solo grupo).
             $browser->click('button[title="' . __('Add criteria') . '"]');
             $browser->waitUntil(
-                "document.body.innerText.indexOf(" . json_encode($textoNuevo) . ") !== -1"
+                'document.body.innerText.indexOf(' . json_encode($textoNuevo) . ') !== -1'
             );
             $this->esperarBotonesFila($browser, 'BotonesA Criterio C', [false, false]);
 
@@ -246,32 +246,32 @@ class T2_CriteriaMoveButtonsTest extends DuskTestCase
     // Criterios: borrar el último → el nuevo último debe desactivar el derecho
     // -------------------------------------------------------------------------
 
-    public function testBorrarUltimoCriteriaDesactivaBotonDerecha(): void
+    public function test_borrar_ultimo_criteria_desactiva_boton_derecha(): void
     {
         $rubric = Rubric::factory()->create(['titulo' => 'Rubric Botones Del Dusk']);
         $group = CriteriaGroup::factory()->create([
-            'titulo'    => 'Grupo Botones Del',
+            'titulo' => 'Grupo Botones Del',
             'rubric_id' => $rubric->id,
-            'orden'     => Str::uuid7(),
+            'orden' => Str::uuid7(),
         ]);
 
         Criteria::factory()->create([
-            'texto'             => 'BotonesB Criterio A',
-            'puntuacion'        => 1,
+            'texto' => 'BotonesB Criterio A',
+            'puntuacion' => 1,
             'criteria_group_id' => $group->id,
-            'orden'             => Str::uuid7(),
+            'orden' => Str::uuid7(),
         ]);
         Criteria::factory()->create([
-            'texto'             => 'BotonesB Criterio B',
-            'puntuacion'        => 2,
+            'texto' => 'BotonesB Criterio B',
+            'puntuacion' => 2,
             'criteria_group_id' => $group->id,
-            'orden'             => Str::uuid7(),
+            'orden' => Str::uuid7(),
         ]);
         Criteria::factory()->create([
-            'texto'             => 'BotonesB Criterio C',
-            'puntuacion'        => 3,
+            'texto' => 'BotonesB Criterio C',
+            'puntuacion' => 3,
             'criteria_group_id' => $group->id,
-            'orden'             => Str::uuid7(),
+            'orden' => Str::uuid7(),
         ]);
 
         $this->browse(function (Browser $browser) use ($rubric) {
@@ -299,32 +299,32 @@ class T2_CriteriaMoveButtonsTest extends DuskTestCase
     // Criterios: borrar el primero → el nuevo primero debe desactivar el izquierdo
     // -------------------------------------------------------------------------
 
-    public function testBorrarPrimeroCriteriaDesactivaBotonIzquierda(): void
+    public function test_borrar_primero_criteria_desactiva_boton_izquierda(): void
     {
         $rubric = Rubric::factory()->create(['titulo' => 'Rubric Botones Del 2 Dusk']);
         $group = CriteriaGroup::factory()->create([
-            'titulo'    => 'Grupo Botones Del 2',
+            'titulo' => 'Grupo Botones Del 2',
             'rubric_id' => $rubric->id,
-            'orden'     => Str::uuid7(),
+            'orden' => Str::uuid7(),
         ]);
 
         Criteria::factory()->create([
-            'texto'             => 'BotonesC Criterio A',
-            'puntuacion'        => 1,
+            'texto' => 'BotonesC Criterio A',
+            'puntuacion' => 1,
             'criteria_group_id' => $group->id,
-            'orden'             => Str::uuid7(),
+            'orden' => Str::uuid7(),
         ]);
         Criteria::factory()->create([
-            'texto'             => 'BotonesC Criterio B',
-            'puntuacion'        => 2,
+            'texto' => 'BotonesC Criterio B',
+            'puntuacion' => 2,
             'criteria_group_id' => $group->id,
-            'orden'             => Str::uuid7(),
+            'orden' => Str::uuid7(),
         ]);
         Criteria::factory()->create([
-            'texto'             => 'BotonesC Criterio C',
-            'puntuacion'        => 3,
+            'texto' => 'BotonesC Criterio C',
+            'puntuacion' => 3,
             'criteria_group_id' => $group->id,
-            'orden'             => Str::uuid7(),
+            'orden' => Str::uuid7(),
         ]);
 
         $this->browse(function (Browser $browser) use ($rubric) {
@@ -351,7 +351,7 @@ class T2_CriteriaMoveButtonsTest extends DuskTestCase
     // Grupos: añadir/borrar → mismo mecanismo (ADR-013)
     // -------------------------------------------------------------------------
 
-    public function testAnadirGrupoActualizaLosBotones(): void
+    public function test_anadir_grupo_actualiza_los_botones(): void
     {
         $rubric = Rubric::factory()->create(['titulo' => 'Rubric Botones GAdd Dusk']);
         CriteriaGroup::factory()->create(['titulo' => 'GruposGAdd A', 'rubric_id' => $rubric->id, 'orden' => Str::uuid7()]);
@@ -380,7 +380,7 @@ class T2_CriteriaMoveButtonsTest extends DuskTestCase
         });
     }
 
-    public function testBorrarPrimerGrupoDesactivaBotonArriba(): void
+    public function test_borrar_primer_grupo_desactiva_boton_arriba(): void
     {
         $rubric = Rubric::factory()->create(['titulo' => 'Rubric Botones GDel Dusk']);
         CriteriaGroup::factory()->create(['titulo' => 'GruposGDel A', 'rubric_id' => $rubric->id, 'orden' => Str::uuid7()]);
@@ -411,7 +411,7 @@ class T2_CriteriaMoveButtonsTest extends DuskTestCase
     // Limpieza y logout
     // -------------------------------------------------------------------------
 
-    public function testLimpiarYLogout(): void
+    public function test_limpiar_y_logout(): void
     {
         Rubric::where('titulo', 'like', '%Botones% Dusk')->get()->each->delete();
 
@@ -450,7 +450,7 @@ class T2_CriteriaMoveButtonsTest extends DuskTestCase
     /**
      * Espera (browser) a que la fila $texto tenga los botones en el estado esperado.
      *
-     * @param array{0: bool, 1: bool} $esperado [izquierdaDesactivado, derechaDesactivado]
+     * @param  array{0: bool, 1: bool}  $esperado  [izquierdaDesactivado, derechaDesactivado]
      */
     private function esperarBotonesFila(Browser $browser, string $texto, array $esperado): void
     {
@@ -479,7 +479,7 @@ class T2_CriteriaMoveButtonsTest extends DuskTestCase
     /**
      * Espera (browser) a que el grupo $titulo tenga los botones en el estado esperado.
      *
-     * @param array{0: bool, 1: bool} $esperado [arribaDesactivado, abajoDesactivado]
+     * @param  array{0: bool, 1: bool}  $esperado  [arribaDesactivado, abajoDesactivado]
      */
     private function esperarBotonesGrupo(Browser $browser, string $titulo, array $esperado): void
     {
@@ -525,7 +525,7 @@ class T2_CriteriaMoveButtonsTest extends DuskTestCase
      * Comprueba el estado (activado/deshabilitado) de los botones
      * "Move left"/"Move right" de la fila que contiene $texto.
      *
-     * @param array{0: bool, 1: bool} $esperado [izquierdaDesactivado, derechaDesactivado]
+     * @param  array{0: bool, 1: bool}  $esperado  [izquierdaDesactivado, derechaDesactivado]
      */
     private function assertRowButtons(Browser $browser, string $texto, array $esperado): void
     {
@@ -590,7 +590,7 @@ class T2_CriteriaMoveButtonsTest extends DuskTestCase
      * Comprueba el estado (activado/deshabilitado) de los botones
      * "Move up"/"Move down" del grupo cuyo título es $grupoTitulo.
      *
-     * @param array{0: bool, 1: bool} $esperado [arribaDesactivado, abajoDesactivado]
+     * @param  array{0: bool, 1: bool}  $esperado  [arribaDesactivado, abajoDesactivado]
      */
     private function assertGroupButtons(Browser $browser, string $grupoTitulo, array $esperado): void
     {

@@ -16,10 +16,15 @@ use Livewire\Component;
 class TarjetaIntellij extends Component
 {
     public ?Actividad $actividad;
+
     public IntellijProject $intellij_project;
+
     public $repositorio;
+
     public $fork_status;    // 0 sin clonar, 1 clonando, 2 completado, 3 error
+
     public ?Tarea $tarea;
+
     public $jplags;
 
     public function mount(IntellijProject $intellij_project)
@@ -68,6 +73,6 @@ class TarjetaIntellij extends Component
         $this->fork_status = $this->intellij_project->getForkStatus();
         $this->repositorio = $this->intellij_project->repository();
         $this->dispatch("status-updated.{$this->actividad->id}");
-        Log::debug("Fork del repositorio completado", $event);
+        Log::debug('Fork del repositorio completado', $event);
     }
 }

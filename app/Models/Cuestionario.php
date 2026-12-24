@@ -9,18 +9,18 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
-
 /**
  * @mixin IdeHelperCuestionario
  */
 class Cuestionario extends Model
 {
+    use Cachable;
+    use Cloneable;
     use HasFactory;
     use PivoteRecurso;
-    use Cloneable;
-    use Cachable;
 
     protected $cloneable_relations = ['preguntas'];
+
     protected $clone_exempt_attributes = ['plantilla', 'respondido'];
 
     protected $fillable = [
@@ -60,7 +60,7 @@ class Cuestionario extends Model
     {
         $clon = $this->duplicate();
         if (is_null($curso_destino)) {
-            $clon->titulo = $clon->titulo . " (" . __("Copy") . ')';
+            $clon->titulo = $clon->titulo . ' (' . __('Copy') . ')';
         } else {
             $clon->curso_id = $curso_destino->id;
         }

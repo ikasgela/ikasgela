@@ -8,7 +8,6 @@ use App\Models\CriteriaGroup;
 use App\Models\Rubric;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
 use Tests\TestCase;
 
 /**
@@ -26,7 +25,7 @@ class DeduplicarOrdenUuid7Test extends TestCase
 
     private $migration;
 
-    public function setUp(): void
+    protected function setUp(): void
     {
         parent::setUp();
         $this->crearUsuarios();
@@ -37,7 +36,7 @@ class DeduplicarOrdenUuid7Test extends TestCase
     /** `orden` v7 determinista: `$ts` en ms + fracción12 (formato remapa/uuid7). */
     private function orden(int $ts, int $fraccion = 0): string
     {
-        return sprintf('%08x-%04x-7%03x-8000-000000000000', $ts >> 16, $ts & 0xffff, $fraccion);
+        return sprintf('%08x-%04x-7%03x-8000-000000000000', $ts >> 16, $ts & 0xFFFF, $fraccion);
     }
 
     /**
@@ -51,7 +50,7 @@ class DeduplicarOrdenUuid7Test extends TestCase
             ->orderBy('orden')->orderBy('id')->pluck('orden')->all();
 
         $uniques = array_unique($ordenes);
-        $this->assertCount(count($ordenes), $uniques, "La serie debe quedar sin `orden` duplicados");
+        $this->assertCount(count($ordenes), $uniques, 'La serie debe quedar sin `orden` duplicados');
 
         $ordenado = $ordenes;
         sort($ordenado);
@@ -66,7 +65,7 @@ class DeduplicarOrdenUuid7Test extends TestCase
     // criterias
     // ------------------------------------------------------------------
 
-    public function testReparaCriteriasConEmpatePreservandoElOrdenVisual(): void
+    public function test_repara_criterias_con_empate_preservando_el_orden_visual(): void
     {
         $rubric = Rubric::factory()->create();
         $grupo = CriteriaGroup::factory()->create(['rubric_id' => $rubric->id]);
@@ -86,7 +85,7 @@ class DeduplicarOrdenUuid7Test extends TestCase
         $this->assertNotEmpty($b->texto);
     }
 
-    public function testNoTocaSeriesSinDuplicados(): void
+    public function test_no_toca_series_sin_duplicados(): void
     {
         $rubric = Rubric::factory()->create();
         $grupo = CriteriaGroup::factory()->create(['rubric_id' => $rubric->id]);
@@ -100,7 +99,7 @@ class DeduplicarOrdenUuid7Test extends TestCase
         $this->assertSame($this->orden(2000), $b->fresh()->orden);
     }
 
-    public function testIgnoraCriteriasSoftDeleted(): void
+    public function test_ignora_criterias_soft_deleted(): void
     {
         $rubric = Rubric::factory()->create();
         $grupo = CriteriaGroup::factory()->create(['rubric_id' => $rubric->id]);
@@ -121,7 +120,7 @@ class DeduplicarOrdenUuid7Test extends TestCase
     // criteria_groups
     // ------------------------------------------------------------------
 
-    public function testReparaGruposConEmpateComoEnProduccion(): void
+    public function test_repara_grupos_con_empate_como_en_produccion(): void
     {
         // Patrón de la BD de producción: el seeder dejó dos grupos del mismo curso
         // (misma ventana de 10 µs → mismo v7 tras la remapa) entre otros sanos.
@@ -147,7 +146,7 @@ class DeduplicarOrdenUuid7Test extends TestCase
     // Pivotes (orden nullable)
     // ------------------------------------------------------------------
 
-    public function testReparaPivoteConEmpateYOrdenNull(): void
+    public function test_repara_pivote_con_empate_y_orden_null(): void
     {
         $actividad = Actividad::factory()->create();
         $r1 = Rubric::factory()->create();
@@ -193,7 +192,7 @@ class DeduplicarOrdenUuid7Test extends TestCase
     // Idempotencia
     // ------------------------------------------------------------------
 
-    public function testEsIdempotente(): void
+    public function test_es_idempotente(): void
     {
         $rubric = Rubric::factory()->create();
         $grupo = CriteriaGroup::factory()->create(['rubric_id' => $rubric->id]);

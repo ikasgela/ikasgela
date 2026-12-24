@@ -60,7 +60,7 @@ class GiteaClearOldRepositories extends Command
 
                     if ($repo_id == null) {
                         $total++;
-                        $this->info("Repositorio huerfano: " . $proyecto->fork);
+                        $this->info('Repositorio huerfano: ' . $proyecto->fork);
                         DB::table('actividad_intellij_project')->where('id', '=', $proyecto->id)->delete();
                     }
                 }

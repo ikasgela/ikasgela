@@ -11,13 +11,13 @@ class ProfileControllerTest extends TestCase
     use DatabaseTransactions;
 
     #[Override]
-    public function setUp(): void
+    protected function setUp(): void
     {
         parent::setUp();
         parent::crearUsuarios();
     }
 
-    public function testShow()
+    public function test_show()
     {
         // Auth
         $this->actingAs($this->alumno);
@@ -29,7 +29,7 @@ class ProfileControllerTest extends TestCase
         $response->assertSuccessful()->assertSee(__('Profile'));
     }
 
-    public function testNotAuthNotShow()
+    public function test_not_auth_not_show()
     {
         // When
         $response = $this->get(route('profile.show'));
@@ -38,7 +38,7 @@ class ProfileControllerTest extends TestCase
         $response->assertRedirect(route('login'));
     }
 
-    public function testPassword()
+    public function test_password()
     {
         // Auth
         $this->actingAs($this->alumno);
@@ -50,7 +50,7 @@ class ProfileControllerTest extends TestCase
         $response->assertSuccessful()->assertSee(__('Password'));
     }
 
-    public function testNotAuthNotPassword()
+    public function test_not_auth_not_password()
     {
         // When
         $response = $this->get(route('profile.password'));
@@ -59,7 +59,7 @@ class ProfileControllerTest extends TestCase
         $response->assertRedirect(route('login'));
     }
 
-    public function testUpdateUser()
+    public function test_update_user()
     {
         // Auth
         $this->actingAs($this->alumno);
@@ -79,7 +79,7 @@ class ProfileControllerTest extends TestCase
         $this->assertDatabaseHas('users', ['id' => $this->alumno->id, 'name' => 'NewName', 'surname' => 'NewSurname']);
     }
 
-    public function testUpdateUserRequiresName()
+    public function test_update_user_requires_name()
     {
         // Auth
         $this->actingAs($this->alumno);
@@ -94,7 +94,7 @@ class ProfileControllerTest extends TestCase
         $response->assertSessionHasErrors('name');
     }
 
-    public function testUpdateUserRequiresSurname()
+    public function test_update_user_requires_surname()
     {
         // Auth
         $this->actingAs($this->alumno);
@@ -109,7 +109,7 @@ class ProfileControllerTest extends TestCase
         $response->assertSessionHasErrors('surname');
     }
 
-    public function testNotAuthNotUpdateUser()
+    public function test_not_auth_not_update_user()
     {
         // When
         $response = $this->put(route('profile.update.user'), ['name' => 'Test', 'surname' => 'User']);
@@ -118,7 +118,7 @@ class ProfileControllerTest extends TestCase
         $response->assertRedirect(route('login'));
     }
 
-    public function testUpdatePassword()
+    public function test_update_password()
     {
         // Auth
         $this->actingAs($this->alumno);
@@ -138,7 +138,7 @@ class ProfileControllerTest extends TestCase
         $response->assertSessionHas('success');
     }
 
-    public function testUpdatePasswordFailsWrongCurrent()
+    public function test_update_password_fails_wrong_current()
     {
         // Auth
         $this->actingAs($this->alumno);
@@ -157,7 +157,7 @@ class ProfileControllerTest extends TestCase
         $response->assertSessionHasErrors();
     }
 
-    public function testUpdatePasswordRequiresCurrent()
+    public function test_update_password_requires_current()
     {
         // Auth
         $this->actingAs($this->alumno);
@@ -176,7 +176,7 @@ class ProfileControllerTest extends TestCase
         $response->assertSessionHasErrors('current');
     }
 
-    public function testNotAuthNotUpdatePassword()
+    public function test_not_auth_not_update_password()
     {
         // When
         $response = $this->put(route('profile.update.password'), []);

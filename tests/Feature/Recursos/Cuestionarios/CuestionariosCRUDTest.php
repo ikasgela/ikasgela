@@ -2,9 +2,9 @@
 
 namespace Tests\Feature\Recursos\Cuestionarios;
 
-use Override;
 use App\Models\Cuestionario;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Override;
 use Tests\TestCase;
 
 class CuestionariosCRUDTest extends TestCase
@@ -12,17 +12,17 @@ class CuestionariosCRUDTest extends TestCase
     use DatabaseTransactions;
 
     private $required = [
-        'titulo'
+        'titulo',
     ];
 
     #[Override]
-    public function setUp(): void
+    protected function setUp(): void
     {
         parent::setUp();
         parent::crearUsuarios();
     }
 
-    public function testIndex()
+    public function test_index()
     {
         // Auth
         $this->actingAs($this->profesor);
@@ -40,7 +40,7 @@ class CuestionariosCRUDTest extends TestCase
         $response->assertSuccessful()->assertSee($cuestionario->titulo);
     }
 
-    public function testNotPlantillaNotIndex()
+    public function test_not_plantilla_not_index()
     {
         // Auth
         $this->actingAs($this->profesor);
@@ -55,7 +55,7 @@ class CuestionariosCRUDTest extends TestCase
         $response->assertDontSee($cuestionario->titulo);
     }
 
-    public function testNotAdminProfesorNotIndex()
+    public function test_not_admin_profesor_not_index()
     {
         // Auth
         $this->actingAs($this->not_admin_profesor);
@@ -68,7 +68,7 @@ class CuestionariosCRUDTest extends TestCase
         $response->assertForbidden();
     }
 
-    public function testNotAuthNotIndex()
+    public function test_not_auth_not_index()
     {
         // Auth
         // Given
@@ -79,7 +79,7 @@ class CuestionariosCRUDTest extends TestCase
         $response->assertRedirect(route('login'));
     }
 
-    public function testCreate()
+    public function test_create()
     {
         // Auth
         $this->actingAs($this->profesor);
@@ -92,7 +92,7 @@ class CuestionariosCRUDTest extends TestCase
         $response->assertSuccessful()->assertSeeInOrder([__('New questionnaire'), __('Save')]);
     }
 
-    public function testNotAdminProfesorNotCreate()
+    public function test_not_admin_profesor_not_create()
     {
         // Auth
         $this->actingAs($this->not_admin_profesor);
@@ -105,7 +105,7 @@ class CuestionariosCRUDTest extends TestCase
         $response->assertForbidden();
     }
 
-    public function testNotAuthNotCreate()
+    public function test_not_auth_not_create()
     {
         // Auth
         // Given
@@ -116,7 +116,7 @@ class CuestionariosCRUDTest extends TestCase
         $response->assertRedirect(route('login'));
     }
 
-    public function testStore()
+    public function test_store()
     {
         // Auth
         $this->actingAs($this->profesor);
@@ -132,7 +132,7 @@ class CuestionariosCRUDTest extends TestCase
         $this->assertCount($total + 1, Cuestionario::all());
     }
 
-    public function testStoreThenEdit()
+    public function test_store_then_edit()
     {
         // Auth
         $this->actingAs($this->profesor);
@@ -148,7 +148,7 @@ class CuestionariosCRUDTest extends TestCase
         $response->assertLocation(route('cuestionarios.edit', $guardado));
     }
 
-    public function testNotAdminProfesorNotStore()
+    public function test_not_admin_profesor_not_store()
     {
         // Auth
         $this->actingAs($this->not_admin_profesor);
@@ -163,7 +163,7 @@ class CuestionariosCRUDTest extends TestCase
         $response->assertForbidden();
     }
 
-    public function testNotAuthNotStore()
+    public function test_not_auth_not_store()
     {
         // Auth
         // Given
@@ -176,7 +176,7 @@ class CuestionariosCRUDTest extends TestCase
         $response->assertRedirect(route('login'));
     }
 
-    public function testStoreUntestedRequiredFields()
+    public function test_store_untested_required_fields()
     {
         // Auth
         $this->actingAs($this->profesor);
@@ -184,7 +184,7 @@ class CuestionariosCRUDTest extends TestCase
         // Given
         $total = Cuestionario::all()->count();
 
-        $empty = new Cuestionario();
+        $empty = new Cuestionario;
         foreach ($this->required as $field) {
             $empty->$field = '0';
         }
@@ -211,14 +211,14 @@ class CuestionariosCRUDTest extends TestCase
         $response->assertSessionHasErrors($field);
     }
 
-    public function testStoreTestingNotRequiredFields()
+    public function test_store_testing_not_required_fields()
     {
         foreach ($this->required as $field) {
             $this->storeRequires($field);
         }
     }
 
-    public function testShow()
+    public function test_show()
     {
         // Auth
         $this->actingAs($this->profesor);
@@ -233,7 +233,7 @@ class CuestionariosCRUDTest extends TestCase
         $response->assertSuccessful()->assertSeeInOrder([__('Questionnaire'), $cuestionario->titulo]);
     }
 
-    public function testNotAdminProfesorNotShow()
+    public function test_not_admin_profesor_not_show()
     {
         // Auth
         $this->actingAs($this->not_admin_profesor);
@@ -248,7 +248,7 @@ class CuestionariosCRUDTest extends TestCase
         $response->assertForbidden();
     }
 
-    public function testNotAuthNotShow()
+    public function test_not_auth_not_show()
     {
         // Given
         $cuestionario = Cuestionario::factory()->create();
@@ -260,7 +260,7 @@ class CuestionariosCRUDTest extends TestCase
         $response->assertRedirect(route('login'));
     }
 
-    public function testEdit()
+    public function test_edit()
     {
         // Auth
         $this->actingAs($this->profesor);
@@ -275,7 +275,7 @@ class CuestionariosCRUDTest extends TestCase
         $response->assertSuccessful()->assertSeeInOrder([$cuestionario->titulo, __('Save')]);
     }
 
-    public function testNotAdminProfesorNotEdit()
+    public function test_not_admin_profesor_not_edit()
     {
         // Auth
         $this->actingAs($this->not_admin_profesor);
@@ -290,7 +290,7 @@ class CuestionariosCRUDTest extends TestCase
         $response->assertForbidden();
     }
 
-    public function testNotAuthNotEdit()
+    public function test_not_auth_not_edit()
     {
         // Auth
         // Given
@@ -303,14 +303,14 @@ class CuestionariosCRUDTest extends TestCase
         $response->assertRedirect(route('login'));
     }
 
-    public function testUpdate()
+    public function test_update()
     {
         // Auth
         $this->actingAs($this->profesor);
 
         // Given
         $cuestionario = Cuestionario::factory()->create();
-        $cuestionario->titulo = "Updated";
+        $cuestionario->titulo = 'Updated';
 
         // When
         $this->put(route('cuestionarios.update', $cuestionario), $cuestionario->toArray());
@@ -319,14 +319,14 @@ class CuestionariosCRUDTest extends TestCase
         $this->assertDatabaseHas('cuestionarios', ['id' => $cuestionario->id, 'titulo' => $cuestionario->titulo]);
     }
 
-    public function testNotAdminProfesorNotUpdate()
+    public function test_not_admin_profesor_not_update()
     {
         // Auth
         $this->actingAs($this->not_admin_profesor);
 
         // Given
         $cuestionario = Cuestionario::factory()->create();
-        $cuestionario->titulo = "Updated";
+        $cuestionario->titulo = 'Updated';
 
         // When
         $response = $this->put(route('cuestionarios.update', $cuestionario), $cuestionario->toArray());
@@ -335,12 +335,12 @@ class CuestionariosCRUDTest extends TestCase
         $response->assertForbidden();
     }
 
-    public function testNotAuthNotUpdate()
+    public function test_not_auth_not_update()
     {
         // Auth
         // Given
         $cuestionario = Cuestionario::factory()->create();
-        $cuestionario->titulo = "Updated";
+        $cuestionario->titulo = 'Updated';
 
         // When
         $response = $this->put(route('cuestionarios.update', $cuestionario), $cuestionario->toArray());
@@ -349,14 +349,14 @@ class CuestionariosCRUDTest extends TestCase
         $response->assertRedirect(route('login'));
     }
 
-    public function testUpdateUntestedRequiredFields()
+    public function test_update_untested_required_fields()
     {
         // Auth
         $this->actingAs($this->profesor);
 
         // Given
         $cuestionario = Cuestionario::factory()->create();
-        $empty = new Cuestionario();
+        $empty = new Cuestionario;
         foreach ($this->required as $field) {
             $empty->$field = '0';
         }
@@ -384,14 +384,14 @@ class CuestionariosCRUDTest extends TestCase
         $response->assertSessionHasErrors($field);
     }
 
-    public function testUpdateTestingNotRequiredFields()
+    public function test_update_testing_not_required_fields()
     {
         foreach ($this->required as $field) {
             $this->updateRequires($field);
         }
     }
 
-    public function testDelete()
+    public function test_delete()
     {
         // Auth
         $this->actingAs($this->profesor);
@@ -406,7 +406,7 @@ class CuestionariosCRUDTest extends TestCase
         $this->assertDatabaseMissing('cuestionarios', $cuestionario->toArray());
     }
 
-    public function testNotAdminProfesorNotDelete()
+    public function test_not_admin_profesor_not_delete()
     {
         // Auth
         $this->actingAs($this->not_admin_profesor);
@@ -421,7 +421,7 @@ class CuestionariosCRUDTest extends TestCase
         $response->assertForbidden();
     }
 
-    public function testNotAuthNotDelete()
+    public function test_not_auth_not_delete()
     {
         // Auth
         // Given
@@ -434,7 +434,7 @@ class CuestionariosCRUDTest extends TestCase
         $response->assertRedirect(route('login'));
     }
 
-    public function testDuplicar()
+    public function test_duplicar()
     {
         // Auth
         $this->actingAs($this->profesor);
@@ -451,7 +451,7 @@ class CuestionariosCRUDTest extends TestCase
         $this->assertSame($count + 1, Cuestionario::count());
     }
 
-    public function testNotAuthNotDuplicar()
+    public function test_not_auth_not_duplicar()
     {
         // Auth
         $this->actingAs($this->not_admin_profesor);

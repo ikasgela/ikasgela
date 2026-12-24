@@ -15,13 +15,13 @@ class TareaControllerTest extends TestCase
     use DatabaseTransactions;
 
     #[Override]
-    public function setUp(): void
+    protected function setUp(): void
     {
         parent::setUp();
         parent::crearUsuarios();
     }
 
-    public function testEdit()
+    public function test_edit()
     {
         // Auth
         $this->actingAs($this->profesor);
@@ -40,7 +40,7 @@ class TareaControllerTest extends TestCase
         $response->assertSuccessful()->assertSeeInOrder([__('Edit task'), __('Save')]);
     }
 
-    public function testNotAdminProfesorNotEdit()
+    public function test_not_admin_profesor_not_edit()
     {
         // Auth
         $this->actingAs($this->not_admin_profesor);
@@ -55,7 +55,7 @@ class TareaControllerTest extends TestCase
         $response->assertForbidden();
     }
 
-    public function testNotAuthNotEdit()
+    public function test_not_auth_not_edit()
     {
         // Auth
         // Given
@@ -68,7 +68,7 @@ class TareaControllerTest extends TestCase
         $response->assertRedirect(route('login'));
     }
 
-    public function testUpdate()
+    public function test_update()
     {
         // Auth
         $this->actingAs($this->profesor);
@@ -87,7 +87,7 @@ class TareaControllerTest extends TestCase
         $this->assertDatabaseHas('tareas', ['id' => $tarea->id, 'estado' => 20]);
     }
 
-    public function testUpdateRequiresEstado()
+    public function test_update_requires_estado()
     {
         // Auth
         $this->actingAs($this->profesor);
@@ -106,7 +106,7 @@ class TareaControllerTest extends TestCase
         $response->assertSessionHasErrors('estado');
     }
 
-    public function testNotAdminProfesorNotUpdate()
+    public function test_not_admin_profesor_not_update()
     {
         // Auth
         $this->actingAs($this->not_admin_profesor);
@@ -121,7 +121,7 @@ class TareaControllerTest extends TestCase
         $response->assertForbidden();
     }
 
-    public function testNotAuthNotUpdate()
+    public function test_not_auth_not_update()
     {
         // Auth
         // Given
@@ -134,7 +134,7 @@ class TareaControllerTest extends TestCase
         $response->assertRedirect(route('login'));
     }
 
-    public function testDestroy()
+    public function test_destroy()
     {
         // Auth
         $this->actingAs($this->profesor);
@@ -152,7 +152,7 @@ class TareaControllerTest extends TestCase
         $this->assertSoftDeleted('tareas', ['id' => $tarea->id]);
     }
 
-    public function testNotAdminProfesorNotDestroy()
+    public function test_not_admin_profesor_not_destroy()
     {
         // Auth
         $this->actingAs($this->not_admin_profesor);
@@ -167,7 +167,7 @@ class TareaControllerTest extends TestCase
         $response->assertForbidden();
     }
 
-    public function testNotAuthNotDestroy()
+    public function test_not_auth_not_destroy()
     {
         // Auth
         // Given
@@ -180,7 +180,7 @@ class TareaControllerTest extends TestCase
         $response->assertRedirect(route('login'));
     }
 
-    public function testBorrarMultiple()
+    public function test_borrar_multiple()
     {
         // Auth
         $this->actingAs($this->profesor);
@@ -200,7 +200,7 @@ class TareaControllerTest extends TestCase
         $this->assertSoftDeleted('tareas', ['id' => $tarea2->id]);
     }
 
-    public function testBorrarMultipleRequiresAsignadas()
+    public function test_borrar_multiple_requires_asignadas()
     {
         // Auth
         $this->actingAs($this->profesor);
@@ -219,7 +219,7 @@ class TareaControllerTest extends TestCase
         $response->assertSessionHasErrors('asignadas');
     }
 
-    public function testNotAdminProfesorNotBorrarMultiple()
+    public function test_not_admin_profesor_not_borrar_multiple()
     {
         // Auth
         $this->actingAs($this->not_admin_profesor);
@@ -234,7 +234,7 @@ class TareaControllerTest extends TestCase
         $response->assertForbidden();
     }
 
-    public function testNotAuthNotBorrarMultiple()
+    public function test_not_auth_not_borrar_multiple()
     {
         // Auth
         // Given
@@ -247,7 +247,7 @@ class TareaControllerTest extends TestCase
         $response->assertRedirect(route('login'));
     }
 
-    public function testFechaFinalizacionMultiple()
+    public function test_fecha_finalizacion_multiple()
     {
         // Auth
         $this->actingAs($this->profesor);
@@ -268,7 +268,7 @@ class TareaControllerTest extends TestCase
         $response->assertRedirect(route('profesor.tareas', ['user' => $this->alumno->id]));
     }
 
-    public function testFechaFinalizacionMultipleRequiresAsignadas()
+    public function test_fecha_finalizacion_multiple_requires_asignadas()
     {
         // Auth
         $this->actingAs($this->profesor);
@@ -290,7 +290,7 @@ class TareaControllerTest extends TestCase
         $response->assertSessionHasErrors('asignadas');
     }
 
-    public function testNotAdminProfesorNotFechaFinalizacionMultiple()
+    public function test_not_admin_profesor_not_fecha_finalizacion_multiple()
     {
         // Auth
         $this->actingAs($this->not_admin_profesor);
@@ -308,7 +308,7 @@ class TareaControllerTest extends TestCase
         $response->assertForbidden();
     }
 
-    public function testNotAuthNotFechaFinalizacionMultiple()
+    public function test_not_auth_not_fecha_finalizacion_multiple()
     {
         // Auth
         // Given
@@ -324,7 +324,7 @@ class TareaControllerTest extends TestCase
         $response->assertRedirect(route('login'));
     }
 
-    public function testBorrarMultipleActivas()
+    public function test_borrar_multiple_activas()
     {
         // Auth
         $this->actingAs($this->profesor);
@@ -345,7 +345,7 @@ class TareaControllerTest extends TestCase
         $response->assertRedirect(route('profesor.index'));
     }
 
-    public function testBorrarMultipleActivasRequiresAsignadas()
+    public function test_borrar_multiple_activas_requires_asignadas()
     {
         // Auth
         $this->actingAs($this->profesor);
@@ -357,7 +357,7 @@ class TareaControllerTest extends TestCase
         $response->assertSessionHasErrors('asignadas');
     }
 
-    public function testNotAdminProfesorNotBorrarMultipleActivas()
+    public function test_not_admin_profesor_not_borrar_multiple_activas()
     {
         // Auth
         $this->actingAs($this->not_admin_profesor);
@@ -372,7 +372,7 @@ class TareaControllerTest extends TestCase
         $response->assertForbidden();
     }
 
-    public function testNotAuthNotBorrarMultipleActivas()
+    public function test_not_auth_not_borrar_multiple_activas()
     {
         // Auth
         // Given
@@ -385,7 +385,7 @@ class TareaControllerTest extends TestCase
         $response->assertRedirect(route('login'));
     }
 
-    public function testFechaFinalizacionMultipleActivas()
+    public function test_fecha_finalizacion_multiple_activas()
     {
         // Auth
         $this->actingAs($this->profesor);
@@ -406,7 +406,7 @@ class TareaControllerTest extends TestCase
         $response->assertRedirect(route('profesor.index'));
     }
 
-    public function testFechaFinalizacionMultipleActivasRequiresAsignadas()
+    public function test_fecha_finalizacion_multiple_activas_requires_asignadas()
     {
         // Auth
         $this->actingAs($this->profesor);
@@ -421,7 +421,7 @@ class TareaControllerTest extends TestCase
         $response->assertSessionHasErrors('asignadas');
     }
 
-    public function testNotAdminProfesorNotFechaFinalizacionMultipleActivas()
+    public function test_not_admin_profesor_not_fecha_finalizacion_multiple_activas()
     {
         // Auth
         $this->actingAs($this->not_admin_profesor);
@@ -439,7 +439,7 @@ class TareaControllerTest extends TestCase
         $response->assertForbidden();
     }
 
-    public function testNotAuthNotFechaFinalizacionMultipleActivas()
+    public function test_not_auth_not_fecha_finalizacion_multiple_activas()
     {
         // Auth
         // Given

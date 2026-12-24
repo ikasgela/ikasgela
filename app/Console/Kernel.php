@@ -20,14 +20,13 @@ class Kernel extends ConsoleKernel
     /**
      * Define the application's command schedule.
      *
-     * @param Schedule $schedule
      * @return void
      */
     #[Override]
     protected function schedule(Schedule $schedule)
     {
-        $schedule->call(new BloquearRepositorios())->everyFiveMinutes();
-        $schedule->call(new BorrarCacheActividadesProgramadas())->everyMinute();
+        $schedule->call(new BloquearRepositorios)->everyFiveMinutes();
+        $schedule->call(new BorrarCacheActividadesProgramadas)->everyMinute();
     }
 
     /**

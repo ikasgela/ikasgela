@@ -2,8 +2,8 @@
 
 namespace Tests\Feature;
 
-use App\Models\Registro;
 use App\Models\Curso;
+use App\Models\Registro;
 use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
@@ -17,11 +17,11 @@ class RegistrosCRUDTest extends TestCase
     use DatabaseTransactions;
 
     private $required = [
-        'user_id', 'tarea_id', 'estado'
+        'user_id', 'tarea_id', 'estado',
     ];
 
     #[Override]
-    public function setUp(): void
+    protected function setUp(): void
     {
         parent::setUp();
         parent::crearUsuarios();
@@ -29,7 +29,7 @@ class RegistrosCRUDTest extends TestCase
         App::setLocale('es');
     }
 
-    public function testIndex()
+    public function test_index()
     {
         // Auth
         $this->actingAs($this->admin);
@@ -44,7 +44,7 @@ class RegistrosCRUDTest extends TestCase
         $response->assertSuccessful()->assertSee(Carbon::parse($registro->timestamp)->format('d/m/Y H:i:s'));
     }
 
-    public function testNotAdminNotIndex()
+    public function test_not_admin_not_index()
     {
         // Auth
         $this->actingAs($this->not_admin);
@@ -57,7 +57,7 @@ class RegistrosCRUDTest extends TestCase
         $response->assertForbidden();
     }
 
-    public function testNotAuthNotIndex()
+    public function test_not_auth_not_index()
     {
         // Auth
         // Given
@@ -68,7 +68,7 @@ class RegistrosCRUDTest extends TestCase
         $response->assertRedirect(route('login'));
     }
 
-    public function testNotCreate()
+    public function test_not_create()
     {
         // Auth
         $this->actingAs($this->admin);
@@ -82,7 +82,7 @@ class RegistrosCRUDTest extends TestCase
         // Then
     }
 
-    public function testStore()
+    public function test_store()
     {
         // Auth
         $this->actingAs($this->alumno);
@@ -98,7 +98,7 @@ class RegistrosCRUDTest extends TestCase
         $this->assertEquals($total + 1, Registro::all()->count());
     }
 
-    public function testNotAlumnoProfesorNotStore()
+    public function test_not_alumno_profesor_not_store()
     {
         // Auth
         $this->actingAs($this->not_alumno_profesor);
@@ -113,7 +113,7 @@ class RegistrosCRUDTest extends TestCase
         $response->assertForbidden();
     }
 
-    public function testNotAuthNotStore()
+    public function test_not_auth_not_store()
     {
         // Auth
         // Given
@@ -126,7 +126,7 @@ class RegistrosCRUDTest extends TestCase
         $response->assertRedirect(route('login'));
     }
 
-    public function testStoreUntestedRequiredFields()
+    public function test_store_untested_required_fields()
     {
         // Auth
         $this->actingAs($this->alumno);
@@ -134,7 +134,7 @@ class RegistrosCRUDTest extends TestCase
         // Given
         $total = Registro::all()->count();
 
-        $empty = new Registro();
+        $empty = new Registro;
         foreach ($this->required as $field) {
             $empty->$field = '0';
         }
@@ -161,14 +161,14 @@ class RegistrosCRUDTest extends TestCase
         $response->assertSessionHasErrors($field);
     }
 
-    public function testStoreTestingNotRequiredFields()
+    public function test_store_testing_not_required_fields()
     {
         foreach ($this->required as $field) {
             $this->storeRequires($field);
         }
     }
 
-    public function testNotShow()
+    public function test_not_show()
     {
         // Auth
         $this->actingAs($this->admin);
@@ -182,7 +182,7 @@ class RegistrosCRUDTest extends TestCase
         // Then
     }
 
-    public function testNotEdit()
+    public function test_not_edit()
     {
         // Auth
         $this->actingAs($this->admin);
@@ -196,7 +196,7 @@ class RegistrosCRUDTest extends TestCase
         // Then
     }
 
-    public function testNotUpdate()
+    public function test_not_update()
     {
         // Auth
         $this->actingAs($this->admin);
@@ -210,7 +210,7 @@ class RegistrosCRUDTest extends TestCase
         // Then
     }
 
-    public function testDelete()
+    public function test_delete()
     {
         // Auth
         $this->actingAs($this->admin);
@@ -225,7 +225,7 @@ class RegistrosCRUDTest extends TestCase
         $response->assertNotFound();
     }
 
-    public function testNotAdminNotDelete()
+    public function test_not_admin_not_delete()
     {
         // Auth
         $this->actingAs($this->not_admin);
@@ -240,7 +240,7 @@ class RegistrosCRUDTest extends TestCase
         $response->assertForbidden();
     }
 
-    public function testNotAuthNotDelete()
+    public function test_not_auth_not_delete()
     {
         // Auth
         // Given
@@ -253,7 +253,7 @@ class RegistrosCRUDTest extends TestCase
         $response->assertRedirect(route('login'));
     }
 
-    public function testIndexConFiltroUserId()
+    public function test_index_con_filtro_user_id()
     {
         $this->actingAs($this->admin);
 
@@ -266,7 +266,7 @@ class RegistrosCRUDTest extends TestCase
         $response->assertSuccessful();
     }
 
-    public function testIndexConFiltroUserIdNegativo()
+    public function test_index_con_filtro_user_id_negativo()
     {
         $this->actingAs($this->admin);
 
@@ -279,7 +279,7 @@ class RegistrosCRUDTest extends TestCase
         $response->assertSuccessful();
     }
 
-    public function testIndexConSesionFiltrarUser()
+    public function test_index_con_sesion_filtrar_user()
     {
         $this->actingAs($this->admin);
 

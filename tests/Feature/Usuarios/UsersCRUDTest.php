@@ -16,17 +16,17 @@ class UsersCRUDTest extends TestCase
     use DatabaseTransactions;
 
     private $required = [
-        'name', 'email', 'roles_seleccionados'
+        'name', 'email', 'roles_seleccionados',
     ];
 
     #[Override]
-    public function setUp(): void
+    protected function setUp(): void
     {
         parent::setUp();
         parent::crearUsuarios();
     }
 
-    public function testIndex()
+    public function test_index()
     {
         // Auth
         $this->actingAs($this->admin);
@@ -41,7 +41,7 @@ class UsersCRUDTest extends TestCase
         $response->assertSuccessful()->assertSee($user->name);
     }
 
-    public function testNotAdminNotIndex()
+    public function test_not_admin_not_index()
     {
         // Auth
         $this->actingAs($this->not_admin);
@@ -54,7 +54,7 @@ class UsersCRUDTest extends TestCase
         $response->assertForbidden();
     }
 
-    public function testNotAuthNotIndex()
+    public function test_not_auth_not_index()
     {
         // Auth
         // Given
@@ -65,7 +65,7 @@ class UsersCRUDTest extends TestCase
         $response->assertRedirect(route('login'));
     }
 
-    public function testCreate()
+    public function test_create()
     {
         // Auth
         $this->actingAs($this->admin);
@@ -78,7 +78,7 @@ class UsersCRUDTest extends TestCase
         $response->assertSuccessful()->assertSeeInOrder([__('New user'), __('Save')]);
     }
 
-    public function testNotAdminNotCreate()
+    public function test_not_admin_not_create()
     {
         // Auth
         $this->actingAs($this->not_admin);
@@ -91,7 +91,7 @@ class UsersCRUDTest extends TestCase
         $response->assertForbidden();
     }
 
-    public function testNotAuthNotCreate()
+    public function test_not_auth_not_create()
     {
         // Auth
         // Given
@@ -102,7 +102,7 @@ class UsersCRUDTest extends TestCase
         $response->assertRedirect(route('login'));
     }
 
-    public function testStore()
+    public function test_store()
     {
         // Auth
         $this->actingAs($this->admin);
@@ -115,16 +115,16 @@ class UsersCRUDTest extends TestCase
 
         // When
         $this->post(route('users.store'), array_merge($user->toArray(), [
-                'roles_seleccionados' => [$rol_alumno->id],
-                'password' => '12345678',
-            ]
+            'roles_seleccionados' => [$rol_alumno->id],
+            'password' => '12345678',
+        ]
         ));
 
         // Then
         $this->assertEquals($total + 1, User::all()->count());
     }
 
-    public function testNotAdminNotStore()
+    public function test_not_admin_not_store()
     {
         // Auth
         $this->actingAs($this->not_admin);
@@ -139,7 +139,7 @@ class UsersCRUDTest extends TestCase
         $response->assertForbidden();
     }
 
-    public function testNotAuthNotStore()
+    public function test_not_auth_not_store()
     {
         // Auth
         // Given
@@ -152,7 +152,7 @@ class UsersCRUDTest extends TestCase
         $response->assertRedirect(route('login'));
     }
 
-    public function testStoreUntestedRequiredFields()
+    public function test_store_untested_required_fields()
     {
         // Auth
         $this->actingAs($this->admin);
@@ -160,16 +160,16 @@ class UsersCRUDTest extends TestCase
         // Given
         $total = User::all()->count();
 
-        $empty = new User();
+        $empty = new User;
         foreach ($this->required as $field) {
             $empty->$field = '0';
         }
 
         // When
         $response = $this->post(route('users.store'), array_merge($empty->toArray(), [
-                'email' => fake()->unique()->userName . '@ikasgela.com',
-                'password' => '12345678',
-            ]
+            'email' => fake()->unique()->userName . '@ikasgela.com',
+            'password' => '12345678',
+        ]
         ));
 
         // Then
@@ -191,14 +191,14 @@ class UsersCRUDTest extends TestCase
         $response->assertSessionHasErrors($field);
     }
 
-    public function testStoreTestingNotRequiredFields()
+    public function test_store_testing_not_required_fields()
     {
         foreach ($this->required as $field) {
             $this->storeRequires($field);
         }
     }
 
-    public function testNotShow()
+    public function test_not_show()
     {
         // Auth
         $this->actingAs($this->admin);
@@ -212,7 +212,7 @@ class UsersCRUDTest extends TestCase
         // Then
     }
 
-    public function testEdit()
+    public function test_edit()
     {
         // Auth
         $this->actingAs($this->admin);
@@ -227,7 +227,7 @@ class UsersCRUDTest extends TestCase
         $response->assertSuccessful()->assertSeeInOrder([$user->name, __('Save')]);
     }
 
-    public function testNotAdminNotEdit()
+    public function test_not_admin_not_edit()
     {
         // Auth
         $this->actingAs($this->not_admin);
@@ -242,7 +242,7 @@ class UsersCRUDTest extends TestCase
         $response->assertForbidden();
     }
 
-    public function testNotAuthNotEdit()
+    public function test_not_auth_not_edit()
     {
         // Auth
         // Given
@@ -255,14 +255,14 @@ class UsersCRUDTest extends TestCase
         $response->assertRedirect(route('login'));
     }
 
-    public function testUpdate()
+    public function test_update()
     {
         // Auth
         $this->actingAs($this->admin);
 
         // Given
         $user = User::factory()->create();
-        $user->name = "Updated";
+        $user->name = 'Updated';
 
         $rol_admin = Role::create(['name' => 'admin', 'description' => 'Administrador']);
         $rol_alumno = Role::create(['name' => 'alumno', 'description' => 'Alumno']);
@@ -271,8 +271,8 @@ class UsersCRUDTest extends TestCase
 
         // When
         $this->put(route('users.update', $user), array_merge($user->toArray(), [
-                'roles_seleccionados' => [$rol_alumno->id]
-            ]
+            'roles_seleccionados' => [$rol_alumno->id],
+        ]
         ));
 
         // Then
@@ -285,14 +285,14 @@ class UsersCRUDTest extends TestCase
         $this->assertDatabaseMissing('role_user', ['user_id' => $user->id, 'role_id' => $rol_tutor->id]);
     }
 
-    public function testNotAdminNotUpdate()
+    public function test_not_admin_not_update()
     {
         // Auth
         $this->actingAs($this->not_admin);
 
         // Given
         $user = User::factory()->create();
-        $user->name = "Updated";
+        $user->name = 'Updated';
 
         // When
         $response = $this->put(route('users.update', $user), $user->toArray());
@@ -301,12 +301,12 @@ class UsersCRUDTest extends TestCase
         $response->assertForbidden();
     }
 
-    public function testNotAuthNotUpdate()
+    public function test_not_auth_not_update()
     {
         // Auth
         // Given
         $user = User::factory()->create();
-        $user->name = "Updated";
+        $user->name = 'Updated';
 
         // When
         $response = $this->put(route('users.update', $user), $user->toArray());
@@ -315,22 +315,22 @@ class UsersCRUDTest extends TestCase
         $response->assertRedirect(route('login'));
     }
 
-    public function testUpdateUntestedRequiredFields()
+    public function test_update_untested_required_fields()
     {
         // Auth
         $this->actingAs($this->admin);
 
         // Given
         $user = User::factory()->create();
-        $empty = new User();
+        $empty = new User;
         foreach ($this->required as $field) {
             $empty->$field = '0';
         }
 
         // When
         $response = $this->put(route('users.update', $user), array_merge($empty->toArray(), [
-                'email' => fake()->unique()->userName . '@ikasgela.com',
-            ]
+            'email' => fake()->unique()->userName . '@ikasgela.com',
+        ]
         ));
 
         // Then
@@ -353,14 +353,14 @@ class UsersCRUDTest extends TestCase
         $response->assertSessionHasErrors($field);
     }
 
-    public function testUpdateTestingNotRequiredFields()
+    public function test_update_testing_not_required_fields()
     {
         foreach ($this->required as $field) {
             $this->updateRequires($field);
         }
     }
 
-    public function testNotAdminNotDelete()
+    public function test_not_admin_not_delete()
     {
         // Auth
         $this->actingAs($this->not_admin);
@@ -375,7 +375,7 @@ class UsersCRUDTest extends TestCase
         $response->assertForbidden();
     }
 
-    public function testNotAuthNotDelete()
+    public function test_not_auth_not_delete()
     {
         // Auth
         // Given
@@ -388,7 +388,7 @@ class UsersCRUDTest extends TestCase
         $response->assertRedirect(route('login'));
     }
 
-    public function testDelete()
+    public function test_delete()
     {
         // Auth
         $this->actingAs($this->admin);
@@ -405,7 +405,7 @@ class UsersCRUDTest extends TestCase
         Queue::assertPushed(BorrarUsuario::class);
     }
 
-    public function testUpdateWithoutCursoActual()
+    public function test_update_without_curso_actual()
     {
         // Auth
         $this->actingAs($this->admin);

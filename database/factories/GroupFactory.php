@@ -21,7 +21,7 @@ class GroupFactory extends Factory
         return [
             'period_id' => Period::factory(),
             'name' => $name,
-            'slug' => Str::slug($name)
+            'slug' => Str::slug($name),
         ];
     }
 }

@@ -8,17 +8,17 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
-
 /**
  * @mixin IdeHelperPregunta
  */
 class Pregunta extends Model
 {
-    use HasFactory;
-    use Cloneable;
     use Cachable;
+    use Cloneable;
+    use HasFactory;
 
     protected $cloneable_relations = ['items'];
+
     protected $clone_exempt_attributes = ['respondida', 'correcta'];
 
     protected $fillable = [

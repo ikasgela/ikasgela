@@ -70,7 +70,7 @@ class TeamController extends Controller
         Team::create([
             'group_id' => request('group_id'),
             'name' => request('name'),
-            'slug' => Str::slug(request('name'))
+            'slug' => Str::slug(request('name')),
         ]);
 
         return retornar();
@@ -132,9 +132,9 @@ class TeamController extends Controller
         $team->update([
             'group_id' => request('group_id'),
             'name' => request('name'),
-            'slug' => strlen((string)request('slug')) > 0
+            'slug' => strlen((string) request('slug')) > 0
                 ? Str::slug(request('slug'))
-                : Str::slug(request('name'))
+                : Str::slug(request('name')),
         ]);
 
         $result = $team->users()->sync($request->input('users_seleccionados') ?? []);
@@ -145,7 +145,9 @@ class TeamController extends Controller
         // Asignar las actividades del equipo a los nuevos miembros
         foreach ($result['attached'] as $user_id) {
             $user = User::find($user_id);
-            if (!$user) continue;
+            if (!$user) {
+                continue;
+            }
 
             foreach ($actividades_equipo as $actividad) {
                 $ya_asignada = Tarea::where('user_id', $user->id)
@@ -177,7 +179,9 @@ class TeamController extends Controller
         // Borrar las tareas de los miembros eliminados sin borrar la actividad compartida
         foreach ($result['detached'] as $user_id) {
             $user = User::find($user_id);
-            if (!$user) continue;
+            if (!$user) {
+                continue;
+            }
 
             foreach ($actividades_equipo as $actividad) {
                 $tarea = Tarea::where('user_id', $user->id)

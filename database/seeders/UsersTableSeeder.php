@@ -36,13 +36,13 @@ class UsersTableSeeder extends Seeder
         $egibide = Organization::where('slug', 'egibide')->first();
         $deusto = Organization::where('slug', 'deusto')->first();
 
-        $this->generarUsuario('Marc', 'Watney', 'marc@ikasgela.com', [$rol_alumno], [], [$curso_ikasgela], [$ikasgela], "B");
-        $this->generarUsuario('Noa', 'Ark', 'noa@ikasgela.com', [$rol_alumno], [], [$curso_ikasgela], [$ikasgela], "A");
-        $this->generarUsuario('Lucía', '', 'lucia@ikasgela.com', [$rol_profesor, $rol_admin, $rol_tutor], [], [$curso_ikasgela], [$ikasgela], "B");
+        $this->generarUsuario('Marc', 'Watney', 'marc@ikasgela.com', [$rol_alumno], [], [$curso_ikasgela], [$ikasgela], 'B');
+        $this->generarUsuario('Noa', 'Ark', 'noa@ikasgela.com', [$rol_alumno], [], [$curso_ikasgela], [$ikasgela], 'A');
+        $this->generarUsuario('Lucía', '', 'lucia@ikasgela.com', [$rol_profesor, $rol_admin, $rol_tutor], [], [$curso_ikasgela], [$ikasgela], 'B');
 
-        $this->generarUsuario('Profesor', '', 'profesor@ikasgela.com', [$rol_profesor], [], [$curso_ikasgela], [$ikasgela], "dusk");
-        $this->generarUsuario('Tutor', '', 'tutor@ikasgela.com', [$rol_tutor], [], [$curso_ikasgela], [$ikasgela], "dusk");
-        $this->generarUsuario('Admin', '', 'admin@ikasgela.com', [$rol_admin], [], [$curso_ikasgela], [$ikasgela], "dusk");
+        $this->generarUsuario('Profesor', '', 'profesor@ikasgela.com', [$rol_profesor], [], [$curso_ikasgela], [$ikasgela], 'dusk');
+        $this->generarUsuario('Tutor', '', 'tutor@ikasgela.com', [$rol_tutor], [], [$curso_ikasgela], [$ikasgela], 'dusk');
+        $this->generarUsuario('Admin', '', 'admin@ikasgela.com', [$rol_admin], [], [$curso_ikasgela], [$ikasgela], 'dusk');
     }
 
     private function generarUsuario(string $nombre, string $apellido, string $email, $roles, $equipos, $cursos, $organizations, $tags): void
@@ -51,7 +51,7 @@ class UsersTableSeeder extends Seeder
         $password = App::environment(['local', 'testing']) ? '12345Abcde' : bin2hex(openssl_random_pseudo_bytes(16));   // REF: https://stackoverflow.com/a/21498316
         $fecha = Carbon::now();
 
-        $user = new User();
+        $user = new User;
         $user->name = $nombre;
         $user->surname = $apellido;
         $user->email = $email;
@@ -91,7 +91,7 @@ class UsersTableSeeder extends Seeder
 
                 try {
                     $usuarios = GitLab::users()->all([
-                        'search' => $email
+                        'search' => $email,
                     ]);
                     foreach ($usuarios as $borrar) {
                         GitLab::users()->remove($borrar['id']);
@@ -106,7 +106,7 @@ class UsersTableSeeder extends Seeder
                     GitLab::users()->create($email, $password, [
                         'name' => $nombre,
                         'username' => $usuario,
-                        'skip_confirmation' => true
+                        'skip_confirmation' => true,
                     ]);
                     echo "  INFO: Usuario de GitLab creado.\n";
                 } catch (Exception) {

@@ -23,7 +23,7 @@ class UnidadesTableSeeder extends Seeder
             'curso_id' => $curso->id,
             'codigo' => $codigo,
             'nombre' => $nombre,
-            'slug' => 'introduccion'
+            'slug' => 'introduccion',
         ]);
 
         $codigo = 'Unidad 2';
@@ -32,7 +32,7 @@ class UnidadesTableSeeder extends Seeder
             'curso_id' => $curso->id,
             'codigo' => $codigo,
             'nombre' => $nombre,
-            'slug' => Str::slug($nombre)
+            'slug' => Str::slug($nombre),
         ]);
 
         $codigo = 'Unidad 3';
@@ -41,7 +41,7 @@ class UnidadesTableSeeder extends Seeder
             'curso_id' => $curso->id,
             'codigo' => $codigo,
             'nombre' => $nombre,
-            'slug' => Str::slug($nombre)
+            'slug' => Str::slug($nombre),
         ]);
 
         $codigo = 'Unidad 4';
@@ -50,7 +50,7 @@ class UnidadesTableSeeder extends Seeder
             'curso_id' => $curso->id,
             'codigo' => $codigo,
             'nombre' => $nombre,
-            'slug' => 'estructuras-datos'
+            'slug' => 'estructuras-datos',
         ]);
 
         $codigo = '';
@@ -60,7 +60,7 @@ class UnidadesTableSeeder extends Seeder
             'codigo' => $codigo,
             'nombre' => $nombre,
             'tags' => 'examen',
-            'slug' => 'seguimiento-u2'
+            'slug' => 'seguimiento-u2',
         ]);
     }
 
@@ -72,7 +72,7 @@ class UnidadesTableSeeder extends Seeder
             'curso_id' => $curso->id,
             'codigo' => $codigo,
             'nombre' => $nombre,
-            'slug' => 'introduccion'
+            'slug' => 'introduccion',
         ]);
 
         $codigo = 'UD2';
@@ -81,7 +81,7 @@ class UnidadesTableSeeder extends Seeder
             'curso_id' => $curso->id,
             'codigo' => $codigo,
             'nombre' => $nombre,
-            'slug' => Str::slug($nombre)
+            'slug' => Str::slug($nombre),
         ]);
 
         $codigo = 'UD3';
@@ -90,7 +90,7 @@ class UnidadesTableSeeder extends Seeder
             'curso_id' => $curso->id,
             'codigo' => $codigo,
             'nombre' => $nombre,
-            'slug' => Str::slug($nombre)
+            'slug' => Str::slug($nombre),
         ]);
 
         $codigo = 'UD4';
@@ -99,7 +99,7 @@ class UnidadesTableSeeder extends Seeder
             'curso_id' => $curso->id,
             'codigo' => $codigo,
             'nombre' => $nombre,
-            'slug' => 'arrays'
+            'slug' => 'arrays',
         ]);
 
         $codigo = 'UD5';
@@ -108,7 +108,7 @@ class UnidadesTableSeeder extends Seeder
             'curso_id' => $curso->id,
             'codigo' => $codigo,
             'nombre' => $nombre,
-            'slug' => 'poo'
+            'slug' => 'poo',
         ]);
 
         $codigo = 'UD6';
@@ -117,7 +117,7 @@ class UnidadesTableSeeder extends Seeder
             'curso_id' => $curso->id,
             'codigo' => $codigo,
             'nombre' => $nombre,
-            'slug' => 'colecciones'
+            'slug' => 'colecciones',
         ]);
 
         $codigo = 'UD7';
@@ -126,7 +126,7 @@ class UnidadesTableSeeder extends Seeder
             'curso_id' => $curso->id,
             'codigo' => $codigo,
             'nombre' => $nombre,
-            'slug' => Str::slug($nombre)
+            'slug' => Str::slug($nombre),
         ]);
 
         $codigo = 'UD8';
@@ -135,7 +135,7 @@ class UnidadesTableSeeder extends Seeder
             'curso_id' => $curso->id,
             'codigo' => $codigo,
             'nombre' => $nombre,
-            'slug' => Str::slug($nombre)
+            'slug' => Str::slug($nombre),
         ]);
 
         $codigo = 'UD9';
@@ -144,7 +144,7 @@ class UnidadesTableSeeder extends Seeder
             'curso_id' => $curso->id,
             'codigo' => $codigo,
             'nombre' => $nombre,
-            'slug' => Str::slug($nombre)
+            'slug' => Str::slug($nombre),
         ]);
     }
 }

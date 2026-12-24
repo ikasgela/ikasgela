@@ -8,15 +8,14 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
-
 /**
  * @mixin IdeHelperItem
  */
 class Item extends Model
 {
-    use HasFactory;
-    use Cloneable;
     use Cachable;
+    use Cloneable;
+    use HasFactory;
 
     protected $clone_exempt_attributes = ['seleccionado'];
 

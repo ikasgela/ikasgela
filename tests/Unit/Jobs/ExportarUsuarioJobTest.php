@@ -13,7 +13,7 @@ class ExportarUsuarioJobTest extends TestCase
 {
     use DatabaseTransactions;
 
-    public function testHandleCreatesZipInTempDiskForUserWithoutCourses()
+    public function test_handle_creates_zip_in_temp_disk_for_user_without_courses()
     {
         Storage::fake('temp');
         Storage::fake('templates');
@@ -30,13 +30,13 @@ class ExportarUsuarioJobTest extends TestCase
 
         $zipFiles = array_filter(
             Storage::disk('temp')->allFiles('/'),
-            fn($file) => str_ends_with($file, '.zip')
+            fn ($file) => str_ends_with($file, '.zip')
         );
 
         $this->assertNotEmpty($zipFiles);
     }
 
-    public function testZipDirectoryWithSubdirsCreatesZipFile()
+    public function test_zip_directory_with_subdirs_creates_zip_file()
     {
         Storage::fake('temp');
 
@@ -52,4 +52,3 @@ class ExportarUsuarioJobTest extends TestCase
         $this->assertFileExists($zipPath);
     }
 }
-

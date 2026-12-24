@@ -11,8 +11,8 @@ use Illuminate\Database\Eloquent\Model;
  */
 class RuleGroup extends Model
 {
-    use HasFactory;
     use Cloneable;
+    use HasFactory;
 
     protected $cloneable_relations = ['rules'];
 

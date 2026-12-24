@@ -41,7 +41,9 @@ class CriteriaGroupComponent extends Component
     public $is_editing = false;
 
     public $titulo;
+
     public $descripcion;
+
     public $cabecera_horizontal;
 
     public function mount()
@@ -60,6 +62,7 @@ class CriteriaGroupComponent extends Component
     public function is_first_criteria_group($criteria_group_id)
     {
         $criteria_group = CriteriaGroup::findOrFail($criteria_group_id);
+
         // Primera en la serie `(orden, id)` (ADR-005): no existe ninguna fila
         // antes. Con `orden == min(orden)` la segunda de un empate contaría como
         // primera.
@@ -73,6 +76,7 @@ class CriteriaGroupComponent extends Component
     public function is_last_criteria_group($criteria_group_id)
     {
         $criteria_group = CriteriaGroup::findOrFail($criteria_group_id);
+
         // Última en la serie `(orden, id)` (ADR-005): no existe ninguna fila después.
         return !CriteriaGroup::where('rubric_id', $criteria_group->rubric_id)
             ->where(fn ($q) => $q->where('orden', '>', $criteria_group->orden)
@@ -136,7 +140,7 @@ class CriteriaGroupComponent extends Component
         // reasignárselo; sin ella, el estado intermedio sería visible.
         DB::transaction(function () use ($criteria, $grupo) {
             $orden = $this->ordenTras($criteria, function () use ($grupo) {
-                return $grupo?->criterias()->orderBy('orden')->get()->values() ?? new Collection();
+                return $grupo?->criterias()->orderBy('orden')->get()->values() ?? new Collection;
             });
 
             $copia = $criteria->duplicate();
@@ -223,14 +227,13 @@ class CriteriaGroupComponent extends Component
     }
 
     #[On('hideModal')]
-    public function refresh()
-    {
-    }
+    public function refresh() {}
 
     #[Computed]
     public function is_rubric_completed()
     {
         $criteria_group = CriteriaGroup::find($this->criteria_group->id);
+
         return $criteria_group?->rubric?->completada;
     }
 }

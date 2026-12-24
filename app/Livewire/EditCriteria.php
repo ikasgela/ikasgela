@@ -10,6 +10,7 @@ class EditCriteria extends Component
     public Criteria $criteria;
 
     public $texto;
+
     public $puntuacion;
 
     public function mount($criteria_id)

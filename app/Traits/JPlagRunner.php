@@ -107,8 +107,9 @@ trait JPlagRunner
             $csv->setHeaderOffset(0);
 
             // Borrar las entradas de envíos anteriores
-            if ($tarea->id > 0)
+            if ($tarea->id > 0) {
                 DB::table('j_plags')->where('tarea_id', '=', $tarea->id)->delete();
+            }
 
             // Recorrer los datos del CSV e insertarlos en la BD
             foreach ($tarea->actividad->intellij_projects()->get() as $intellij_project) {

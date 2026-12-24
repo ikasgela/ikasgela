@@ -14,15 +14,16 @@ trait PaginarUltima
         $session_key = 'paginador_' . $scope . '_' . $key;
 
         if (request()->has($key)) {
-            session([$session_key => (int)request()->input($key)]);
+            session([$session_key => (int) request()->input($key)]);
+
             return $coleccion->paginate($items_per_page, ['*'], $key);
         }
 
         $total = $coleccion->count();
-        $last_page = max(1, (int)ceil($total / $items_per_page));
+        $last_page = max(1, (int) ceil($total / $items_per_page));
 
         $page = session($session_key);
-        $page = $page !== null ? min((int)$page, $last_page) : $last_page;
+        $page = $page !== null ? min((int) $page, $last_page) : $last_page;
 
         return $coleccion->paginate($items_per_page, ['*'], $key, $page);
     }

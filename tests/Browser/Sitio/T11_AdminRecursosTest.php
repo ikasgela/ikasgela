@@ -19,7 +19,7 @@ class T11_AdminRecursosTest extends DuskTestCase
 
     // --- Login ---
 
-    public function testLogin(): void
+    public function test_login(): void
     {
         $this->browse(function (Browser $browser) {
             $this->loginAs($browser, 'admin@ikasgela.com', '12345Abcde', 'admin.index');
@@ -28,7 +28,7 @@ class T11_AdminRecursosTest extends DuskTestCase
 
     // --- YouTube Videos CRUD ---
 
-    public function testCrearYoutubeVideo(): void
+    public function test_crear_youtube_video(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit(route('youtube_videos.index'));
@@ -49,7 +49,7 @@ class T11_AdminRecursosTest extends DuskTestCase
         });
     }
 
-    public function testEditarYoutubeVideo(): void
+    public function test_editar_youtube_video(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit(route('youtube_videos.index'));
@@ -67,7 +67,7 @@ class T11_AdminRecursosTest extends DuskTestCase
         });
     }
 
-    public function testEliminarYoutubeVideo(): void
+    public function test_eliminar_youtube_video(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit(route('youtube_videos.index'));
@@ -89,7 +89,7 @@ class T11_AdminRecursosTest extends DuskTestCase
 
     // --- Navigate resources list ---
 
-    public function testRecursosMarkdown(): void
+    public function test_recursos_markdown(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit(route('markdown_texts.index'));
@@ -98,7 +98,7 @@ class T11_AdminRecursosTest extends DuskTestCase
         });
     }
 
-    public function testRecursosYoutube(): void
+    public function test_recursos_youtube(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit(route('youtube_videos.index'));
@@ -107,7 +107,7 @@ class T11_AdminRecursosTest extends DuskTestCase
         });
     }
 
-    public function testRecursosFicheros(): void
+    public function test_recursos_ficheros(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit(route('file_resources.index'));
@@ -116,7 +116,7 @@ class T11_AdminRecursosTest extends DuskTestCase
         });
     }
 
-    public function testRecursosEnlaces(): void
+    public function test_recursos_enlaces(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit(route('link_collections.index'));
@@ -125,7 +125,7 @@ class T11_AdminRecursosTest extends DuskTestCase
         });
     }
 
-    public function testRecursosCuestionarios(): void
+    public function test_recursos_cuestionarios(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit(route('cuestionarios.index'));
@@ -134,7 +134,7 @@ class T11_AdminRecursosTest extends DuskTestCase
         });
     }
 
-    public function testRecursosImagenes(): void
+    public function test_recursos_imagenes(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit(route('file_uploads.index'));
@@ -143,7 +143,7 @@ class T11_AdminRecursosTest extends DuskTestCase
         });
     }
 
-    public function testRecursosRubricas(): void
+    public function test_recursos_rubricas(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit(route('rubrics.index'));
@@ -154,7 +154,7 @@ class T11_AdminRecursosTest extends DuskTestCase
 
     // --- Cleanup ---
 
-    public function testTeardown(): void
+    public function test_teardown(): void
     {
         if (self::$youtubeVideoId) {
             YoutubeVideo::find(self::$youtubeVideoId)?->delete();
@@ -164,7 +164,7 @@ class T11_AdminRecursosTest extends DuskTestCase
 
     // --- Logout ---
 
-    public function testLogout(): void
+    public function test_logout(): void
     {
         $this->browse(function (Browser $browser) {
             $this->logoutToPortada($browser);

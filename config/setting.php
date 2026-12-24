@@ -80,6 +80,6 @@ return [
     |
     */
     'required_extra_columns' => [
-        'user_id'
+        'user_id',
     ],
 ];

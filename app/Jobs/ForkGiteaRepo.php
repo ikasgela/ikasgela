@@ -19,7 +19,7 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Redis;
 use Illuminate\Support\Str;
 
-class ForkGiteaRepo implements ShouldQueue, ShouldBeUnique
+class ForkGiteaRepo implements ShouldBeUnique, ShouldQueue
 {
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
@@ -28,7 +28,9 @@ class ForkGiteaRepo implements ShouldQueue, ShouldBeUnique
     use ClonarRepoGitea;
 
     protected $actividad;
+
     protected $intellij_project;
+
     protected $user;
 
     /**
@@ -61,7 +63,7 @@ class ForkGiteaRepo implements ShouldQueue, ShouldBeUnique
     {
         Redis::throttle('fork')->allow(100)->every(60)->then(function () {
 
-            $username = $this->user->username;// Si la actividad no está asociada a este usuario, no hacer el fork
+            $username = $this->user->username; // Si la actividad no está asociada a este usuario, no hacer el fork
 
             $ij = $this->actividad->intellij_projects()->find($this->intellij_project->id);
 
@@ -109,14 +111,14 @@ class ForkGiteaRepo implements ShouldQueue, ShouldBeUnique
                     }
 
                     Cache::put($ij->cacheKey(), $fork, now()->addDays(config('ikasgela.repo_cache_days')));
-                    Log::debug("Repositorio en caché después del fork: ", ['key' => $ij->cacheKey(), 'repo' => $fork['path_with_namespace']]);
+                    Log::debug('Repositorio en caché después del fork: ', ['key' => $ij->cacheKey(), 'repo' => $fork['path_with_namespace']]);
                 } else {
                     $ij->setForkStatus(3);  // Error
                 }
 
                 GiteaRepoForked::dispatch($this->intellij_project);
             }
-        }, fn() => // Could not obtain lock...
+        }, fn () => // Could not obtain lock...
         $this->release(5));
     }
 }

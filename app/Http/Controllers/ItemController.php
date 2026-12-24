@@ -111,7 +111,7 @@ class ItemController extends Controller
     public function duplicar(Item $item)
     {
         $clon = $item->duplicate();
-        $clon->texto = $clon->texto . " (" . __("Copy") . ')';
+        $clon->texto = $clon->texto . ' (' . __('Copy') . ')';
         $clon->save();
 
         return back();

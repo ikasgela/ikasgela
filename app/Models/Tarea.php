@@ -11,16 +11,15 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 use Spatie\Activitylog\Models\Concerns\LogsActivity;
 use Spatie\Activitylog\Support\LogOptions;
 
-
 /**
  * @mixin IdeHelperTarea
  */
 class Tarea extends Pivot
 {
+    use Cachable;
     use HasFactory;
     use LogsActivity;
     use SoftDeletes;
-    use Cachable;
 
     protected $table = 'tareas';
 
@@ -104,7 +103,7 @@ class Tarea extends Pivot
         $this->actividad->load('file_uploads.files');
 
         $fileIds = $this->actividad->file_uploads
-            ->flatMap(fn($fu) => $fu->files->pluck('id'))
+            ->flatMap(fn ($fu) => $fu->files->pluck('id'))
             ->all();
 
         if (!empty($fileIds)) {

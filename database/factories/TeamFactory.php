@@ -21,7 +21,7 @@ class TeamFactory extends Factory
         return [
             'group_id' => Group::factory(),
             'name' => $name,
-            'slug' => Str::slug($name)
+            'slug' => Str::slug($name),
         ];
     }
 }

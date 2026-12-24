@@ -9,18 +9,18 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
-
 /**
  * @mixin IdeHelperTestResult
  */
 class TestResult extends Model
 {
+    use Cachable;
+    use Cloneable;
     use HasFactory;
     use PivoteRecurso;
-    use Cloneable;
-    use Cachable;
 
     protected $cloneable_relations = [];
+
     protected $clone_exempt_attributes = ['plantilla', 'completado', 'num_correctas', 'num_incorrectas'];
 
     protected $fillable = [
@@ -35,9 +35,10 @@ class TestResult extends Model
         if ($this->num_preguntas > 0) {
             $total = $this->num_correctas * $this->valor_correcta + $this->num_incorrectas * $this->valor_incorrecta;
             $nota = $total / $this->num_preguntas * 100;
+
             return formato_decimales($nota, 0);
         } else {
-            return "?";
+            return '?';
         }
     }
 
@@ -68,7 +69,7 @@ class TestResult extends Model
     {
         $clon = $this->duplicate();
         if (is_null($curso_destino)) {
-            $clon->titulo = $clon->titulo . " (" . __("Copy") . ')';
+            $clon->titulo = $clon->titulo . ' (' . __('Copy') . ')';
         } else {
             $clon->curso_id = $curso_destino->id;
         }

@@ -3,7 +3,6 @@
 namespace Tests\Feature\Livewire;
 
 use App\Livewire\RubricComponent;
-use App\Models\Actividad;
 use App\Models\Criteria;
 use App\Models\CriteriaGroup;
 use App\Models\Rubric;
@@ -16,9 +15,10 @@ class LivewireRubricComponentTest extends TestCase
     use DatabaseTransactions;
 
     private Rubric $rubric;
+
     private CriteriaGroup $group;
 
-    public function setUp(): void
+    protected function setUp(): void
     {
         parent::setUp();
         $this->crearUsuarios();
@@ -34,14 +34,14 @@ class LivewireRubricComponentTest extends TestCase
         $this->group = CriteriaGroup::factory()->create(['rubric_id' => $this->rubric->id]);
     }
 
-    public function testRender()
+    public function test_render()
     {
         Livewire::actingAs($this->profesor)
             ->test(RubricComponent::class, ['rubric' => $this->rubric])
             ->assertOk();
     }
 
-    public function testToggleEdit()
+    public function test_toggle_edit()
     {
         Livewire::actingAs($this->profesor)
             ->test(RubricComponent::class, ['rubric' => $this->rubric])
@@ -52,7 +52,7 @@ class LivewireRubricComponentTest extends TestCase
             ->assertSet('rubric_is_editing', false);
     }
 
-    public function testToggleEditCabecera()
+    public function test_toggle_edit_cabecera()
     {
         Livewire::actingAs($this->profesor)
             ->test(RubricComponent::class, ['rubric' => $this->rubric])
@@ -61,7 +61,7 @@ class LivewireRubricComponentTest extends TestCase
             ->assertSet('is_editing_cabecera', true);
     }
 
-    public function testToggleTituloVisible()
+    public function test_toggle_titulo_visible()
     {
         Livewire::actingAs($this->profesor)
             ->test(RubricComponent::class, ['rubric' => $this->rubric])
@@ -69,10 +69,10 @@ class LivewireRubricComponentTest extends TestCase
             ->assertSet('titulo_visible', false);
 
         $this->rubric->refresh();
-        $this->assertFalse((bool)$this->rubric->titulo_visible);
+        $this->assertFalse((bool) $this->rubric->titulo_visible);
     }
 
-    public function testToggleDescripcionVisible()
+    public function test_toggle_descripcion_visible()
     {
         Livewire::actingAs($this->profesor)
             ->test(RubricComponent::class, ['rubric' => $this->rubric])
@@ -80,10 +80,10 @@ class LivewireRubricComponentTest extends TestCase
             ->assertSet('descripcion_visible', false);
 
         $this->rubric->refresh();
-        $this->assertFalse((bool)$this->rubric->descripcion_visible);
+        $this->assertFalse((bool) $this->rubric->descripcion_visible);
     }
 
-    public function testToggleExcluirNoSeleccionadas()
+    public function test_toggle_excluir_no_seleccionadas()
     {
         Livewire::actingAs($this->profesor)
             ->test(RubricComponent::class, ['rubric' => $this->rubric])
@@ -91,10 +91,10 @@ class LivewireRubricComponentTest extends TestCase
             ->assertSet('excluir_no_seleccionadas', true);
 
         $this->rubric->refresh();
-        $this->assertTrue((bool)$this->rubric->excluir_no_seleccionadas);
+        $this->assertTrue((bool) $this->rubric->excluir_no_seleccionadas);
     }
 
-    public function testSave()
+    public function test_save()
     {
         Livewire::actingAs($this->profesor)
             ->test(RubricComponent::class, ['rubric' => $this->rubric])
@@ -108,7 +108,7 @@ class LivewireRubricComponentTest extends TestCase
         $this->assertEquals('Nueva Desc', $this->rubric->descripcion);
     }
 
-    public function testAddCriteriaGroup()
+    public function test_add_criteria_group()
     {
         $before = $this->rubric->criteria_groups()->count();
 
@@ -119,7 +119,7 @@ class LivewireRubricComponentTest extends TestCase
         $this->assertEquals($before + 1, $this->rubric->criteria_groups()->count());
     }
 
-    public function testDeleteCriteriaGroup()
+    public function test_delete_criteria_group()
     {
         $group = CriteriaGroup::factory()->create(['rubric_id' => $this->rubric->id]);
 
@@ -130,7 +130,7 @@ class LivewireRubricComponentTest extends TestCase
         $this->assertNull(CriteriaGroup::find($group->id));
     }
 
-    public function testUpDownCriteriaGroup()
+    public function test_up_down_criteria_group()
     {
         $g1 = CriteriaGroup::factory()->create(['rubric_id' => $this->rubric->id]);
         $g2 = CriteriaGroup::factory()->create(['rubric_id' => $this->rubric->id]);
@@ -157,7 +157,7 @@ class LivewireRubricComponentTest extends TestCase
         $this->assertEquals($orden2, $g2->orden);
     }
 
-    public function testRefresh()
+    public function test_refresh()
     {
         Livewire::actingAs($this->profesor)
             ->test(RubricComponent::class, ['rubric' => $this->rubric])
@@ -165,7 +165,7 @@ class LivewireRubricComponentTest extends TestCase
             ->assertOk();
     }
 
-    public function testTotalAndMaxTotal()
+    public function test_total_and_max_total()
     {
         $criteria = Criteria::factory()->create([
             'criteria_group_id' => $this->group->id,
@@ -188,10 +188,10 @@ class LivewireRubricComponentTest extends TestCase
      */
     private function ordenTs(int $ts): string
     {
-        return sprintf('%08x-%04x-7000-8000-000000000000', $ts >> 16, $ts & 0xffff);
+        return sprintf('%08x-%04x-7000-8000-000000000000', $ts >> 16, $ts & 0xFFFF);
     }
 
-    public function testDuplicateCriteriaGroup()
+    public function test_duplicate_criteria_group()
     {
         $this->group->update(['orden' => $this->ordenTs(1000), 'titulo' => 'Original']);
         Criteria::factory()->create([
@@ -226,7 +226,7 @@ class LivewireRubricComponentTest extends TestCase
         $this->assertEquals(5, $criterias->first()->puntuacion);
     }
 
-    public function testDuplicateCriteriaGroupQuedaTrasElOriginal()
+    public function test_duplicate_criteria_group_queda_tras_el_original()
     {
         $this->group->delete();
 
@@ -253,7 +253,7 @@ class LivewireRubricComponentTest extends TestCase
         $this->assertSame($this->ordenTs(3000), $c->fresh()->orden);
     }
 
-    public function testDuplicateCriteriaGroupSinHuecoReordenaLaSerie()
+    public function test_duplicate_criteria_group_sin_hueco_reordena_la_serie()
     {
         $this->group->delete();
 

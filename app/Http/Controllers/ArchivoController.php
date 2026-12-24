@@ -10,8 +10,8 @@ use Illuminate\Support\Facades\Auth;
 
 class ArchivoController extends Controller
 {
-    use PaginarUltima;
     use FiltroUsuario;
+    use PaginarUltima;
 
     public function __construct()
     {
@@ -66,10 +66,11 @@ class ArchivoController extends Controller
     {
         $curso = $user->curso_actual();
 
-        if (!is_null($curso))
+        if (!is_null($curso)) {
             $users = $curso->users()->rolAlumno()->noBloqueado()->orderBy('surname')->orderBy('name')->get();
-        else
+        } else {
             $users = [];
+        }
 
         return $users;
     }

@@ -6,17 +6,16 @@ use GeneaLabs\LaravelModelCaching\Traits\Cachable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
-
 /**
  * @mixin IdeHelperCategory
  */
 class Category extends Model
 {
-    use HasFactory;
     use Cachable;
+    use HasFactory;
 
     protected $fillable = [
-        'period_id', 'name', 'slug'
+        'period_id', 'name', 'slug',
     ];
 
     public function getFullNameAttribute()

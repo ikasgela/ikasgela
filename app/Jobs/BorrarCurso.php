@@ -30,7 +30,7 @@ class BorrarCurso implements ShouldQueue
         $curso = $this->curso;
 
         Log::debug('Iniciando borrado de curso...', [
-            'curso' => $curso->slug
+            'curso' => $curso->slug,
         ]);
 
         // Recoger IDs de usuarios matriculados ANTES de borrar el pivot
@@ -121,7 +121,7 @@ class BorrarCurso implements ShouldQueue
         }
 
         Log::debug('Curso borrado.', [
-            'curso' => $curso->slug
+            'curso' => $curso->slug,
         ]);
     }
 }

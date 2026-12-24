@@ -14,18 +14,17 @@ use Illuminate\Support\Facades\Cache;
 use Spatie\Activitylog\Models\Concerns\LogsActivity;
 use Spatie\Activitylog\Support\LogOptions;
 
-
 /**
  * @mixin IdeHelperActividad
  */
 class Actividad extends Model
 {
-    use HasFactory;
+    use Cachable;
     use Cloneable;
+    use Etiquetas;
+    use HasFactory;
     use LogsActivity;
     use SoftDeletes;
-    use Etiquetas;
-    use Cachable;
 
     protected $cloneable_relations = [
         'intellij_projects',
@@ -293,7 +292,7 @@ class Actividad extends Model
                 'estado',
                 'feedback',
                 'puntuacion',
-                'intentos'
+                'intentos',
             ]);
     }
 
@@ -474,19 +473,22 @@ class Actividad extends Model
         $this->loadMissing(['intellij_projects', 'cuestionarios', 'file_uploads.files']);
 
         if ($this->intellij_projects->isNotEmpty()) {
-            if ($this->intellij_projects->contains(fn($p) => is_null($p->pivot->fork)))
+            if ($this->intellij_projects->contains(fn ($p) => is_null($p->pivot->fork))) {
                 return false;
+            }
         }
 
         if ($this->cuestionarios->isNotEmpty()) {
-            if ($this->cuestionarios->where('respondido', true)->count() !== $this->cuestionarios->count())
+            if ($this->cuestionarios->where('respondido', true)->count() !== $this->cuestionarios->count()) {
                 return false;
+            }
         }
 
         if ($this->file_uploads->isNotEmpty()) {
             foreach ($this->file_uploads as $file_upload) {
-                if ($file_upload->files->isEmpty())
+                if ($file_upload->files->isEmpty()) {
                     return false;
+                }
             }
         }
 
@@ -558,8 +560,9 @@ class Actividad extends Model
 
     public function getIsExpiredAttribute()
     {
-        if ($this->auto_avance)
+        if ($this->auto_avance) {
             return false;
+        }
 
         return isset($this->fecha_limite) && $this->fecha_limite < now()
             || !isset($this->fecha_limite) && isset($this->fecha_entrega) && $this->fecha_entrega < now();

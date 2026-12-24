@@ -7,15 +7,14 @@ use GeneaLabs\LaravelModelCaching\Traits\Cachable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
-
 /**
  * @mixin IdeHelperLink
  */
 class Link extends Model
 {
-    use HasFactory;
-    use Cloneable;
     use Cachable;
+    use Cloneable;
+    use HasFactory;
 
     protected $fillable = [
         'url', 'descripcion', 'orden', 'link_collection_id',

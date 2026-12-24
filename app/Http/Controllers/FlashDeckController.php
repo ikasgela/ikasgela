@@ -13,8 +13,8 @@ use Illuminate\Support\Str;
 
 class FlashDeckController extends Controller
 {
-    use PaginarUltima;
     use FiltroCurso;
+    use PaginarUltima;
 
     public function __construct()
     {
@@ -119,6 +119,7 @@ class FlashDeckController extends Controller
     public function desasociar(Actividad $actividad, FlashDeck $flash_deck)
     {
         $actividad->flash_decks()->detach($flash_deck);
+
         return redirect(route('flash_decks.actividad', ['actividad' => $actividad->id]));
     }
 

@@ -9,7 +9,7 @@ use Tests\TestCase;
 class CheckBlockedTest extends TestCase
 {
     #[Override]
-    public function setUp(): void
+    protected function setUp(): void
     {
         parent::setUp();
         parent::crearUsuarios();

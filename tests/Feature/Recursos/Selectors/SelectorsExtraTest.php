@@ -12,13 +12,13 @@ class SelectorsExtraTest extends TestCase
     use DatabaseTransactions;
 
     #[Override]
-    public function setUp(): void
+    protected function setUp(): void
     {
         parent::setUp();
         parent::crearUsuarios();
     }
 
-    public function testDuplicar()
+    public function test_duplicar()
     {
         // Auth
         $this->actingAs($this->profesor);
@@ -34,7 +34,7 @@ class SelectorsExtraTest extends TestCase
         $this->assertEquals($total + 1, Selector::all()->count());
     }
 
-    public function testNotAdminProfesorNotDuplicar()
+    public function test_not_admin_profesor_not_duplicar()
     {
         // Auth
         $this->actingAs($this->not_admin_profesor);
@@ -49,7 +49,7 @@ class SelectorsExtraTest extends TestCase
         $response->assertForbidden();
     }
 
-    public function testNotAuthNotDuplicar()
+    public function test_not_auth_not_duplicar()
     {
         // Auth
         // Given

@@ -35,7 +35,7 @@ class ExportarUsuarioJob implements ShouldQueue
         // Crear el directorio temporal
         $directorio = '/' . Str::uuid() . '/';
         Storage::disk('temp')->makeDirectory($directorio);
-        //$ruta = Storage::disk('temp')->path($directorio);
+        // $ruta = Storage::disk('temp')->path($directorio);
 
         // Cargar la cabecera y el pie
         $cabecera = Storage::disk('templates')->get('header.html');
@@ -49,7 +49,7 @@ class ExportarUsuarioJob implements ShouldQueue
         $pie = Str::replace('COPYRIGHT_IKASGELA', $copyright, $pie);
 
         // Crear un fichero index.html.temporal
-        $html = "";
+        $html = '';
 
         $total_cursos = 0;
 
@@ -62,7 +62,7 @@ class ExportarUsuarioJob implements ShouldQueue
                 $html .= '<h2>' . $curso->nombre . ' ' . $curso->category->period->name . '</h2>';
 
                 // Recuperar las actividades del usuario
-                $actividades = Actividad::whereHas('users', function ($query) use ($curso) {
+                $actividades = Actividad::whereHas('users', function ($query) {
                     $query->where('user_id', $this->user->id);
                 })->whereHas('unidad.curso', function ($query) use ($curso) {
                     $query->where('curso_id', $curso->id);
@@ -298,9 +298,9 @@ class ExportarUsuarioJob implements ShouldQueue
     {
         $zip_path = Storage::disk('temp')->path($zip);
 
-        $zip = new ZipArchive();
+        $zip = new ZipArchive;
 
-        if ($zip->open($zip_path, ZipArchive::CREATE) === TRUE) {
+        if ($zip->open($zip_path, ZipArchive::CREATE) === true) {
 
             $files = Storage::disk('temp')->allFiles($directory);
             foreach ($files as $file) {
@@ -313,7 +313,7 @@ class ExportarUsuarioJob implements ShouldQueue
 
             return $zip_path;
         } else {
-            return "Failed to create the zip file.";
+            return 'Failed to create the zip file.';
         }
     }
 }

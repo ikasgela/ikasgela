@@ -11,7 +11,7 @@ use Tests\DuskTestCase;
 
 class T3_FiltradoActividadesTest extends DuskTestCase
 {
-    public function testFiltradoActividades()
+    public function test_filtrado_actividades()
     {
         $this->browse(function (Browser $browser) {
 
@@ -20,14 +20,15 @@ class T3_FiltradoActividadesTest extends DuskTestCase
 
             // Borrar todas las actividades
             $tareas = Actividad::all();
-            foreach ($tareas as $tarea)
+            foreach ($tareas as $tarea) {
                 $tarea->delete();
+            }
 
             // Crear una unidad nueva en el curso actual
             $curso_actual = Curso::find(setting_usuario('curso_actual', $usuario));
 
             $unidad = Unidad::factory()->create([
-                'curso_id' => $curso_actual->id
+                'curso_id' => $curso_actual->id,
             ]);
 
             // Login de alumno
@@ -86,7 +87,7 @@ class T3_FiltradoActividadesTest extends DuskTestCase
 
             $actividad = Actividad::factory()->create([
                 'nombre' => $nombre,
-                'unidad_id' => $unidad->id
+                'unidad_id' => $unidad->id,
             ]);
 
             $usuario->actividades()->attach($actividad, ['estado' => $estado]);

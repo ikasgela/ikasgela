@@ -23,7 +23,7 @@ class TeamsTableSeeder extends Seeder
         $todos = Team::factory()->create([
             'group_id' => $group->id,
             'name' => $name,
-            'slug' => Str::slug($name)
+            'slug' => Str::slug($name),
         ]);
 
         $users = User::whereIn('email', ['noa@ikasgela.com', 'marc@ikasgela.com'])->get();

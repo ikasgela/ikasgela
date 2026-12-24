@@ -6,6 +6,7 @@ use App\Models\File;
 use App\Models\User;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Storage;
 use Override;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
@@ -15,7 +16,7 @@ class FileTest extends TestCase
     use DatabaseTransactions;
 
     #[Override]
-    public function setUp(): void
+    protected function setUp(): void
     {
         parent::setUp();
     }
@@ -63,8 +64,8 @@ class FileTest extends TestCase
             'path' => 'test-uuid/test.jpg',
         ]);
 
-        \Illuminate\Support\Facades\Storage::fake('s3-urls');
-        \Illuminate\Support\Facades\Storage::disk('s3-urls')->put('test-uuid/test.jpg', 'content');
+        Storage::fake('s3-urls');
+        Storage::disk('s3-urls')->put('test-uuid/test.jpg', 'content');
 
         $url = $file->url;
         $this->assertNotNull($url);
@@ -82,8 +83,8 @@ class FileTest extends TestCase
             'path' => 'test-uuid/test.jpg',
         ]);
 
-        \Illuminate\Support\Facades\Storage::fake('s3-urls');
-        \Illuminate\Support\Facades\Storage::disk('s3-urls')->put('images/test-uuid/test.jpg', 'content');
+        Storage::fake('s3-urls');
+        Storage::disk('s3-urls')->put('images/test-uuid/test.jpg', 'content');
 
         $url = $file->imageUrl('images');
         $this->assertNotNull($url);
@@ -93,7 +94,7 @@ class FileTest extends TestCase
     #[Test]
     public function file_delete_elimina_directorio_en_s3_cuando_path_tiene_carpeta()
     {
-        \Illuminate\Support\Facades\Storage::fake('s3');
+        Storage::fake('s3');
 
         $user = User::factory()->create();
         $file = File::factory()->create([

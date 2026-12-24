@@ -10,7 +10,7 @@ class CreateTareasTable extends Migration
      * Run the migrations.
      *
      * @return void
-     * limiteurn void
+     *              limiteurn void
      */
     public function up()
     {

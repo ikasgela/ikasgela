@@ -13,6 +13,7 @@ class TareaEnviada extends Mailable
     use Queueable, SerializesModels;
 
     public $tarea;
+
     public $hostName;
 
     public function __construct(Tarea $tarea)

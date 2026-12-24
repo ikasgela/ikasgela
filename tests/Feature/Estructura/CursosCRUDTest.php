@@ -2,9 +2,9 @@
 
 namespace Tests\Feature\Estructura;
 
-use Override;
 use App\Models\Curso;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Override;
 use Tests\TestCase;
 
 class CursosCRUDTest extends TestCase
@@ -12,17 +12,17 @@ class CursosCRUDTest extends TestCase
     use DatabaseTransactions;
 
     private $required = [
-        'nombre', 'category_id', 'plazo_actividad'
+        'nombre', 'category_id', 'plazo_actividad',
     ];
 
     #[Override]
-    public function setUp(): void
+    protected function setUp(): void
     {
         parent::setUp();
         parent::crearUsuarios();
     }
 
-    public function testIndex()
+    public function test_index()
     {
         // Auth
         $this->actingAs($this->admin);
@@ -37,7 +37,7 @@ class CursosCRUDTest extends TestCase
         $response->assertSuccessful()->assertSee($curso->nombre);
     }
 
-    public function testNotAdminNotIndex()
+    public function test_not_admin_not_index()
     {
         // Auth
         $this->actingAs($this->not_admin);
@@ -50,7 +50,7 @@ class CursosCRUDTest extends TestCase
         $response->assertForbidden();
     }
 
-    public function testNotAuthNotIndex()
+    public function test_not_auth_not_index()
     {
         // Auth
         // Given
@@ -61,7 +61,7 @@ class CursosCRUDTest extends TestCase
         $response->assertRedirect(route('login'));
     }
 
-    public function testCreate()
+    public function test_create()
     {
         // Auth
         $this->actingAs($this->admin);
@@ -74,7 +74,7 @@ class CursosCRUDTest extends TestCase
         $response->assertSuccessful()->assertSeeInOrder([__('New course'), __('Save')]);
     }
 
-    public function testNotAdminNotCreate()
+    public function test_not_admin_not_create()
     {
         // Auth
         $this->actingAs($this->not_admin);
@@ -87,7 +87,7 @@ class CursosCRUDTest extends TestCase
         $response->assertForbidden();
     }
 
-    public function testNotAuthNotCreate()
+    public function test_not_auth_not_create()
     {
         // Auth
         // Given
@@ -98,7 +98,7 @@ class CursosCRUDTest extends TestCase
         $response->assertRedirect(route('login'));
     }
 
-    public function testStore()
+    public function test_store()
     {
         // Auth
         $this->actingAs($this->admin);
@@ -113,7 +113,8 @@ class CursosCRUDTest extends TestCase
         // Then
         $this->assertEquals($total + 1, Curso::all()->count());
     }
-    public function testStoreOcultarResultadosGlobales()
+
+    public function test_store_ocultar_resultados_globales()
     {
         // Auth
         $this->actingAs($this->admin);
@@ -130,7 +131,7 @@ class CursosCRUDTest extends TestCase
         $this->assertTrue(Curso::where('ocultar_resultados_globales', 1)->exists());
     }
 
-    public function testNotAdminNotStore()
+    public function test_not_admin_not_store()
     {
         // Auth
         $this->actingAs($this->not_admin);
@@ -145,7 +146,7 @@ class CursosCRUDTest extends TestCase
         $response->assertForbidden();
     }
 
-    public function testNotAuthNotStore()
+    public function test_not_auth_not_store()
     {
         // Auth
         // Given
@@ -158,7 +159,7 @@ class CursosCRUDTest extends TestCase
         $response->assertRedirect(route('login'));
     }
 
-    public function testStoreUntestedRequiredFields()
+    public function test_store_untested_required_fields()
     {
         // Auth
         $this->actingAs($this->admin);
@@ -166,7 +167,7 @@ class CursosCRUDTest extends TestCase
         // Given
         $total = Curso::all()->count();
 
-        $empty = new Curso();
+        $empty = new Curso;
         foreach ($this->required as $field) {
             $empty->$field = '0';
         }
@@ -193,14 +194,14 @@ class CursosCRUDTest extends TestCase
         $response->assertSessionHasErrors($field);
     }
 
-    public function testStoreTestingNotRequiredFields()
+    public function test_store_testing_not_required_fields()
     {
         foreach ($this->required as $field) {
             $this->storeRequires($field);
         }
     }
 
-    public function testShow()
+    public function test_show()
     {
         // Auth
         $this->actingAs($this->admin);
@@ -215,7 +216,7 @@ class CursosCRUDTest extends TestCase
         $response->assertStatus(404);
     }
 
-    public function testNotAdminNotShow()
+    public function test_not_admin_not_show()
     {
         // Auth
         $this->actingAs($this->not_admin);
@@ -230,7 +231,7 @@ class CursosCRUDTest extends TestCase
         $response->assertForbidden();
     }
 
-    public function testNotAuthNotShow()
+    public function test_not_auth_not_show()
     {
         // Given
         $curso = Curso::factory()->create();
@@ -242,7 +243,7 @@ class CursosCRUDTest extends TestCase
         $response->assertRedirect(route('login'));
     }
 
-    public function testEdit()
+    public function test_edit()
     {
         // Auth
         $this->actingAs($this->admin);
@@ -257,7 +258,7 @@ class CursosCRUDTest extends TestCase
         $response->assertSuccessful()->assertSeeInOrder([$curso->nombre, __('Save')]);
     }
 
-    public function testNotAdminNotEdit()
+    public function test_not_admin_not_edit()
     {
         // Auth
         $this->actingAs($this->not_admin);
@@ -272,7 +273,7 @@ class CursosCRUDTest extends TestCase
         $response->assertForbidden();
     }
 
-    public function testNotAuthNotEdit()
+    public function test_not_auth_not_edit()
     {
         // Auth
         // Given
@@ -285,14 +286,14 @@ class CursosCRUDTest extends TestCase
         $response->assertRedirect(route('login'));
     }
 
-    public function testUpdate()
+    public function test_update()
     {
         // Auth
         $this->actingAs($this->admin);
 
         // Given
         $curso = Curso::factory()->create();
-        $curso->nombre = "Updated";
+        $curso->nombre = 'Updated';
 
         // When
         $this->put(route('cursos.update', $curso), $curso->toArray());
@@ -300,7 +301,8 @@ class CursosCRUDTest extends TestCase
         // Then
         $this->assertDatabaseHas('cursos', ['id' => $curso->id, 'nombre' => $curso->nombre]);
     }
-    public function testUpdateOcultarResultadosGlobales()
+
+    public function test_update_ocultar_resultados_globales()
     {
         // Auth
         $this->actingAs($this->admin);
@@ -317,14 +319,14 @@ class CursosCRUDTest extends TestCase
         $this->assertDatabaseHas('cursos', ['id' => $curso->id, 'ocultar_resultados_globales' => 1]);
     }
 
-    public function testNotAdminNotUpdate()
+    public function test_not_admin_not_update()
     {
         // Auth
         $this->actingAs($this->not_admin);
 
         // Given
         $curso = Curso::factory()->create();
-        $curso->nombre = "Updated";
+        $curso->nombre = 'Updated';
 
         // When
         $response = $this->put(route('cursos.update', $curso), $curso->toArray());
@@ -333,12 +335,12 @@ class CursosCRUDTest extends TestCase
         $response->assertForbidden();
     }
 
-    public function testNotAuthNotUpdate()
+    public function test_not_auth_not_update()
     {
         // Auth
         // Given
         $curso = Curso::factory()->create();
-        $curso->nombre = "Updated";
+        $curso->nombre = 'Updated';
 
         // When
         $response = $this->put(route('cursos.update', $curso), $curso->toArray());
@@ -347,14 +349,14 @@ class CursosCRUDTest extends TestCase
         $response->assertRedirect(route('login'));
     }
 
-    public function testUpdateUntestedRequiredFields()
+    public function test_update_untested_required_fields()
     {
         // Auth
         $this->actingAs($this->admin);
 
         // Given
         $curso = Curso::factory()->create();
-        $empty = new Curso();
+        $empty = new Curso;
         foreach ($this->required as $field) {
             $empty->$field = '0';
         }
@@ -382,14 +384,14 @@ class CursosCRUDTest extends TestCase
         $response->assertSessionHasErrors($field);
     }
 
-    public function testUpdateTestingNotRequiredFields()
+    public function test_update_testing_not_required_fields()
     {
         foreach ($this->required as $field) {
             $this->updateRequires($field);
         }
     }
 
-    public function testDelete()
+    public function test_delete()
     {
         // Auth
         $this->actingAs($this->admin);
@@ -404,7 +406,7 @@ class CursosCRUDTest extends TestCase
         $this->assertDatabaseMissing('cursos', $curso->toArray());
     }
 
-    public function testNotAdminNotDelete()
+    public function test_not_admin_not_delete()
     {
         // Auth
         $this->actingAs($this->not_admin);
@@ -419,7 +421,7 @@ class CursosCRUDTest extends TestCase
         $response->assertForbidden();
     }
 
-    public function testNotAuthNotDelete()
+    public function test_not_auth_not_delete()
     {
         // Auth
         // Given

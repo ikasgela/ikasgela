@@ -40,7 +40,7 @@ class AddVisibilidadColumnasToRecursos extends Migration
     public function down()
     {
         foreach ($this->recursos as $recurso) {
-            Schema::table("actividad_$recurso", function (Blueprint $table) use ($recurso) {
+            Schema::table("actividad_$recurso", function (Blueprint $table) {
                 $table->dropColumn('titulo_visible');
                 $table->dropColumn('descripcion_visible');
                 $table->dropColumn('columnas');

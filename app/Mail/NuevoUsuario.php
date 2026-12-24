@@ -13,6 +13,7 @@ class NuevoUsuario extends Mailable
     use Queueable, SerializesModels;
 
     public $usuario;
+
     public $hostName;
 
     public function __construct(User $usuario)

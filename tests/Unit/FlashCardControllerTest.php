@@ -3,10 +3,11 @@
 namespace Tests\Unit;
 
 use App\Http\Controllers\FlashCardController;
+use App\Http\Requests\StoreFlashCardRequest;
+use App\Http\Requests\UpdateFlashCardRequest;
 use App\Models\FlashCard;
 use App\Models\FlashDeck;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
-use Illuminate\Http\Request;
 use Tests\TestCase;
 
 class FlashCardControllerTest extends TestCase
@@ -15,25 +16,25 @@ class FlashCardControllerTest extends TestCase
 
     private FlashCardController $controller;
 
-    public function setUp(): void
+    protected function setUp(): void
     {
         parent::setUp();
-        $this->controller = new FlashCardController();
+        $this->controller = new FlashCardController;
     }
 
-    public function testIndex()
+    public function test_index()
     {
         $result = $this->controller->index();
         $this->assertNull($result);
     }
 
-    public function testCreate()
+    public function test_create()
     {
         $result = $this->controller->create();
         $this->assertNull($result);
     }
 
-    public function testShow()
+    public function test_show()
     {
         $deck = FlashDeck::factory()->create();
         $card = FlashCard::factory()->create(['flash_deck_id' => $deck->id]);
@@ -41,7 +42,7 @@ class FlashCardControllerTest extends TestCase
         $this->assertNull($result);
     }
 
-    public function testEdit()
+    public function test_edit()
     {
         $deck = FlashDeck::factory()->create();
         $card = FlashCard::factory()->create(['flash_deck_id' => $deck->id]);
@@ -49,47 +50,47 @@ class FlashCardControllerTest extends TestCase
         $this->assertNull($result);
     }
 
-    public function testStore()
+    public function test_store()
     {
-        $request = new \App\Http\Requests\StoreFlashCardRequest();
+        $request = new StoreFlashCardRequest;
         $result = $this->controller->store($request);
         $this->assertNull($result);
     }
 
-    public function testUpdate()
+    public function test_update()
     {
         $deck = FlashDeck::factory()->create();
         $card = FlashCard::factory()->create(['flash_deck_id' => $deck->id]);
-        $request = new \App\Http\Requests\UpdateFlashCardRequest();
+        $request = new UpdateFlashCardRequest;
         $result = $this->controller->update($request, $card);
         $this->assertNull($result);
     }
 
-    public function testStoreFlashCardRequestAuthorize()
+    public function test_store_flash_card_request_authorize()
     {
-        $request = new \App\Http\Requests\StoreFlashCardRequest();
+        $request = new StoreFlashCardRequest;
         $this->assertTrue($request->authorize());
     }
 
-    public function testStoreFlashCardRequestRules()
+    public function test_store_flash_card_request_rules()
     {
-        $request = new \App\Http\Requests\StoreFlashCardRequest();
+        $request = new StoreFlashCardRequest;
         $this->assertIsArray($request->rules());
     }
 
-    public function testUpdateFlashCardRequestAuthorize()
+    public function test_update_flash_card_request_authorize()
     {
-        $request = new \App\Http\Requests\UpdateFlashCardRequest();
+        $request = new UpdateFlashCardRequest;
         $this->assertTrue($request->authorize());
     }
 
-    public function testUpdateFlashCardRequestRules()
+    public function test_update_flash_card_request_rules()
     {
-        $request = new \App\Http\Requests\UpdateFlashCardRequest();
+        $request = new UpdateFlashCardRequest;
         $this->assertIsArray($request->rules());
     }
 
-    public function testDestroy()
+    public function test_destroy()
     {
         $deck = FlashDeck::factory()->create();
         $card = FlashCard::factory()->create(['flash_deck_id' => $deck->id]);

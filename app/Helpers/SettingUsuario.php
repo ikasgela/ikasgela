@@ -11,7 +11,7 @@ if (!function_exists('setting_usuario')) {
         $usuario = null;
         if (!is_null($user)) {
             $usuario = $user->id;
-        } else if (!is_null(Auth::user())) {
+        } elseif (!is_null(Auth::user())) {
             $usuario = Auth::user()->id;
         }
 
@@ -40,11 +40,12 @@ if (!function_exists('setting_usuario')) {
                 return Cache::tags('user_' . $usuario)
                     ->remember($key, config('ikasgela.eloquent_cache_time'), function () use ($key, $usuario) {
                         $result = DB::table('settings')->where('user_id', $usuario)->where('key', $key)->first();
+
                         return !is_null($result) ? $result->value : null;
                     });
-            } else if (!is_null(Auth::user())) {
+            } elseif (!is_null(Auth::user())) {
                 return Cache::tags('user_' . $usuario)
-                    ->remember($key, config('ikasgela.eloquent_cache_time'), function () use ($key, $usuario) {
+                    ->remember($key, config('ikasgela.eloquent_cache_time'), function () use ($key) {
                         return DB::table('settings')->where('key', $key)->first()->value;
                     });
             }

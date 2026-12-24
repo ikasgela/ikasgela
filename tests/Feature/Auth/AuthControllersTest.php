@@ -16,14 +16,14 @@ class AuthControllersTest extends TestCase
     use DatabaseTransactions;
 
     #[Override]
-    public function setUp(): void
+    protected function setUp(): void
     {
         parent::setUp();
     }
 
     // --- LoginController::validateLogin ---
 
-    public function testLoginValidatesEmail()
+    public function test_login_validates_email()
     {
         // POST to login with valid (non-forbidden domain) email triggers validateLogin
         $user = User::factory()->create([
@@ -40,7 +40,7 @@ class AuthControllersTest extends TestCase
         $response->assertRedirect();
     }
 
-    public function testLoginForbiddenDomainFails()
+    public function test_login_forbidden_domain_fails()
     {
         // Forbidden domain email fails validateLogin validation
         $response = $this->post('/login', [
@@ -53,7 +53,7 @@ class AuthControllersTest extends TestCase
 
     // --- ForgotPasswordController::validateEmail ---
 
-    public function testForgotPasswordValidatesEmail()
+    public function test_forgot_password_validates_email()
     {
         // POST to password/email triggers validateEmail
         $response = $this->post('/password/email', [
@@ -65,7 +65,7 @@ class AuthControllersTest extends TestCase
         $response->assertRedirect();
     }
 
-    public function testForgotPasswordForbiddenDomainFails()
+    public function test_forgot_password_forbidden_domain_fails()
     {
         $response = $this->post('/password/email', [
             'email' => 'test@egibide.org',
@@ -76,7 +76,7 @@ class AuthControllersTest extends TestCase
 
     // --- RegisterController::validator (and create) ---
 
-    public function testRegisterValidatorRejectsShortPassword()
+    public function test_register_validator_rejects_short_password()
     {
         $org = Organization::factory()->create([
             'slug' => 'ikasgela',
@@ -95,7 +95,7 @@ class AuthControllersTest extends TestCase
         $response->assertSessionHasErrors('password');
     }
 
-    public function testRegisterValidatorRejectsForbiddenDomain()
+    public function test_register_validator_rejects_forbidden_domain()
     {
         $response = $this->post('/register', [
             'name' => 'Test',
@@ -108,7 +108,7 @@ class AuthControllersTest extends TestCase
         $response->assertSessionHasErrors('email');
     }
 
-    public function testRegisterCreateUser()
+    public function test_register_create_user()
     {
         // Mock Gitea HTTP calls since GITEA_ENABLED=true
         Http::fake();

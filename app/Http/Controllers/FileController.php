@@ -28,7 +28,7 @@ class FileController extends Controller
 
         $this->validate($request, [
             'files' => 'required|array|max:' . $restantes,
-            'files.*' => 'required|image|max:8192' // 8MB
+            'files.*' => 'required|image|max:8192', // 8MB
         ]);
 
         $subida_corracta = false;
@@ -53,17 +53,19 @@ class FileController extends Controller
                 'title' => $fichero->getClientOriginalName(),
                 'size' => Storage::disk('s3')->size('images/' . $filename),
                 'user_id' => Auth::user()->id,
-                'file_upload_id' => request('file_upload_id')
+                'file_upload_id' => request('file_upload_id'),
             ]);
 
             $subida_corracta = true;
         }
 
-        if ($subida_corracta)
+        if ($subida_corracta) {
             return back()->with('success', 'File Successfully Saved');
+        }
         // @codeCoverageIgnoreStart
-        else
+        else {
             return back()->with('error', 'Error uploading files');
+        }
         // @codeCoverageIgnoreEnd
     }
 
@@ -110,6 +112,7 @@ class FileController extends Controller
     {
         abort_unless($file->user()->where('id', Auth::id())->exists() || Auth::user()->hasRole('admin'), 403);
         $this->rotate($file, true);
+
         return back();
     }
 
@@ -117,6 +120,7 @@ class FileController extends Controller
     {
         abort_unless($file->user()->where('id', Auth::id())->exists() || Auth::user()->hasRole('admin'), 403);
         $this->rotate($file);
+
         return back();
     }
 

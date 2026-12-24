@@ -22,7 +22,7 @@ class ActividadFactory extends Factory
         return [
             'unidad_id' => Unidad::factory(),
             'nombre' => $nombre,
-            'slug' => Str::slug($nombre)
+            'slug' => Str::slug($nombre),
         ];
     }
 

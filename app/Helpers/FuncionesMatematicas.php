@@ -11,8 +11,9 @@ if (!function_exists('mediana')) {
         sort($array);
         $middleIndex = count($array) / 2;
         if (is_float($middleIndex)) {
-            return $array[(int)$middleIndex];
+            return $array[(int) $middleIndex];
         }
+
         return ($array[$middleIndex] + $array[$middleIndex - 1]) / 2;
     }
 }

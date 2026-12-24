@@ -6,8 +6,8 @@ use App\Livewire\MilestoneForm;
 use App\Models\Curso;
 use App\Models\Milestone;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
-use Override;
 use Livewire\Livewire;
+use Override;
 use Tests\TestCase;
 
 class LivewireMilestoneFormTest extends TestCase
@@ -17,7 +17,7 @@ class LivewireMilestoneFormTest extends TestCase
     private Curso $curso;
 
     #[Override]
-    public function setUp(): void
+    protected function setUp(): void
     {
         parent::setUp();
         parent::crearUsuarios();
@@ -28,7 +28,7 @@ class LivewireMilestoneFormTest extends TestCase
         setting_usuario(['curso_actual' => $this->curso->id]);
     }
 
-    public function testRenderCreateMuestraElFormulario()
+    public function test_render_create_muestra_el_formulario()
     {
         // When / Then
         Livewire::actingAs($this->admin)
@@ -42,7 +42,7 @@ class LivewireMilestoneFormTest extends TestCase
             ->assertDontSee(__('Number of mandatory activities'));
     }
 
-    public function testAjusteFijoMuestraElNumeroDeActividades()
+    public function test_ajuste_fijo_muestra_el_numero_de_actividades()
     {
         // When: el admin selecciona 'fijo' en el desplegable
         $component = Livewire::actingAs($this->admin)
@@ -58,7 +58,7 @@ class LivewireMilestoneFormTest extends TestCase
             ->assertDontSee(__('Number of mandatory activities'));
     }
 
-    public function testCreateMilestoneFijo()
+    public function test_create_milestone_fijo()
     {
         // Given
         $total = Milestone::all()->count();
@@ -89,7 +89,7 @@ class LivewireMilestoneFormTest extends TestCase
         ]);
     }
 
-    public function testCreateMilestoneFijoRequiereNumero()
+    public function test_create_milestone_fijo_requiere_numero()
     {
         // When: fijo sin número
         Livewire::actingAs($this->admin)
@@ -107,7 +107,7 @@ class LivewireMilestoneFormTest extends TestCase
         $this->assertDatabaseMissing('milestones', ['name' => 'Evaluación fijo']);
     }
 
-    public function testEditMilestoneFijoActualiza()
+    public function test_edit_milestone_fijo_actualiza()
     {
         // Given
         $milestone = Milestone::factory()->create([
@@ -134,7 +134,7 @@ class LivewireMilestoneFormTest extends TestCase
         ]);
     }
 
-    public function testEditMilestoneDeseleccionaFijoNullNumero()
+    public function test_edit_milestone_deselecciona_fijo_null_numero()
     {
         // Given
         $milestone = Milestone::factory()->create([

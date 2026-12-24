@@ -6,9 +6,9 @@ trait Etiquetas
 {
     public function etiquetas()
     {
-        $etiquetas = array_map('trim', explode(',', (string)$this->tags));
+        $etiquetas = array_map('trim', explode(',', (string) $this->tags));
 
-        return array_values(array_filter($etiquetas, fn($etiqueta) => $etiqueta !== ''));
+        return array_values(array_filter($etiquetas, fn ($etiqueta) => $etiqueta !== ''));
     }
 
     public function hasEtiqueta($etiqueta)
@@ -55,8 +55,9 @@ trait Etiquetas
 
     public function scopeTags($query, $tags, $exists = true)
     {
-        if (!is_array($tags))
-            $tags = array_map('trim', explode(',', (string)$tags));
+        if (!is_array($tags)) {
+            $tags = array_map('trim', explode(',', (string) $tags));
+        }
 
         foreach ($tags as $tag) {
             $query = $this->buscarEtiqueta($query, $exists, $tag);
@@ -69,7 +70,7 @@ trait Etiquetas
     {
         // Limpiar la etiqueta de posibles caracteres de expresión regular (para poder poner "*" como etiqueta, por ejemplo)
         // REF: https://stackoverflow.com/a/4936376
-        $tag = preg_quote((string)$tag);
+        $tag = preg_quote((string) $tag);
 
         $regex = "(^|,)\s*{$tag}\s*(,|$)";  // Tag separado por comas y con espacios delante o detrás
 
@@ -84,7 +85,7 @@ trait Etiquetas
 
     public function addEtiqueta($etiqueta)
     {
-        $a_anadir = array_filter(array_map('trim', explode(',', (string)$etiqueta)), fn($tag) => $tag !== '');
+        $a_anadir = array_filter(array_map('trim', explode(',', (string) $etiqueta)), fn ($tag) => $tag !== '');
 
         $actuales = $this->etiquetas();
 
@@ -103,9 +104,9 @@ trait Etiquetas
      */
     public function removeEtiqueta($etiqueta)
     {
-        $a_quitar = array_filter(array_map('trim', explode(',', (string)$etiqueta)), fn($tag) => $tag !== '');
+        $a_quitar = array_filter(array_map('trim', explode(',', (string) $etiqueta)), fn ($tag) => $tag !== '');
 
-        $restantes = array_values(array_filter($this->etiquetas(), fn($tag) => !in_array($tag, $a_quitar, true)));
+        $restantes = array_values(array_filter($this->etiquetas(), fn ($tag) => !in_array($tag, $a_quitar, true)));
 
         $this->tags = implode(',', $restantes);
     }

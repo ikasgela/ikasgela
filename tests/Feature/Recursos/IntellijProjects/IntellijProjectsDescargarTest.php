@@ -22,10 +22,11 @@ class IntellijProjectsDescargarTest extends TestCase
     use DatabaseTransactions;
 
     private Curso $curso;
+
     private Unidad $unidad;
 
     #[Override]
-    public function setUp(): void
+    protected function setUp(): void
     {
         parent::setUp();
         parent::crearUsuarios();
@@ -69,6 +70,7 @@ class IntellijProjectsDescargarTest extends TestCase
                 @mkdir($clonePath, 0777, true);
                 file_put_contents($clonePath . '/README.md', '# Fake clone');
             }
+
             return Process::result(output: 'ok', exitCode: 0);
         });
     }
@@ -77,7 +79,7 @@ class IntellijProjectsDescargarTest extends TestCase
     // descargar_repos() — GET sin parámetros → vista
     // ---------------------------------------------------------------------------
 
-    public function testDescargarReposMuestraVistaSinUnidadId(): void
+    public function test_descargar_repos_muestra_vista_sin_unidad_id(): void
     {
         $response = $this->get(route('intellij_projects.descargar'));
 
@@ -86,7 +88,7 @@ class IntellijProjectsDescargarTest extends TestCase
         $response->assertViewHas('unidades');
     }
 
-    public function testDescargarReposNoPermitidoSinAuth(): void
+    public function test_descargar_repos_no_permitido_sin_auth(): void
     {
         $this->post('/logout');
 
@@ -99,7 +101,7 @@ class IntellijProjectsDescargarTest extends TestCase
     // descargar_repos() — POST con unidad_id → descarga script .sh
     // ---------------------------------------------------------------------------
 
-    public function testDescargarReposDescargaScriptConProyectosFork(): void
+    public function test_descargar_repos_descarga_script_con_proyectos_fork(): void
     {
         // Actividad asignada al alumno con un fork en el pivote
         $actividad = Actividad::factory()->create(['unidad_id' => $this->unidad->id]);
@@ -139,7 +141,7 @@ class IntellijProjectsDescargarTest extends TestCase
         $response->assertHeader('Content-Disposition');
     }
 
-    public function testDescargarReposDescargaScriptSinForks(): void
+    public function test_descargar_repos_descarga_script_sin_forks(): void
     {
         // Actividad asignada al alumno pero sin fork en el pivote
         $actividad = Actividad::factory()->create(['unidad_id' => $this->unidad->id]);
@@ -166,7 +168,7 @@ class IntellijProjectsDescargarTest extends TestCase
         $response->assertHeader('Content-Disposition');
     }
 
-    public function testDescargarReposSinCursoActualMuestraVista(): void
+    public function test_descargar_repos_sin_curso_actual_muestra_vista(): void
     {
         // Borramos el curso_actual para simular que no hay ninguno
         setting_usuario(['curso_actual' => null]);
@@ -183,7 +185,7 @@ class IntellijProjectsDescargarTest extends TestCase
     // descargar_plantillas() — POST con unidad_id → descarga script .sh
     // ---------------------------------------------------------------------------
 
-    public function testDescargarPlantillasMuestraVistaSinUnidadId(): void
+    public function test_descargar_plantillas_muestra_vista_sin_unidad_id(): void
     {
         $response = $this->post(route('intellij_projects.descargar.plantillas'));
 
@@ -191,7 +193,7 @@ class IntellijProjectsDescargarTest extends TestCase
         $response->assertViewIs('intellij_projects.descargar');
     }
 
-    public function testDescargarPlantillasDescargaScriptConPlantillas(): void
+    public function test_descargar_plantillas_descarga_script_con_plantillas(): void
     {
         $plantilla = Actividad::factory()->create([
             'unidad_id' => $this->unidad->id,
@@ -222,7 +224,7 @@ class IntellijProjectsDescargarTest extends TestCase
         $response->assertHeader('Content-Disposition');
     }
 
-    public function testDescargarPlantillasSinCursoActualMuestraVista(): void
+    public function test_descargar_plantillas_sin_curso_actual_muestra_vista(): void
     {
         setting_usuario(['curso_actual' => null]);
 
@@ -238,7 +240,7 @@ class IntellijProjectsDescargarTest extends TestCase
     // descargar_plantillas_curso() — POST → descarga script con todos los repos
     // ---------------------------------------------------------------------------
 
-    public function testDescargarPlantillasCursoDescargaScriptConRepos(): void
+    public function test_descargar_plantillas_curso_descarga_script_con_repos(): void
     {
         IntellijProject::factory()->create([
             'curso_id' => $this->curso->id,
@@ -266,7 +268,7 @@ class IntellijProjectsDescargarTest extends TestCase
         $response->assertHeader('Content-Disposition');
     }
 
-    public function testDescargarPlantillasCursoMuestraVistaSinCursoActual(): void
+    public function test_descargar_plantillas_curso_muestra_vista_sin_curso_actual(): void
     {
         setting_usuario(['curso_actual' => null]);
 
@@ -280,7 +282,7 @@ class IntellijProjectsDescargarTest extends TestCase
     // descargar_repos_usuario() — POST → ZIP con todos los repos del usuario
     // ---------------------------------------------------------------------------
 
-    public function testDescargarReposUsuarioDescargaZipConProyectos(): void
+    public function test_descargar_repos_usuario_descarga_zip_con_proyectos(): void
     {
         $this->fakeProcessWithClone();
         Storage::fake('temp');
@@ -327,7 +329,7 @@ class IntellijProjectsDescargarTest extends TestCase
         $response->assertHeader('Content-Disposition');
     }
 
-    public function testDescargarReposUsuarioDescargaZipConFork(): void
+    public function test_descargar_repos_usuario_descarga_zip_con_fork(): void
     {
         $this->fakeProcessWithClone();
         Storage::fake('temp');
@@ -368,7 +370,7 @@ class IntellijProjectsDescargarTest extends TestCase
         $response->assertHeader('Content-Disposition');
     }
 
-    public function testDescargarReposUsuarioRedirigeSinProyectos(): void
+    public function test_descargar_repos_usuario_redirige_sin_proyectos(): void
     {
         Storage::fake('temp');
 
@@ -380,7 +382,7 @@ class IntellijProjectsDescargarTest extends TestCase
         $response->assertRedirect();
     }
 
-    public function testDescargarReposUsuarioGestionaErrorDeGitClone(): void
+    public function test_descargar_repos_usuario_gestiona_error_de_git_clone(): void
     {
         // git clone falla → clonarRepositorio registra el error en Log
         Process::fake(['*' => Process::result(output: '', exitCode: 1)]);

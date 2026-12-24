@@ -6,17 +6,16 @@ use GeneaLabs\LaravelModelCaching\Traits\Cachable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
-
 /**
  * @mixin IdeHelperTeam
  */
 class Team extends Model
 {
-    use HasFactory;
     use Cachable;
+    use HasFactory;
 
     protected $fillable = [
-        'group_id', 'name', 'slug'
+        'group_id', 'name', 'slug',
     ];
 
     public function group()

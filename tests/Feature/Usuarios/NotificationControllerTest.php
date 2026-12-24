@@ -2,7 +2,9 @@
 
 namespace Tests\Feature\Usuarios;
 
+use App\Mail\NotificationTest;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Illuminate\Support\Facades\Mail;
 use Override;
 use Tests\TestCase;
 
@@ -11,13 +13,13 @@ class NotificationControllerTest extends TestCase
     use DatabaseTransactions;
 
     #[Override]
-    public function setUp(): void
+    protected function setUp(): void
     {
         parent::setUp();
         parent::crearUsuarios();
     }
 
-    public function testEdit()
+    public function test_edit()
     {
         // Auth
         $this->actingAs($this->alumno);
@@ -29,7 +31,7 @@ class NotificationControllerTest extends TestCase
         $response->assertSuccessful()->assertSee(__('Notification settings'));
     }
 
-    public function testNotAuthNotEdit()
+    public function test_not_auth_not_edit()
     {
         // When
         $response = $this->get(route('notifications.edit'));
@@ -38,7 +40,7 @@ class NotificationControllerTest extends TestCase
         $response->assertRedirect(route('login'));
     }
 
-    public function testUpdate()
+    public function test_update()
     {
         // Auth
         $this->actingAs($this->alumno);
@@ -56,7 +58,7 @@ class NotificationControllerTest extends TestCase
         $response->assertSuccessful()->assertSee(__('Notification settings'));
     }
 
-    public function testNotAuthNotUpdate()
+    public function test_not_auth_not_update()
     {
         // When
         $response = $this->put(route('notifications.update'), []);
@@ -65,23 +67,23 @@ class NotificationControllerTest extends TestCase
         $response->assertRedirect(route('login'));
     }
 
-    public function testTest()
+    public function test_test()
     {
         // Auth
         $this->actingAs($this->admin);
 
         // Given
-        \Illuminate\Support\Facades\Mail::fake();
+        Mail::fake();
 
         // When
         $response = $this->get(route('notifications.test'));
 
         // Then
         $response->assertRedirect(route('notifications.edit'));
-        \Illuminate\Support\Facades\Mail::assertQueued(\App\Mail\NotificationTest::class);
+        Mail::assertQueued(NotificationTest::class);
     }
 
-    public function testNotAuthNotTest()
+    public function test_not_auth_not_test()
     {
         // Auth
         // When

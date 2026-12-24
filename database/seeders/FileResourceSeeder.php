@@ -17,8 +17,9 @@ class FileResourceSeeder extends Seeder
      */
     public function run()
     {
-        if (!config("filesystems.aws_enabled"))
+        if (!config('filesystems.aws_enabled')) {
             return;
+        }
 
         $file_resource = FileResource::factory()->create([
             'titulo' => 'Presentaciones',

@@ -4,7 +4,6 @@ namespace Tests\Feature\Livewire;
 
 use App\Livewire\FlashCardComponent;
 use App\Livewire\FlashDeckComponent;
-use App\Models\Criteria;
 use App\Models\FlashCard;
 use App\Models\FlashDeck;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
@@ -16,9 +15,10 @@ class LivewireFlashDeckTest extends TestCase
     use DatabaseTransactions;
 
     private FlashDeck $flashDeck;
+
     private FlashCard $flashCard;
 
-    public function setUp(): void
+    protected function setUp(): void
     {
         parent::setUp();
         $this->crearUsuarios();
@@ -36,7 +36,7 @@ class LivewireFlashDeckTest extends TestCase
     }
 
     // FlashDeckComponent tests
-    public function testFlashDeckRender()
+    public function test_flash_deck_render()
     {
         Livewire::actingAs($this->profesor)
             ->test(FlashDeckComponent::class, ['flash_deck' => $this->flashDeck])
@@ -44,7 +44,7 @@ class LivewireFlashDeckTest extends TestCase
             ->assertSet('titulo', 'Deck Original');
     }
 
-    public function testFlashDeckToggleEdit()
+    public function test_flash_deck_toggle_edit()
     {
         Livewire::actingAs($this->profesor)
             ->test(FlashDeckComponent::class, ['flash_deck' => $this->flashDeck])
@@ -55,7 +55,7 @@ class LivewireFlashDeckTest extends TestCase
             ->assertSet('flash_deck_is_editing', false);
     }
 
-    public function testFlashDeckToggleEditCabecera()
+    public function test_flash_deck_toggle_edit_cabecera()
     {
         Livewire::actingAs($this->profesor)
             ->test(FlashDeckComponent::class, ['flash_deck' => $this->flashDeck])
@@ -64,7 +64,7 @@ class LivewireFlashDeckTest extends TestCase
             ->assertSet('is_editing_cabecera', true);
     }
 
-    public function testFlashDeckSave()
+    public function test_flash_deck_save()
     {
         Livewire::actingAs($this->profesor)
             ->test(FlashDeckComponent::class, ['flash_deck' => $this->flashDeck])
@@ -78,7 +78,7 @@ class LivewireFlashDeckTest extends TestCase
         $this->assertEquals('Nueva Desc Deck', $this->flashDeck->descripcion);
     }
 
-    public function testFlashDeckAddFlashCard()
+    public function test_flash_deck_add_flash_card()
     {
         $before = $this->flashDeck->flash_cards()->count();
 
@@ -89,7 +89,7 @@ class LivewireFlashDeckTest extends TestCase
         $this->assertEquals($before + 1, $this->flashDeck->flash_cards()->count());
     }
 
-    public function testFlashDeckDeleteFlashCard()
+    public function test_flash_deck_delete_flash_card()
     {
         $extra = FlashCard::factory()->create(['flash_deck_id' => $this->flashDeck->id]);
 
@@ -100,7 +100,7 @@ class LivewireFlashDeckTest extends TestCase
         $this->assertNull(FlashCard::find($extra->id));
     }
 
-    public function testFlashDeckUpDownFlashCard()
+    public function test_flash_deck_up_down_flash_card()
     {
         $c2 = FlashCard::factory()->create(['flash_deck_id' => $this->flashDeck->id]);
 
@@ -126,7 +126,7 @@ class LivewireFlashDeckTest extends TestCase
         $this->assertEquals($orden2, $c2->orden);
     }
 
-    public function testFlashDeckDuplicateFlashCard()
+    public function test_flash_deck_duplicate_flash_card()
     {
         $before = $this->flashDeck->flash_cards()->count();
 
@@ -137,7 +137,7 @@ class LivewireFlashDeckTest extends TestCase
         $this->assertEquals($before + 1, $this->flashDeck->flash_cards()->count());
     }
 
-    public function testFlashDeckRefresh()
+    public function test_flash_deck_refresh()
     {
         Livewire::actingAs($this->profesor)
             ->test(FlashDeckComponent::class, ['flash_deck' => $this->flashDeck])
@@ -145,7 +145,7 @@ class LivewireFlashDeckTest extends TestCase
             ->assertOk();
     }
 
-    public function testFlashDeckTotalAndMaxTotal()
+    public function test_flash_deck_total_and_max_total()
     {
         $component = Livewire::actingAs($this->profesor)
             ->test(FlashDeckComponent::class, ['flash_deck' => $this->flashDeck]);
@@ -155,7 +155,7 @@ class LivewireFlashDeckTest extends TestCase
     }
 
     // FlashCardComponent tests
-    public function testFlashCardRender()
+    public function test_flash_card_render()
     {
         Livewire::actingAs($this->alumno)
             ->test(FlashCardComponent::class, ['flash_card' => $this->flashCard])
@@ -163,7 +163,7 @@ class LivewireFlashDeckTest extends TestCase
             ->assertSet('titulo', 'Card titulo');
     }
 
-    public function testFlashCardToggleEdit()
+    public function test_flash_card_toggle_edit()
     {
         Livewire::actingAs($this->alumno)
             ->test(FlashCardComponent::class, ['flash_card' => $this->flashCard])
@@ -172,7 +172,7 @@ class LivewireFlashDeckTest extends TestCase
             ->assertSet('is_editing', true);
     }
 
-    public function testFlashCardSave()
+    public function test_flash_card_save()
     {
         Livewire::actingAs($this->alumno)
             ->test(FlashCardComponent::class, ['flash_card' => $this->flashCard])
@@ -185,7 +185,7 @@ class LivewireFlashDeckTest extends TestCase
         $this->assertEquals('Nuevo Card Titulo', $this->flashCard->titulo);
     }
 
-    public function testFlashCardRefresh()
+    public function test_flash_card_refresh()
     {
         Livewire::actingAs($this->alumno)
             ->test(FlashCardComponent::class, ['flash_card' => $this->flashCard])
@@ -193,7 +193,7 @@ class LivewireFlashDeckTest extends TestCase
             ->assertOk();
     }
 
-    public function testFlashCardTotalAndMaxTotal()
+    public function test_flash_card_total_and_max_total()
     {
         // FlashCard model has no criterias() relation; these computed props would fail if called
         // Just verify the component renders without calling the computed properties
@@ -202,7 +202,7 @@ class LivewireFlashDeckTest extends TestCase
             ->assertOk();
     }
 
-    public function testFlashCardIsRubricCompleted()
+    public function test_flash_card_is_rubric_completed()
     {
         // FlashCard model has no rubric relation; just verify it renders
         Livewire::actingAs($this->alumno)

@@ -86,8 +86,8 @@ return [
             'username' => env('MONGODB_USERNAME'),
             'password' => env('MONGODB_PASSWORD'),
             'options' => [
-                'database' => env('MONGODB_DATABASE') // sets the authentication database required by mongo 3
-            ]
+                'database' => env('MONGODB_DATABASE'), // sets the authentication database required by mongo 3
+            ],
         ],
     ],
 

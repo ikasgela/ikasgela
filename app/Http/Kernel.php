@@ -98,6 +98,6 @@ class Kernel extends HttpKernel
         'localizationRedirect' => LaravelLocalizationRedirectFilter::class,
         'localeSessionRedirect' => LocaleSessionRedirect::class,
         'localeCookieRedirect' => LocaleCookieRedirect::class,
-        'localeViewPath' => LaravelLocalizationViewPath::class
+        'localeViewPath' => LaravelLocalizationViewPath::class,
     ];
 }

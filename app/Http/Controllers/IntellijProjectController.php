@@ -25,8 +25,8 @@ use ZipArchive;
 class IntellijProjectController extends Controller
 {
     use ClonarRepoGitea;
-    use PaginarUltima;
     use FiltroCurso;
+    use PaginarUltima;
 
     public function __construct()
     {
@@ -90,10 +90,10 @@ class IntellijProjectController extends Controller
         $intellij_project->update($request->only(['repositorio', 'titulo', 'descripcion', 'host', 'open_with']));
 
         if (!$intellij_project->isForked()) {
-            Log::debug("IntellijProjectController - update() - Repositorio plantilla borrado de caché: ", ['key' => $intellij_project->templateCacheKey(), 'repo' => $intellij_project->repositorio]);
+            Log::debug('IntellijProjectController - update() - Repositorio plantilla borrado de caché: ', ['key' => $intellij_project->templateCacheKey(), 'repo' => $intellij_project->repositorio]);
             Cache::forget($intellij_project->templateCacheKey());
         } else {
-            Log::debug("IntellijProjectController - update() - Repositorio fork borrado de caché: ", ['key' => $intellij_project->cacheKey(), 'repo' => $intellij_project->repositorio]);
+            Log::debug('IntellijProjectController - update() - Repositorio fork borrado de caché: ', ['key' => $intellij_project->cacheKey(), 'repo' => $intellij_project->repositorio]);
             Cache::forget($intellij_project->cacheKey());
         }
 
@@ -141,6 +141,7 @@ class IntellijProjectController extends Controller
         if ($request->boolean('volver_preview')) {
             return redirect(route('actividades.preview', ['actividad' => $actividad->id]));
         }
+
         return redirect(route('intellij_projects.actividad', ['actividad' => $actividad->id]));
     }
 
@@ -166,7 +167,7 @@ class IntellijProjectController extends Controller
         $destino = $request->input('destino');  // root/copia
         $nombre = $request->input('nombre');    // Nuevo proyecto
 
-        $split = explode("/", (string)$destino);
+        $split = explode('/', (string) $destino);
 
         $usuario = $split[0] ?? '';
         $ruta = $split[1] ?? '';
@@ -202,7 +203,7 @@ class IntellijProjectController extends Controller
             GiteaClient::template($clonado['owner'], $clonado['name'], true);
 
             // Crear el recurso asociado al nuevo repositorio
-            $abrir_con = "";
+            $abrir_con = '';
             switch (request('recurso_type')) {
                 case 'intellij_project_idea':
                     $abrir_con = 'idea';
@@ -292,15 +293,15 @@ class IntellijProjectController extends Controller
 
             $unidad = Unidad::findOrFail($request->get('unidad_id'));
 
-            $fichero = $fecha . "-" . $unidad->slug . ".sh";
+            $fichero = $fecha . '-' . $unidad->slug . '.sh';
             $datos = "#!/bin/sh\n\n";
 
             $curso_actual = Curso::find(setting_usuario('curso_actual'));
 
             if ($curso_actual != null) {
 
-                $datos .= "mkdir '" . $fecha . "-" . $unidad->slug . "'\n";
-                $datos .= "cd '" . $fecha . "-" . $unidad->slug . "'\n";
+                $datos .= "mkdir '" . $fecha . '-' . $unidad->slug . "'\n";
+                $datos .= "cd '" . $fecha . '-' . $unidad->slug . "'\n";
                 $datos .= "\n";
 
                 $datos .= "RUTA=\"\$PWD\"\n";
@@ -321,7 +322,7 @@ class IntellijProjectController extends Controller
 
                         foreach ($actividad->intellij_projects as $project) {
                             if (Str::length($project->pivot->fork) > 0) {
-                                $datos .= "git clone ";
+                                $datos .= 'git clone ';
                                 $repositorio = GiteaClient::repo($project->pivot->fork);
                                 $datos .= "'" . $repositorio['http_url_to_repo'] . "'";
                                 $datos .= " $alumno->username-" . $repositorio['name'] . "\n";
@@ -336,7 +337,7 @@ class IntellijProjectController extends Controller
 
                 $datos .= "\n";
 
-                $datos .= "cd ..";
+                $datos .= 'cd ..';
                 $datos .= "\n";
 
                 return response()->streamDownload(function () use ($datos) {
@@ -358,7 +359,7 @@ class IntellijProjectController extends Controller
 
             $unidad = Unidad::findOrFail($request->get('unidad_id'));
 
-            $fichero = $fecha . "-" . $unidad->slug . ".sh";
+            $fichero = $fecha . '-' . $unidad->slug . '.sh';
             $datos = "#!/bin/sh\n\n";
 
             $curso_actual = Curso::find(setting_usuario('curso_actual'));
@@ -370,7 +371,7 @@ class IntellijProjectController extends Controller
                 foreach ($actividades as $actividad) {
 
                     foreach ($actividad->intellij_projects as $project) {
-                        $datos .= "git clone ";
+                        $datos .= 'git clone ';
                         $repositorio = GiteaClient::repo($project->repositorio);
                         $datos .= "'" . $repositorio['http_url_to_repo'] . "'";
                         $datos .= "\n";
@@ -394,14 +395,14 @@ class IntellijProjectController extends Controller
 
             $fecha = now()->format('Ymd-His');
 
-            $fichero = $fecha . "-" . $curso_actual->slug . ".sh";
+            $fichero = $fecha . '-' . $curso_actual->slug . '.sh';
             $datos = "#!/bin/sh\n\n";
 
             $intellij_projects = $curso_actual->intellij_projects()->get();
-            $datos .= "# IntelliJProject (" . $intellij_projects->count() . ")\n";
+            $datos .= '# IntelliJProject (' . $intellij_projects->count() . ")\n";
 
             foreach ($intellij_projects as $project) {
-                $datos .= "git clone ";
+                $datos .= 'git clone ';
                 $repositorio = GiteaClient::repo($project->repositorio);
                 $datos .= "'" . $repositorio['http_url_to_repo'] . "'";
                 $datos .= "\n";
@@ -411,7 +412,7 @@ class IntellijProjectController extends Controller
             $datos .= "\n# MarkdownText (" . $markdown_texts->count() . ")\n";
 
             foreach ($markdown_texts as $project) {
-                $datos .= "git clone ";
+                $datos .= 'git clone ';
                 $repositorio = GiteaClient::repo($project->repositorio);
                 $datos .= "'" . $repositorio['http_url_to_repo'] . "'";
                 $datos .= "\n";
@@ -521,10 +522,11 @@ class IntellijProjectController extends Controller
             Storage::disk('temp')->deleteDirectory($directorio);
         })->afterResponse();
 
-        if ($total > 0)
+        if ($total > 0) {
             return $this->zipDirectoryWithSubdirs("ikasgela-{$nombre}-{$fecha}.zip", $directorio);
-        else
+        } else {
             return back();
+        }
     }
 
     public function edit_fork(IntellijProject $intellij_project, Actividad $actividad)
@@ -555,7 +557,7 @@ class IntellijProjectController extends Controller
 
         if (!$response->successful()) {
             Log::error('Error al descargar repositorios mediante Git.', [
-                'output' => $response->errorOutput()
+                'output' => $response->errorOutput(),
             ]);
         } else {
             Process::path($path . '/' . $repositorio['owner'] . '@' . $repositorio['name'])
@@ -567,9 +569,9 @@ class IntellijProjectController extends Controller
     {
         $zip_path = Storage::disk('temp')->path($zip);
 
-        $zip = new ZipArchive();
+        $zip = new ZipArchive;
 
-        if ($zip->open($zip_path, ZipArchive::CREATE) === TRUE) {
+        if ($zip->open($zip_path, ZipArchive::CREATE) === true) {
 
             $files = Storage::disk('temp')->allFiles($directory);
             foreach ($files as $file) {
@@ -582,7 +584,7 @@ class IntellijProjectController extends Controller
 
             return response()->download($zip_path)->deleteFileAfterSend(true);
         } else {
-            return "Failed to create the zip file.";
+            return 'Failed to create the zip file.';
         }
     }
 }

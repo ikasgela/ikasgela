@@ -16,7 +16,7 @@ class LivewireEditCriteriaTest extends TestCase
 
     private Criteria $criteria;
 
-    public function setUp(): void
+    protected function setUp(): void
     {
         parent::setUp();
         $this->crearUsuarios();
@@ -30,7 +30,7 @@ class LivewireEditCriteriaTest extends TestCase
         ]);
     }
 
-    public function testRender()
+    public function test_render()
     {
         Livewire::actingAs($this->alumno)
             ->test(EditCriteria::class, ['criteria_id' => $this->criteria->id])
@@ -39,7 +39,7 @@ class LivewireEditCriteriaTest extends TestCase
             ->assertSet('puntuacion', 5);
     }
 
-    public function testSave()
+    public function test_save()
     {
         Livewire::actingAs($this->alumno)
             ->test(EditCriteria::class, ['criteria_id' => $this->criteria->id])

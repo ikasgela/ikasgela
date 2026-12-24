@@ -17,16 +17,23 @@ class RubricComponent extends Component
     use OrdenUuid;
 
     public ?Actividad $actividad;
+
     public Rubric $rubric;
+
     public $rubric_is_editing = false;
+
     public $rubric_is_qualifying = false;
 
     public $is_editing_cabecera = false;
+
     public $titulo;
+
     public $descripcion;
 
     public $titulo_visible;
+
     public $descripcion_visible;
+
     public $excluir_no_seleccionadas;
 
     public function mount(Rubric $rubric)
@@ -115,7 +122,7 @@ class RubricComponent extends Component
             // del grupo duplicado; si no hay hueco, se regenera la serie completa.
             $clon->orden = $this->ordenTras(
                 $criteria_group,
-                fn() => $this->rubric->criteria_groups()->orderBy('orden')->get()->values()
+                fn () => $this->rubric->criteria_groups()->orderBy('orden')->get()->values()
             );
             $clon->save();
 
@@ -177,6 +184,7 @@ class RubricComponent extends Component
         foreach ($this->rubric->criteria_groups as $criteria_group) {
             $total += $criteria_group->criterias()->where('seleccionado', true)->sum('puntuacion');
         }
+
         return $total;
     }
 
@@ -194,11 +202,10 @@ class RubricComponent extends Component
                 }
             }
         }
+
         return $total;
     }
 
     #[On('hideModal')]
-    public function refresh()
-    {
-    }
+    public function refresh() {}
 }

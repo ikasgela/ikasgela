@@ -2,11 +2,11 @@
 
 namespace Tests\Feature\Recursos\FileResources;
 
-use Override;
 use App\Models\Actividad;
 use App\Models\Curso;
 use App\Models\FileResource;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Override;
 use Tests\TestCase;
 
 class FileResourcesExtraTest extends TestCase
@@ -14,13 +14,13 @@ class FileResourcesExtraTest extends TestCase
     use DatabaseTransactions;
 
     #[Override]
-    public function setUp(): void
+    protected function setUp(): void
     {
         parent::setUp();
         parent::crearUsuarios();
     }
 
-    public function testToggleTituloVisible()
+    public function test_toggle_titulo_visible()
     {
         // Auth
         $this->actingAs($this->profesor);
@@ -47,7 +47,7 @@ class FileResourcesExtraTest extends TestCase
         ]);
     }
 
-    public function testToggleDescripcionVisible()
+    public function test_toggle_descripcion_visible()
     {
         // Auth
         $this->actingAs($this->profesor);
@@ -74,7 +74,7 @@ class FileResourcesExtraTest extends TestCase
         ]);
     }
 
-    public function testDuplicar()
+    public function test_duplicar()
     {
         // Auth
         $this->actingAs($this->profesor);
@@ -91,7 +91,7 @@ class FileResourcesExtraTest extends TestCase
         $this->assertSame($count + 1, FileResource::count());
     }
 
-    public function testNotAuthNotToggle()
+    public function test_not_auth_not_toggle()
     {
         // Auth
         $this->actingAs($this->not_admin_profesor);
@@ -107,7 +107,7 @@ class FileResourcesExtraTest extends TestCase
         $response->assertForbidden();
     }
 
-    public function testNotAuthNotDuplicar()
+    public function test_not_auth_not_duplicar()
     {
         // Auth
         $this->actingAs($this->not_admin_profesor);

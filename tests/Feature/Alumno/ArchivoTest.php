@@ -2,9 +2,9 @@
 
 namespace Tests\Feature\Alumno;
 
-use Override;
 use App\Models\Actividad;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Override;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
@@ -13,13 +13,13 @@ class ArchivoTest extends TestCase
     use DatabaseTransactions;
 
     private $required = [
-        'texto', 'pregunta_id'
+        'texto', 'pregunta_id',
     ];
 
     #[Override]
-    public function setUp(): void
+    protected function setUp(): void
     {
-        //$this->markTestSkipped('Tests desactivados.');
+        // $this->markTestSkipped('Tests desactivados.');
 
         parent::setUp();
         parent::crearUsuarios();
@@ -229,7 +229,7 @@ class ArchivoTest extends TestCase
         $response->assertNotFound();
     }
 
-    public function testDiario()
+    public function test_diario()
     {
         // Auth
         $this->actingAs($this->profesor);
@@ -241,7 +241,7 @@ class ArchivoTest extends TestCase
         $response->assertSuccessful()->assertSee(__('Activity journal'));
     }
 
-    public function testNotProfesorTutorNotDiario()
+    public function test_not_profesor_tutor_not_diario()
     {
         // Auth - alumno has no profesor/tutor role
         $this->actingAs($this->alumno);
@@ -253,7 +253,7 @@ class ArchivoTest extends TestCase
         $response->assertForbidden();
     }
 
-    public function testNotAuthNotDiario()
+    public function test_not_auth_not_diario()
     {
         // When
         $response = $this->get(route('archivo.diario'));
@@ -262,7 +262,7 @@ class ArchivoTest extends TestCase
         $response->assertRedirect(route('login'));
     }
 
-    public function testOutline()
+    public function test_outline()
     {
         // Auth
         $this->actingAs($this->alumno);
@@ -274,7 +274,7 @@ class ArchivoTest extends TestCase
         $response->assertNotFound();
     }
 
-    public function testNotAlumnoProfesorTutorNotOutline()
+    public function test_not_alumno_profesor_tutor_not_outline()
     {
         // Auth - admin has no alumno/profesor/tutor role
         $this->actingAs($this->admin);
@@ -286,7 +286,7 @@ class ArchivoTest extends TestCase
         $response->assertForbidden();
     }
 
-    public function testNotAuthNotOutline()
+    public function test_not_auth_not_outline()
     {
         // When
         $response = $this->get(route('archivo.outline'));

@@ -28,9 +28,9 @@ class RemainingMethodsCoverageTest extends TestCase
 {
     use DatabaseTransactions;
 
-    public function testProfesorJplagDownloadReturnsResponse()
+    public function test_profesor_jplag_download_returns_response()
     {
-        $controller = new ProfesorController();
+        $controller = new ProfesorController;
         $tarea = Tarea::factory()->create();
 
         $result = $controller->jplag_download($tarea);
@@ -38,7 +38,7 @@ class RemainingMethodsCoverageTest extends TestCase
         $this->assertNotNull($result);
     }
 
-    public function testFlashDeckPivoteThrowsErrorWithNoMatchingRubric()
+    public function test_flash_deck_pivote_throws_error_with_no_matching_rubric()
     {
         $flashDeck = FlashDeck::factory()->create();
         $actividad = Actividad::factory()->create();
@@ -47,7 +47,7 @@ class RemainingMethodsCoverageTest extends TestCase
         $flashDeck->pivote($actividad);
     }
 
-    public function testJplagRunnerMethodRunsWithFakedProcess()
+    public function test_jplag_runner_method_runs_with_faked_process()
     {
         Process::fake([
             '*' => Process::result(output: 'ok', exitCode: 0),
@@ -79,15 +79,15 @@ class RemainingMethodsCoverageTest extends TestCase
         Storage::disk('temp')->makeDirectory($directorio);
         $ruta = Storage::disk('temp')->path($directorio);
 
-        $controller = new ProfesorController();
+        $controller = new ProfesorController;
         $controller->run_jplag($tarea, $ruta, $directorio);
 
         // La copia del alumno activo forma parte de la cohorte: se clona la plantilla
-        Process::assertRan(fn($process) => str_contains($process->command, '__template'));
-        Process::assertRan(fn($process) => str_contains($process->command, 'java -jar /opt/jplag.jar'));
+        Process::assertRan(fn ($process) => str_contains($process->command, '__template'));
+        Process::assertRan(fn ($process) => str_contains($process->command, 'java -jar /opt/jplag.jar'));
     }
 
-    public function testJplagRunnerCohortExcludesBlockedAndUnenrolledUsers()
+    public function test_jplag_runner_cohort_excludes_blocked_and_unenrolled_users()
     {
         Process::fake([
             '*' => Process::result(output: 'ok', exitCode: 0),
@@ -169,20 +169,20 @@ class RemainingMethodsCoverageTest extends TestCase
         Storage::disk('temp')->makeDirectory($directorio);
         $ruta = Storage::disk('temp')->path($directorio);
 
-        $controller = new ProfesorController();
+        $controller = new ProfesorController;
         $controller->run_jplag($tarea, $ruta, $directorio);
 
         // El fork del alumno activo sí se incluye en el análisis
-        Process::assertRan(fn($process) => str_contains($process->command, $activo->username . '@'));
+        Process::assertRan(fn ($process) => str_contains($process->command, $activo->username . '@'));
 
         // El fork del alumno bloqueado no se incluye
-        Process::assertNotRan(fn($process) => str_contains($process->command, $bloqueado->username . '@'));
+        Process::assertNotRan(fn ($process) => str_contains($process->command, $bloqueado->username . '@'));
 
         // El fork del alumno desmatriculado no se incluye
-        Process::assertNotRan(fn($process) => str_contains($process->command, $desmatriculado->username . '@'));
+        Process::assertNotRan(fn ($process) => str_contains($process->command, $desmatriculado->username . '@'));
     }
 
-    public function testTarjetaIntellijForkWhenAlreadyForking()
+    public function test_tarjeta_intellij_fork_when_already_forking()
     {
         $curso = Curso::factory()->create();
         $actividad = Actividad::factory()->create([
@@ -195,7 +195,7 @@ class RemainingMethodsCoverageTest extends TestCase
         ]);
         $attached = $actividad->intellij_projects()->find($project->id);
 
-        $component = new TarjetaIntellij();
+        $component = new TarjetaIntellij;
         $component->actividad = $actividad;
         $component->intellij_project = $attached;
         $component->fork_status = 1;
@@ -204,7 +204,7 @@ class RemainingMethodsCoverageTest extends TestCase
         $this->assertSame(1, $component->fork_status);
     }
 
-    public function testTarjetaIntellijForkedUpdatesState()
+    public function test_tarjeta_intellij_forked_updates_state()
     {
         $curso = Curso::factory()->create();
         $actividad = Actividad::factory()->create([
@@ -216,7 +216,8 @@ class RemainingMethodsCoverageTest extends TestCase
             'fork' => 'owner/repo',
         ]);
 
-        $component = new class extends TarjetaIntellij {
+        $component = new class extends TarjetaIntellij
+        {
             public function dispatch($event, ...$params)
             {
                 return null;
@@ -229,7 +230,7 @@ class RemainingMethodsCoverageTest extends TestCase
         $this->assertSame(2, $component->fork_status);
     }
 
-    public function testRubricDuplicarConCursoDestino()
+    public function test_rubric_duplicar_con_curso_destino()
     {
         // Given
         $curso_destino = Curso::factory()->create();
@@ -254,7 +255,7 @@ class RemainingMethodsCoverageTest extends TestCase
         );
     }
 
-    public function testFileResourceDuplicarConCursoDestino()
+    public function test_file_resource_duplicar_con_curso_destino()
     {
         // Given
         Storage::fake('s3');

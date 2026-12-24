@@ -18,11 +18,12 @@ class T8_EstructuraCRUDTest extends DuskTestCase
     use BrowserUiHelpers;
 
     private static ?int $periodId = null;
+
     private static ?int $categoryId = null;
 
     // --- Login ---
 
-    public function testLogin(): void
+    public function test_login(): void
     {
         $this->browse(function (Browser $browser) {
             $this->loginAs($browser, 'admin@ikasgela.com', '12345Abcde', 'admin.index');
@@ -31,7 +32,7 @@ class T8_EstructuraCRUDTest extends DuskTestCase
 
     // --- Period CRUD ---
 
-    public function testCrearPeriodo(): void
+    public function test_crear_periodo(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit(route('periods.index'));
@@ -52,7 +53,7 @@ class T8_EstructuraCRUDTest extends DuskTestCase
         });
     }
 
-    public function testEditarPeriodo(): void
+    public function test_editar_periodo(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit(route('periods.index'));
@@ -72,7 +73,7 @@ class T8_EstructuraCRUDTest extends DuskTestCase
         });
     }
 
-    public function testEliminarPeriodo(): void
+    public function test_eliminar_periodo(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit(route('periods.index'));
@@ -91,7 +92,7 @@ class T8_EstructuraCRUDTest extends DuskTestCase
 
     // --- Category CRUD ---
 
-    public function testCrearCategoria(): void
+    public function test_crear_categoria(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit(route('categories.index'));
@@ -112,7 +113,7 @@ class T8_EstructuraCRUDTest extends DuskTestCase
         });
     }
 
-    public function testEditarCategoria(): void
+    public function test_editar_categoria(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit(route('categories.index'));
@@ -132,7 +133,7 @@ class T8_EstructuraCRUDTest extends DuskTestCase
         });
     }
 
-    public function testEliminarCategoria(): void
+    public function test_eliminar_categoria(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit(route('categories.index'));
@@ -151,7 +152,7 @@ class T8_EstructuraCRUDTest extends DuskTestCase
 
     // --- Teardown safety ---
 
-    public function testTeardown(): void
+    public function test_teardown(): void
     {
         if (self::$periodId) {
             Period::find(self::$periodId)?->delete();
@@ -164,7 +165,7 @@ class T8_EstructuraCRUDTest extends DuskTestCase
 
     // --- Logout ---
 
-    public function testLogout(): void
+    public function test_logout(): void
     {
         $this->browse(function (Browser $browser) {
             $this->logoutToPortada($browser);

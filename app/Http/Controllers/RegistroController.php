@@ -40,7 +40,7 @@ class RegistroController extends Controller
                 $user = User::find($user_id);
                 session(['filtrar_user_actual' => $user_id]);
             }
-        } else if (!empty(session('filtrar_user_actual'))) {
+        } elseif (!empty(session('filtrar_user_actual'))) {
             $user = User::find(session('filtrar_user_actual'));
             if (!is_null($user) && !Auth::user()->hasRole('admin') && !$curso?->users()->where('user_id', $user->id)->exists()) {
                 $user = null;

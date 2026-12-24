@@ -11,8 +11,8 @@ use Illuminate\Database\Eloquent\Model;
  */
 class Rule extends Model
 {
-    use HasFactory;
     use Cloneable;
+    use HasFactory;
 
     protected $fillable = [
         'propiedad', 'operador', 'valor', 'rule_group_id',

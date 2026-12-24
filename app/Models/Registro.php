@@ -6,17 +6,16 @@ use GeneaLabs\LaravelModelCaching\Traits\Cachable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
-
 /**
  * @mixin IdeHelperRegistro
  */
 class Registro extends Model
 {
-    use HasFactory;
     use Cachable;
+    use HasFactory;
 
     protected $fillable = [
-        'user_id', 'tarea_id', 'estado', 'timestamp', 'detalles', 'curso_id'
+        'user_id', 'tarea_id', 'estado', 'timestamp', 'detalles', 'curso_id',
     ];
 
     public $timestamps = false;

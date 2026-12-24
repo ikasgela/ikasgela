@@ -49,7 +49,6 @@ class MessagesController extends Controller
     /**
      * Shows a message thread.
      *
-     * @param $id
      * @return mixed
      */
     public function show($id)
@@ -182,7 +181,6 @@ class MessagesController extends Controller
     /**
      * Adds a new message to a current thread.
      *
-     * @param $id
      * @return mixed
      */
     public function update(Request $request, $id)
@@ -207,7 +205,7 @@ class MessagesController extends Controller
         Message::create([
             'thread_id' => $thread->id,
             'user_id' => Auth::id(),
-            'body' => $mensaje_filtrado
+            'body' => $mensaje_filtrado,
         ]);
 
         // Add replier as a participant
@@ -258,6 +256,6 @@ class MessagesController extends Controller
 
     private function filtrarParrafosVacios($mensaje)
     {
-        return preg_replace('/<p[^>]*>&nbsp;<\\/p[^>]*>/', '', (string)$mensaje);
+        return preg_replace('/<p[^>]*>&nbsp;<\\/p[^>]*>/', '', (string) $mensaje);
     }
 }

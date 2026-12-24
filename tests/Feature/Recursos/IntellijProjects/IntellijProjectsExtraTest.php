@@ -16,10 +16,11 @@ class IntellijProjectsExtraTest extends TestCase
     use DatabaseTransactions;
 
     private Actividad $actividad;
+
     private IntellijProject $project;
 
     #[Override]
-    public function setUp(): void
+    protected function setUp(): void
     {
         parent::setUp();
         parent::crearUsuarios();
@@ -40,80 +41,80 @@ class IntellijProjectsExtraTest extends TestCase
         ]);
     }
 
-    public function testToggleTituloVisible()
+    public function test_toggle_titulo_visible()
     {
         $this->actingAs($this->profesor);
 
         $response = $this->post(route('intellij_projects.toggle.titulo_visible', [
-            $this->actividad, $this->project
+            $this->actividad, $this->project,
         ]));
 
         $response->assertRedirect();
 
         // Check pivot was updated
         $pivot = $this->actividad->intellij_projects()->find($this->project->id)->pivot;
-        $this->assertFalse((bool)$pivot->titulo_visible);
+        $this->assertFalse((bool) $pivot->titulo_visible);
     }
 
-    public function testToggleDescripcionVisible()
+    public function test_toggle_descripcion_visible()
     {
         $this->actingAs($this->profesor);
 
         $response = $this->post(route('intellij_projects.toggle.descripcion_visible', [
-            $this->actividad, $this->project
+            $this->actividad, $this->project,
         ]));
 
         $response->assertRedirect();
 
         $pivot = $this->actividad->intellij_projects()->find($this->project->id)->pivot;
-        $this->assertFalse((bool)$pivot->descripcion_visible);
+        $this->assertFalse((bool) $pivot->descripcion_visible);
     }
 
-    public function testToggleIncluirSiempre()
+    public function test_toggle_incluir_siempre()
     {
         $this->actingAs($this->profesor);
 
         $response = $this->post(route('intellij_projects.toggle.incluir_siempre', [
-            $this->actividad, $this->project
+            $this->actividad, $this->project,
         ]));
 
         $response->assertRedirect();
 
         $pivot = $this->actividad->intellij_projects()->find($this->project->id)->pivot;
-        $this->assertTrue((bool)$pivot->incluir_siempre);
+        $this->assertTrue((bool) $pivot->incluir_siempre);
     }
 
-    public function testLock()
+    public function test_lock()
     {
         $response = $this->post(route('intellij_projects.lock', [
-            $this->project, $this->actividad
+            $this->project, $this->actividad,
         ]));
 
         $response->assertRedirect();
     }
 
-    public function testUnlock()
+    public function test_unlock()
     {
         $response = $this->post(route('intellij_projects.unlock', [
-            $this->project, $this->actividad
+            $this->project, $this->actividad,
         ]));
 
         $response->assertRedirect();
     }
 
-    public function testEditFork()
+    public function test_edit_fork()
     {
         $response = $this->get(route('intellij_projects.edit_fork', [
-            $this->project, $this->actividad
+            $this->project, $this->actividad,
         ]));
 
         $response->assertSuccessful();
     }
 
-    public function testUpdateFork()
+    public function test_update_fork()
     {
         $response = $this->put(route('intellij_projects.update_fork', [
-            $this->project, $this->actividad
+            $this->project, $this->actividad,
         ]), [
             'repositorio' => 'user/new-fork-name',
         ]);
@@ -121,7 +122,7 @@ class IntellijProjectsExtraTest extends TestCase
         $response->assertRedirect();
     }
 
-    public function testDuplicar()
+    public function test_duplicar()
     {
         $count = IntellijProject::count();
 
@@ -153,7 +154,7 @@ class IntellijProjectsExtraTest extends TestCase
     // repository() — no_cache=true
     // ---------------------------------------------------------------------------
 
-    public function testRepositoryNoCacheGitea(): void
+    public function test_repository_no_cache_gitea(): void
     {
         Http::fake([
             '*/api/v1/repos/root/test' => Http::response($this->fakeRepoData(), 200),
@@ -165,7 +166,7 @@ class IntellijProjectsExtraTest extends TestCase
         $this->assertEquals('test-repo', $repo['name']);
     }
 
-    public function testRepositoryNoCacheHostDesconocido(): void
+    public function test_repository_no_cache_host_desconocido(): void
     {
         $project = IntellijProject::factory()->create([
             'repositorio' => 'root/unknown',
@@ -181,7 +182,7 @@ class IntellijProjectsExtraTest extends TestCase
     // lock/unlock — con bloqueo real en Gitea
     // ---------------------------------------------------------------------------
 
-    public function testLockConGiteaBloquea(): void
+    public function test_lock_con_gitea_bloquea(): void
     {
         Http::fake([
             '*/api/v1/repos/root/test' => Http::response($this->fakeRepoData(), 200),
@@ -200,7 +201,7 @@ class IntellijProjectsExtraTest extends TestCase
         });
     }
 
-    public function testUnlockConGiteaDesbloquea(): void
+    public function test_unlock_con_gitea_desbloquea(): void
     {
         Http::fake([
             '*/api/v1/repos/root/test' => Http::response($this->fakeRepoData(), 200),
@@ -223,7 +224,7 @@ class IntellijProjectsExtraTest extends TestCase
     // setForkStatus()
     // ---------------------------------------------------------------------------
 
-    public function testSetForkStatusSinFork(): void
+    public function test_set_fork_status_sin_fork(): void
     {
         $project = $this->actividad->intellij_projects()->find($this->project->id);
 
@@ -233,7 +234,7 @@ class IntellijProjectsExtraTest extends TestCase
         $this->assertEquals(1, $pivot->fork_status);
     }
 
-    public function testSetForkStatusConFork(): void
+    public function test_set_fork_status_con_fork(): void
     {
         $project = $this->actividad->intellij_projects()->find($this->project->id);
 
@@ -248,7 +249,7 @@ class IntellijProjectsExtraTest extends TestCase
     // intellij_idea_deep_link()
     // ---------------------------------------------------------------------------
 
-    public function testIntellijIdeaDeepLink(): void
+    public function test_intellij_idea_deep_link(): void
     {
         Http::fake([
             '*/api/v1/repos/root/test' => Http::response($this->fakeRepoData(), 200),
@@ -260,7 +261,7 @@ class IntellijProjectsExtraTest extends TestCase
         $this->assertStringContainsString('Git4Idea', $link);
     }
 
-    public function testIntellijIdeaDeepLinkSafeExam(): void
+    public function test_intellij_idea_deep_link_safe_exam(): void
     {
         Http::fake([
             '*/api/v1/repos/root/test' => Http::response($this->fakeRepoData(), 200),
@@ -280,7 +281,7 @@ class IntellijProjectsExtraTest extends TestCase
     // phpstorm_deep_link()
     // ---------------------------------------------------------------------------
 
-    public function testPhpstormDeepLink(): void
+    public function test_phpstorm_deep_link(): void
     {
         Http::fake([
             '*/api/v1/repos/root/test' => Http::response($this->fakeRepoData(), 200),
@@ -296,7 +297,7 @@ class IntellijProjectsExtraTest extends TestCase
     // datagrip_deep_link()
     // ---------------------------------------------------------------------------
 
-    public function testDatagripDeepLink(): void
+    public function test_datagrip_deep_link(): void
     {
         Http::fake([
             '*/api/v1/repos/root/test' => Http::response($this->fakeRepoData(), 200),
@@ -312,7 +313,7 @@ class IntellijProjectsExtraTest extends TestCase
     // duplicar() — con curso destino
     // ---------------------------------------------------------------------------
 
-    public function testDuplicarConCursoDestino(): void
+    public function test_duplicar_con_curso_destino(): void
     {
         $cursoDestino = Curso::factory()->create(['gitea_organization' => 'org-destino']);
 

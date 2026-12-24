@@ -2,13 +2,13 @@
 
 namespace Tests\Feature;
 
-use Override;
 use App\Http\Middleware\UserLocale;
 use App\Models\Curso;
 use App\Models\File;
 use App\Models\FileUpload;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\Cache;
+use Override;
 use Tests\TestCase;
 
 class FileControllerTest extends TestCase
@@ -16,13 +16,13 @@ class FileControllerTest extends TestCase
     use DatabaseTransactions;
 
     #[Override]
-    public function setUp(): void
+    protected function setUp(): void
     {
         parent::setUp();
         parent::crearUsuarios();
     }
 
-    public function testGetFiles()
+    public function test_get_files()
     {
         // Auth
         $this->actingAs($this->alumno);
@@ -34,7 +34,7 @@ class FileControllerTest extends TestCase
         $response->assertSuccessful();
     }
 
-    public function testPostDelete()
+    public function test_post_delete()
     {
         // Auth
         $this->actingAs($this->alumno);
@@ -51,7 +51,7 @@ class FileControllerTest extends TestCase
         $this->assertSame($count - 1, File::count());
     }
 
-    public function testReordenar()
+    public function test_reordenar()
     {
         // Auth
         $this->actingAs($this->profesor);
@@ -75,7 +75,7 @@ class FileControllerTest extends TestCase
         $this->assertDatabaseHas('files', ['id' => $a2->id, 'orden' => 1]);
     }
 
-    public function testNotAdminProfesorNotReordenar()
+    public function test_not_admin_profesor_not_reordenar()
     {
         // Auth
         $this->actingAs($this->not_admin_profesor);
@@ -91,7 +91,7 @@ class FileControllerTest extends TestCase
         $response->assertForbidden();
     }
 
-    public function testToggleVisible()
+    public function test_toggle_visible()
     {
         // Auth
         $this->actingAs($this->profesor);
@@ -117,7 +117,7 @@ class FileControllerTest extends TestCase
         $this->assertDatabaseHas('files', ['id' => $file->id, 'visible' => false]);
     }
 
-    public function testNotAdminProfesorNotToggleVisible()
+    public function test_not_admin_profesor_not_toggle_visible()
     {
         // Auth
         $this->actingAs($this->not_admin_profesor);
@@ -132,7 +132,7 @@ class FileControllerTest extends TestCase
         $response->assertForbidden();
     }
 
-    public function testNotAuthNotToggleVisible()
+    public function test_not_auth_not_toggle_visible()
     {
         // Given
         $file = File::factory()->create();

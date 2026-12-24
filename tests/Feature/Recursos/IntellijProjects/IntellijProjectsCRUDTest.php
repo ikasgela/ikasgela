@@ -2,9 +2,9 @@
 
 namespace Tests\Feature\Recursos\IntellijProjects;
 
-use Override;
 use App\Models\IntellijProject;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Override;
 use Tests\TestCase;
 
 class IntellijProjectsCRUDTest extends TestCase
@@ -12,17 +12,17 @@ class IntellijProjectsCRUDTest extends TestCase
     use DatabaseTransactions;
 
     private $required = [
-        'repositorio', 'titulo', 'host'
+        'repositorio', 'titulo', 'host',
     ];
 
     #[Override]
-    public function setUp(): void
+    protected function setUp(): void
     {
         parent::setUp();
         parent::crearUsuarios();
     }
 
-    public function testIndex()
+    public function test_index()
     {
         // Auth
         $this->actingAs($this->profesor);
@@ -37,7 +37,7 @@ class IntellijProjectsCRUDTest extends TestCase
         $response->assertSuccessful()->assertSee($intellij_project->repositorio);
     }
 
-    public function testIndexAdminFiltro()
+    public function test_index_admin_filtro()
     {
         // Auth
         $this->actingAs($this->admin);
@@ -52,7 +52,7 @@ class IntellijProjectsCRUDTest extends TestCase
         $response->assertSuccessful()->assertSee($intellij_project->repositorio);
     }
 
-    public function testNotAdminProfesorNotIndex()
+    public function test_not_admin_profesor_not_index()
     {
         // Auth
         $this->actingAs($this->not_admin_profesor);
@@ -65,7 +65,7 @@ class IntellijProjectsCRUDTest extends TestCase
         $response->assertForbidden();
     }
 
-    public function testNotAuthNotIndex()
+    public function test_not_auth_not_index()
     {
         // Auth
         // Given
@@ -76,7 +76,7 @@ class IntellijProjectsCRUDTest extends TestCase
         $response->assertRedirect(route('login'));
     }
 
-    public function testCreate()
+    public function test_create()
     {
         // Auth
         $this->actingAs($this->profesor);
@@ -89,7 +89,7 @@ class IntellijProjectsCRUDTest extends TestCase
         $response->assertSuccessful()->assertSeeInOrder([__('New IntelliJ project'), __('Save')]);
     }
 
-    public function testNotAdminProfesorNotCreate()
+    public function test_not_admin_profesor_not_create()
     {
         // Auth
         $this->actingAs($this->not_admin_profesor);
@@ -102,7 +102,7 @@ class IntellijProjectsCRUDTest extends TestCase
         $response->assertForbidden();
     }
 
-    public function testNotAuthNotCreate()
+    public function test_not_auth_not_create()
     {
         // Auth
         // Given
@@ -113,7 +113,7 @@ class IntellijProjectsCRUDTest extends TestCase
         $response->assertRedirect(route('login'));
     }
 
-    public function testStore()
+    public function test_store()
     {
         // Auth
         $this->actingAs($this->profesor);
@@ -129,7 +129,7 @@ class IntellijProjectsCRUDTest extends TestCase
         $this->assertCount($total + 1, IntellijProject::all());
     }
 
-    public function testNotAdminProfesorNotStore()
+    public function test_not_admin_profesor_not_store()
     {
         // Auth
         $this->actingAs($this->not_admin_profesor);
@@ -144,7 +144,7 @@ class IntellijProjectsCRUDTest extends TestCase
         $response->assertForbidden();
     }
 
-    public function testNotAuthNotStore()
+    public function test_not_auth_not_store()
     {
         // Auth
         // Given
@@ -157,7 +157,7 @@ class IntellijProjectsCRUDTest extends TestCase
         $response->assertRedirect(route('login'));
     }
 
-    public function testStoreUntestedRequiredFields()
+    public function test_store_untested_required_fields()
     {
         // Auth
         $this->actingAs($this->profesor);
@@ -165,7 +165,7 @@ class IntellijProjectsCRUDTest extends TestCase
         // Given
         $total = IntellijProject::all()->count();
 
-        $empty = new IntellijProject();
+        $empty = new IntellijProject;
         foreach ($this->required as $field) {
             $empty->$field = '0';
         }
@@ -192,14 +192,14 @@ class IntellijProjectsCRUDTest extends TestCase
         $response->assertSessionHasErrors($field);
     }
 
-    public function testStoreTestingNotRequiredFields()
+    public function test_store_testing_not_required_fields()
     {
         foreach ($this->required as $field) {
             $this->storeRequires($field);
         }
     }
 
-    public function testShow()
+    public function test_show()
     {
         // Auth
         $this->actingAs($this->profesor);
@@ -214,7 +214,7 @@ class IntellijProjectsCRUDTest extends TestCase
         $response->assertSuccessful()->assertSeeInOrder([__('IntelliJ project'), $intellij_project->titulo]);
     }
 
-    public function testNotAdminProfesorNotShow()
+    public function test_not_admin_profesor_not_show()
     {
         // Auth
         $this->actingAs($this->not_admin_profesor);
@@ -229,7 +229,7 @@ class IntellijProjectsCRUDTest extends TestCase
         $response->assertForbidden();
     }
 
-    public function testNotAuthNotShow()
+    public function test_not_auth_not_show()
     {
         // Auth
         // Given
@@ -242,7 +242,7 @@ class IntellijProjectsCRUDTest extends TestCase
         $response->assertRedirect(route('login'));
     }
 
-    public function testEdit()
+    public function test_edit()
     {
         // Auth
         $this->actingAs($this->profesor);
@@ -257,7 +257,7 @@ class IntellijProjectsCRUDTest extends TestCase
         $response->assertSuccessful()->assertSeeInOrder([$intellij_project->repositorio, $intellij_project->slug, __('Save')]);
     }
 
-    public function testNotAdminProfesorNotEdit()
+    public function test_not_admin_profesor_not_edit()
     {
         // Auth
         $this->actingAs($this->not_admin_profesor);
@@ -272,7 +272,7 @@ class IntellijProjectsCRUDTest extends TestCase
         $response->assertForbidden();
     }
 
-    public function testNotAuthNotEdit()
+    public function test_not_auth_not_edit()
     {
         // Auth
         // Given
@@ -285,14 +285,14 @@ class IntellijProjectsCRUDTest extends TestCase
         $response->assertRedirect(route('login'));
     }
 
-    public function testUpdate()
+    public function test_update()
     {
         // Auth
         $this->actingAs($this->profesor);
 
         // Given
         $intellij_project = IntellijProject::factory()->create();
-        $intellij_project->repositorio = "Updated";
+        $intellij_project->repositorio = 'Updated';
 
         // When
         $this->put(route('intellij_projects.update', $intellij_project), $intellij_project->toArray());
@@ -301,14 +301,14 @@ class IntellijProjectsCRUDTest extends TestCase
         $this->assertDatabaseHas('intellij_projects', ['id' => $intellij_project->id, 'repositorio' => $intellij_project->repositorio]);
     }
 
-    public function testNotAdminProfesorNotUpdate()
+    public function test_not_admin_profesor_not_update()
     {
         // Auth
         $this->actingAs($this->not_admin_profesor);
 
         // Given
         $intellij_project = IntellijProject::factory()->create();
-        $intellij_project->repositorio = "Updated";
+        $intellij_project->repositorio = 'Updated';
 
         // When
         $response = $this->put(route('intellij_projects.update', $intellij_project), $intellij_project->toArray());
@@ -317,12 +317,12 @@ class IntellijProjectsCRUDTest extends TestCase
         $response->assertForbidden();
     }
 
-    public function testNotAuthNotUpdate()
+    public function test_not_auth_not_update()
     {
         // Auth
         // Given
         $intellij_project = IntellijProject::factory()->create();
-        $intellij_project->repositorio = "Updated";
+        $intellij_project->repositorio = 'Updated';
 
         // When
         $response = $this->put(route('intellij_projects.update', $intellij_project), $intellij_project->toArray());
@@ -331,14 +331,14 @@ class IntellijProjectsCRUDTest extends TestCase
         $response->assertRedirect(route('login'));
     }
 
-    public function testUpdateUntestedRequiredFields()
+    public function test_update_untested_required_fields()
     {
         // Auth
         $this->actingAs($this->profesor);
 
         // Given
         $intellij_project = IntellijProject::factory()->create();
-        $empty = new IntellijProject();
+        $empty = new IntellijProject;
         foreach ($this->required as $field) {
             $empty->$field = '0';
         }
@@ -366,14 +366,14 @@ class IntellijProjectsCRUDTest extends TestCase
         $response->assertSessionHasErrors($field);
     }
 
-    public function testUpdateTestingNotRequiredFields()
+    public function test_update_testing_not_required_fields()
     {
         foreach ($this->required as $field) {
             $this->updateRequires($field);
         }
     }
 
-    public function testDelete()
+    public function test_delete()
     {
         // Auth
         $this->actingAs($this->profesor);
@@ -388,7 +388,7 @@ class IntellijProjectsCRUDTest extends TestCase
         $this->assertDatabaseMissing('intellij_projects', $intellij_project->toArray());
     }
 
-    public function testNotAdminProfesorNotDelete()
+    public function test_not_admin_profesor_not_delete()
     {
         // Auth
         $this->actingAs($this->not_admin_profesor);
@@ -403,7 +403,7 @@ class IntellijProjectsCRUDTest extends TestCase
         $response->assertForbidden();
     }
 
-    public function testNotAuthNotDelete()
+    public function test_not_auth_not_delete()
     {
         // Auth
         // Given

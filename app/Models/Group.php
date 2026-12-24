@@ -6,17 +6,16 @@ use GeneaLabs\LaravelModelCaching\Traits\Cachable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
-
 /**
  * @mixin IdeHelperGroup
  */
 class Group extends Model
 {
-    use HasFactory;
     use Cachable;
+    use HasFactory;
 
     protected $fillable = [
-        'period_id', 'name', 'slug'
+        'period_id', 'name', 'slug',
     ];
 
     public function period()

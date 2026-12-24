@@ -9,8 +9,8 @@ use App\Models\Organization;
 use App\Models\Period;
 use App\Models\SafeExam;
 use App\Models\Unidad;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Illuminate\Support\Facades\Cache;
 use Override;
 use Tests\TestCase;
 
@@ -19,13 +19,13 @@ class AlumnoControllerTest extends TestCase
     use DatabaseTransactions;
 
     #[Override]
-    public function setUp(): void
+    protected function setUp(): void
     {
         parent::setUp();
         parent::crearUsuarios();
     }
 
-    public function testPortada()
+    public function test_portada()
     {
         // Auth
         $this->actingAs($this->alumno);
@@ -41,7 +41,7 @@ class AlumnoControllerTest extends TestCase
         $response->assertSuccessful();
     }
 
-    public function testPortadaFiltro()
+    public function test_portada_filtro()
     {
         // Auth
         $this->actingAs($this->alumno);
@@ -59,7 +59,7 @@ class AlumnoControllerTest extends TestCase
         $response->assertSuccessful();
     }
 
-    public function testNotAuthNotPortada()
+    public function test_not_auth_not_portada()
     {
         // Auth
         // Given
@@ -70,7 +70,7 @@ class AlumnoControllerTest extends TestCase
         $response->assertRedirect(route('login'));
     }
 
-    public function testTareasBannerSeBNoIncluyeUserId()
+    public function test_tareas_banner_se_b_no_incluye_user_id()
     {
         // Auth
         $this->actingAs($this->alumno);
@@ -108,7 +108,7 @@ class AlumnoControllerTest extends TestCase
         $this->assertSame($curso->id, $entry['curso_id']);
     }
 
-    public function testBannerDescargaConfigImpersonated()
+    public function test_banner_descarga_config_impersonated()
     {
         // Auth
         $this->actingAs($this->admin);
@@ -163,7 +163,7 @@ class AlumnoControllerTest extends TestCase
         $this->assertStringContainsString('https://plantilla.example.com/', $content);
     }
 
-    public function testTareas()
+    public function test_tareas()
     {
         // Auth
         $this->actingAs($this->alumno);
@@ -176,7 +176,7 @@ class AlumnoControllerTest extends TestCase
         $response->assertSuccessful();
     }
 
-    public function testNotAlumnoNotTareas()
+    public function test_not_alumno_not_tareas()
     {
         // Auth
         $this->actingAs($this->not_alumno_profesor);
@@ -189,7 +189,7 @@ class AlumnoControllerTest extends TestCase
         $response->assertForbidden();
     }
 
-    public function testNotAuthNotTareas()
+    public function test_not_auth_not_tareas()
     {
         // Auth
         // Given
@@ -200,7 +200,7 @@ class AlumnoControllerTest extends TestCase
         $response->assertRedirect(route('login'));
     }
 
-    public function testPortadaUnauthenticated()
+    public function test_portada_unauthenticated()
     {
         // When
         $response = $this->get(route('users.portada'));
@@ -209,7 +209,7 @@ class AlumnoControllerTest extends TestCase
         $response->assertRedirect(route('login'));
     }
 
-    public function testPortadaAsProfesor()
+    public function test_portada_as_profesor()
     {
         // Auth
         $this->actingAs($this->profesor);
@@ -225,7 +225,7 @@ class AlumnoControllerTest extends TestCase
         $response->assertSuccessful();
     }
 
-    public function testPortadaFiltroUnauthenticated()
+    public function test_portada_filtro_unauthenticated()
     {
         // When
         $response = $this->post(route('users.portada.filtro'), [
@@ -236,7 +236,7 @@ class AlumnoControllerTest extends TestCase
         $response->assertRedirect(route('login'));
     }
 
-    public function testPortadaFiltroAsProfesor()
+    public function test_portada_filtro_as_profesor()
     {
         $this->actingAs($this->profesor);
 
@@ -251,7 +251,7 @@ class AlumnoControllerTest extends TestCase
         $response->assertSuccessful();
     }
 
-    public function testTareasAsProfesor()
+    public function test_tareas_as_profesor()
     {
         $this->actingAs($this->profesor);
 
@@ -260,7 +260,7 @@ class AlumnoControllerTest extends TestCase
         $response->assertForbidden();
     }
 
-    public function testTareasAsTutor()
+    public function test_tareas_as_tutor()
     {
         $this->actingAs($this->tutor);
 
@@ -269,7 +269,7 @@ class AlumnoControllerTest extends TestCase
         $response->assertForbidden();
     }
 
-    public function testTareasConCursoActual()
+    public function test_tareas_con_curso_actual()
     {
         $this->actingAs($this->alumno);
 
@@ -281,7 +281,7 @@ class AlumnoControllerTest extends TestCase
         $response->assertSuccessful();
     }
 
-    public function testPortadaFiltroToggleOff()
+    public function test_portada_filtro_toggle_off()
     {
         $this->actingAs($this->alumno);
 

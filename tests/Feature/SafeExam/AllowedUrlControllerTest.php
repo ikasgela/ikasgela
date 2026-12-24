@@ -2,11 +2,11 @@
 
 namespace Tests\Feature\SafeExam;
 
-use Override;
 use App\Models\AllowedUrl;
 use App\Models\Curso;
 use App\Models\SafeExam;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Override;
 use Tests\TestCase;
 
 class AllowedUrlControllerTest extends TestCase
@@ -20,14 +20,14 @@ class AllowedUrlControllerTest extends TestCase
     ];
 
     #[Override]
-    public function setUp(): void
+    protected function setUp(): void
     {
         parent::setUp();
         parent::crearUsuarios();
         $this->curso = Curso::factory()->create();
     }
 
-    public function testCreate()
+    public function test_create()
     {
         // Auth
         $this->actingAs($this->admin);
@@ -44,7 +44,7 @@ class AllowedUrlControllerTest extends TestCase
         $response->assertSuccessful()->assertSeeInOrder([__('New allowed URL'), __('Save')]);
     }
 
-    public function testNotAuthNotCreate()
+    public function test_not_auth_not_create()
     {
         // Auth
         // Given
@@ -57,7 +57,7 @@ class AllowedUrlControllerTest extends TestCase
         $response->assertRedirect(route('login'));
     }
 
-    public function testStore()
+    public function test_store()
     {
         // Auth
         $this->actingAs($this->admin);
@@ -73,7 +73,7 @@ class AllowedUrlControllerTest extends TestCase
         $this->assertCount($total + 1, AllowedUrl::all());
     }
 
-    public function testNotAuthNotStore()
+    public function test_not_auth_not_store()
     {
         // Auth
         // Given
@@ -86,13 +86,13 @@ class AllowedUrlControllerTest extends TestCase
         $response->assertRedirect(route('login'));
     }
 
-    public function testStoreUntestedRequiredFields()
+    public function test_store_untested_required_fields()
     {
         // Auth
         $this->actingAs($this->admin);
 
         // Given
-        $empty = new AllowedUrl();
+        $empty = new AllowedUrl;
         foreach ($this->required as $field => $faker) {
             $empty->$field = fake()->$faker();
         }
@@ -119,14 +119,14 @@ class AllowedUrlControllerTest extends TestCase
         $response->assertSessionHasErrors($field);
     }
 
-    public function testStoreTestingNotRequiredFields()
+    public function test_store_testing_not_required_fields()
     {
         foreach ($this->required as $field => $faker) {
             $this->storeRequires($field);
         }
     }
 
-    public function testEdit()
+    public function test_edit()
     {
         // Auth
         $this->actingAs($this->admin);
@@ -141,7 +141,7 @@ class AllowedUrlControllerTest extends TestCase
         $response->assertSuccessful()->assertSeeInOrder([$allowed_url->url, __('Save')]);
     }
 
-    public function testNotAuthNotEdit()
+    public function test_not_auth_not_edit()
     {
         // Auth
         // Given
@@ -154,7 +154,7 @@ class AllowedUrlControllerTest extends TestCase
         $response->assertRedirect(route('login'));
     }
 
-    public function testUpdate()
+    public function test_update()
     {
         // Auth
         $this->actingAs($this->admin);
@@ -170,7 +170,7 @@ class AllowedUrlControllerTest extends TestCase
         $this->assertDatabaseHas('allowed_urls', ['id' => $allowed_url->id, 'url' => $allowed_url->url]);
     }
 
-    public function testNotAuthNotUpdate()
+    public function test_not_auth_not_update()
     {
         // Auth
         // Given
@@ -184,14 +184,14 @@ class AllowedUrlControllerTest extends TestCase
         $response->assertRedirect(route('login'));
     }
 
-    public function testUpdateUntestedRequiredFields()
+    public function test_update_untested_required_fields()
     {
         // Auth
         $this->actingAs($this->admin);
 
         // Given
         $allowed_url = AllowedUrl::factory()->create();
-        $empty = new AllowedUrl();
+        $empty = new AllowedUrl;
         foreach ($this->required as $field => $faker) {
             $empty->$field = fake()->$faker();
         }
@@ -219,14 +219,14 @@ class AllowedUrlControllerTest extends TestCase
         $response->assertSessionHasErrors($field);
     }
 
-    public function testUpdateTestingNotRequiredFields()
+    public function test_update_testing_not_required_fields()
     {
         foreach ($this->required as $field => $faker) {
             $this->updateRequires($field);
         }
     }
 
-    public function testDelete()
+    public function test_delete()
     {
         // Auth
         $this->actingAs($this->admin);
@@ -241,7 +241,7 @@ class AllowedUrlControllerTest extends TestCase
         $this->assertDatabaseMissing('allowed_urls', $allowed_url->toArray());
     }
 
-    public function testNotAuthNotDelete()
+    public function test_not_auth_not_delete()
     {
         // Auth
         // Given
@@ -254,7 +254,7 @@ class AllowedUrlControllerTest extends TestCase
         $response->assertRedirect(route('login'));
     }
 
-    public function testDuplicate()
+    public function test_duplicate()
     {
         // Auth
         $this->actingAs($this->admin);
@@ -271,7 +271,7 @@ class AllowedUrlControllerTest extends TestCase
         $this->assertSame($count + 1, AllowedUrl::count());
     }
 
-    public function testNotAuthNotDuplicate()
+    public function test_not_auth_not_duplicate()
     {
         // Auth
         $this->actingAs($this->alumno);

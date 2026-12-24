@@ -2,13 +2,13 @@
 
 namespace Tests\Feature\Recursos\FileUploads;
 
-use Override;
 use App\Models\Actividad;
 use App\Models\Curso;
 use App\Models\File;
 use App\Models\FileUpload;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\Storage;
+use Override;
 use Tests\TestCase;
 
 class FileUploadsExtraTest extends TestCase
@@ -16,13 +16,13 @@ class FileUploadsExtraTest extends TestCase
     use DatabaseTransactions;
 
     #[Override]
-    public function setUp(): void
+    protected function setUp(): void
     {
         parent::setUp();
         parent::crearUsuarios();
     }
 
-    public function testToggleTituloVisible()
+    public function test_toggle_titulo_visible()
     {
         // Auth
         $this->actingAs($this->profesor);
@@ -49,7 +49,7 @@ class FileUploadsExtraTest extends TestCase
         ]);
     }
 
-    public function testToggleDescripcionVisible()
+    public function test_toggle_descripcion_visible()
     {
         // Auth
         $this->actingAs($this->profesor);
@@ -76,7 +76,7 @@ class FileUploadsExtraTest extends TestCase
         ]);
     }
 
-    public function testDuplicar()
+    public function test_duplicar()
     {
         // Auth
         $this->actingAs($this->profesor);
@@ -93,7 +93,7 @@ class FileUploadsExtraTest extends TestCase
         $this->assertSame($count + 1, FileUpload::count());
     }
 
-    public function testNotAuthNotToggle()
+    public function test_not_auth_not_toggle()
     {
         // Auth
         $this->actingAs($this->not_admin_profesor);
@@ -109,7 +109,7 @@ class FileUploadsExtraTest extends TestCase
         $response->assertForbidden();
     }
 
-    public function testNotAuthNotDuplicar()
+    public function test_not_auth_not_duplicar()
     {
         // Auth
         $this->actingAs($this->not_admin_profesor);
@@ -124,7 +124,7 @@ class FileUploadsExtraTest extends TestCase
         $response->assertForbidden();
     }
 
-    public function testDuplicarConCursoDestino()
+    public function test_duplicar_con_curso_destino()
     {
         $curso_destino = Curso::factory()->create();
         $file_upload = FileUpload::factory()->create();
@@ -134,7 +134,7 @@ class FileUploadsExtraTest extends TestCase
         $this->assertEquals($curso_destino->id, $clon->curso_id);
     }
 
-    public function testDeleteWithFilesElimina()
+    public function test_delete_with_files_elimina()
     {
         Storage::fake('s3');
 

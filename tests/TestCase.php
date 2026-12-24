@@ -11,19 +11,23 @@ abstract class TestCase extends BaseTestCase
     use CreatesApplication;
 
     protected $admin;
+
     protected $not_admin;
 
     protected $alumno;
 
     protected $profesor;
+
     protected $not_profesor;
 
     protected $tutor;
 
     protected $profesor_tutor;
+
     protected $not_profesor_tutor;
 
     protected $not_alumno_profesor;
+
     protected $not_admin_profesor;
 
     public function crearUsuarios(): void

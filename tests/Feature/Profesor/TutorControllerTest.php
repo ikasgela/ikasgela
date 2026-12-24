@@ -13,13 +13,13 @@ class TutorControllerTest extends TestCase
     use DatabaseTransactions;
 
     #[Override]
-    public function setUp(): void
+    protected function setUp(): void
     {
         parent::setUp();
         parent::crearUsuarios();
     }
 
-    public function testIndex()
+    public function test_index()
     {
         // Auth
         $this->actingAs($this->tutor);
@@ -35,7 +35,7 @@ class TutorControllerTest extends TestCase
         $response->assertSuccessful()->assertSee(__('Group report'));
     }
 
-    public function testIndexConMilestoneAjusteFijo()
+    public function test_index_con_milestone_ajuste_fijo()
     {
         // Auth
         $this->actingAs($this->tutor);
@@ -57,7 +57,7 @@ class TutorControllerTest extends TestCase
         $response->assertSuccessful()->assertSee(__('Fixed'));
     }
 
-    public function testNotProfesorTutorNotIndex()
+    public function test_not_profesor_tutor_not_index()
     {
         // Auth
         $this->actingAs($this->not_profesor_tutor);
@@ -69,7 +69,7 @@ class TutorControllerTest extends TestCase
         $response->assertForbidden();
     }
 
-    public function testNotAuthNotIndex()
+    public function test_not_auth_not_index()
     {
         // When
         $response = $this->get(route('tutor.index'));
@@ -78,7 +78,7 @@ class TutorControllerTest extends TestCase
         $response->assertRedirect(route('login'));
     }
 
-    public function testTareasEnviadas()
+    public function test_tareas_enviadas()
     {
         // Auth
         $this->actingAs($this->tutor);
@@ -94,7 +94,7 @@ class TutorControllerTest extends TestCase
         $response->assertSuccessful()->assertSee(__('Activities per day'));
     }
 
-    public function testNotProfesorTutorNotTareasEnviadas()
+    public function test_not_profesor_tutor_not_tareas_enviadas()
     {
         // Auth
         $this->actingAs($this->not_profesor_tutor);
@@ -106,7 +106,7 @@ class TutorControllerTest extends TestCase
         $response->assertForbidden();
     }
 
-    public function testNotAuthNotTareasEnviadas()
+    public function test_not_auth_not_tareas_enviadas()
     {
         // When
         $response = $this->get(route('tutor.tareas_enviadas'));
@@ -115,7 +115,7 @@ class TutorControllerTest extends TestCase
         $response->assertRedirect(route('login'));
     }
 
-    public function testExport()
+    public function test_export()
     {
         // Auth
         $this->actingAs($this->tutor);
@@ -131,7 +131,7 @@ class TutorControllerTest extends TestCase
         $response->assertSuccessful();
     }
 
-    public function testNotProfesorTutorNotExport()
+    public function test_not_profesor_tutor_not_export()
     {
         // Auth
         $this->actingAs($this->not_profesor_tutor);
@@ -143,7 +143,7 @@ class TutorControllerTest extends TestCase
         $response->assertForbidden();
     }
 
-    public function testNotAuthNotExport()
+    public function test_not_auth_not_export()
     {
         // When
         $response = $this->get(route('tutor.export'));

@@ -11,13 +11,11 @@ use Override;
 
 /**
  * Class CacheUserProvider
- * @package App\Auth
  */
 class CacheUserProvider extends EloquentUserProvider
 {
     /**
      * CacheUserProvider constructor.
-     * @param HasherContract $hasher
      */
     public function __construct(HasherContract $hasher)
     {
@@ -25,13 +23,13 @@ class CacheUserProvider extends EloquentUserProvider
     }
 
     /**
-     * @param mixed $identifier
+     * @param  mixed  $identifier
      * @return Authenticatable|null
      */
     #[Override]
     public function retrieveById($identifier)
     {
-        return Cache::remember("user.$identifier", config('ikasgela.eloquent_cache_time'), fn() => parent::retrieveById($identifier));
+        return Cache::remember("user.$identifier", config('ikasgela.eloquent_cache_time'), fn () => parent::retrieveById($identifier));
     }
 
     #[Override]

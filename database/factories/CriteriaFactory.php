@@ -2,12 +2,13 @@
 
 namespace Database\Factories;
 
+use App\Models\Criteria;
 use App\Models\CriteriaGroup;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Str;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\Criteria>
+ * @extends Factory<Criteria>
  */
 class CriteriaFactory extends Factory
 {

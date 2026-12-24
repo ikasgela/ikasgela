@@ -13,13 +13,13 @@ class TinymceUploadControllerTest extends TestCase
     use DatabaseTransactions;
 
     #[Override]
-    public function setUp(): void
+    protected function setUp(): void
     {
         parent::setUp();
         parent::crearUsuarios();
     }
 
-    public function testGetS3RedirectsToTemporaryUrl()
+    public function test_get_s3_redirects_to_temporary_url()
     {
         Storage::fake('s3-urls');
 
@@ -31,7 +31,7 @@ class TinymceUploadControllerTest extends TestCase
         $response->assertRedirect();
     }
 
-    public function testGetS3InvalidPathAborts()
+    public function test_get_s3_invalid_path_aborts()
     {
         $this->actingAs($this->profesor);
 
@@ -40,7 +40,7 @@ class TinymceUploadControllerTest extends TestCase
         $response->assertNotFound();
     }
 
-    public function testGetS3NoPathAborts()
+    public function test_get_s3_no_path_aborts()
     {
         $this->actingAs($this->profesor);
 
@@ -49,7 +49,7 @@ class TinymceUploadControllerTest extends TestCase
         $response->assertNotFound();
     }
 
-    public function testGetS3NonImagesPathAborts()
+    public function test_get_s3_non_images_path_aborts()
     {
         $this->actingAs($this->profesor);
 
@@ -59,7 +59,7 @@ class TinymceUploadControllerTest extends TestCase
         $response->assertNotFound();
     }
 
-    public function testGetS3ImagesPathRedirects()
+    public function test_get_s3_images_path_redirects()
     {
         Storage::fake('s3-urls');
 
@@ -71,7 +71,7 @@ class TinymceUploadControllerTest extends TestCase
         $response->assertRedirect();
     }
 
-    public function testUploadImageStoresFileAndRegistersDatabaseRecord()
+    public function test_upload_image_stores_file_and_registers_database_record()
     {
         Storage::fake('s3');
         $this->actingAs($this->profesor);

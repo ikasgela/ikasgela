@@ -9,16 +9,15 @@ use GeneaLabs\LaravelModelCaching\Traits\Cachable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
-
 /**
  * @mixin IdeHelperYoutubeVideo
  */
 class YoutubeVideo extends Model
 {
+    use Cachable;
+    use Cloneable;
     use HasFactory;
     use PivoteRecurso;
-    use Cloneable;
-    use Cachable;
 
     protected $fillable = [
         'titulo', 'descripcion', 'codigo',
@@ -36,8 +35,9 @@ class YoutubeVideo extends Model
     {
         $embed = OEmbed::get($this->codigo);
 
-        if (!$embed)
+        if (!$embed) {
             return '';
+        }
 
         return $embed->html(['rel' => 0, 'modestbranding' => 1]);
     }
@@ -56,7 +56,7 @@ class YoutubeVideo extends Model
     {
         $clon = $this->duplicate();
         if (is_null($curso_destino)) {
-            $clon->titulo = $clon->titulo . " (" . __("Copy") . ')';
+            $clon->titulo = $clon->titulo . ' (' . __('Copy') . ')';
         } else {
             $clon->curso_id = $curso_destino->id;
         }

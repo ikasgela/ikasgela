@@ -35,9 +35,9 @@ class HomeController extends Controller
 
             if ($user->hasRole('profesor')) {
                 return redirect(route('profesor.index'));
-            } else if ($user->hasRole('admin')) {
+            } elseif ($user->hasRole('admin')) {
                 return redirect(route('admin.index'));
-            } else if ($user->hasRole('tutor')) {
+            } elseif ($user->hasRole('tutor')) {
                 return redirect(route('tutor.index'));
             } else {
                 return redirect(route('users.home'));

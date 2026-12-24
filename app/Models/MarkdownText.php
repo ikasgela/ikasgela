@@ -13,17 +13,16 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Cache;
 
-
 /**
  * @mixin IdeHelperMarkdownText
  */
 class MarkdownText extends Model
 {
+    use Cachable;
+    use ClonarRepoGitea;
+    use Cloneable;
     use HasFactory;
     use PivoteRecurso;
-    use Cloneable;
-    use ClonarRepoGitea;
-    use Cachable;
 
     protected $fillable = [
         'titulo', 'descripcion', 'repositorio', 'rama', 'archivo',
@@ -60,8 +59,7 @@ class MarkdownText extends Model
                     // Link
                     $texto = preg_replace('/(\s+\[.*\]\((?!http))/', '${1}' . $servidor
                         . $repositorio
-                        . "/src/branch/$rama/"
-                        , $texto);
+                        . "/src/branch/$rama/", $texto);
                 }
 
                 // Convertir el Markdown a HTML
@@ -71,7 +69,7 @@ class MarkdownText extends Model
                 $texto = preg_replace('/(<a href="[^"]+")>/is', '\\1 target="_blank">', $texto);
 
             } catch (Exception) {
-                $texto = "# " . __('Error') . "\n\n" . __('Repository not found.');
+                $texto = '# ' . __('Error') . "\n\n" . __('Repository not found.');
             }
 
             return $texto;
@@ -94,7 +92,7 @@ class MarkdownText extends Model
             $texto = preg_replace('/(<a href="[^"]+")>/is', '\\1 target="_blank">', $texto);
 
         } catch (Exception) {
-            $texto = "# " . __('Error') . "\n\n" . __('Repository not found.');
+            $texto = '# ' . __('Error') . "\n\n" . __('Repository not found.');
         }
 
         return $texto;
@@ -114,7 +112,7 @@ class MarkdownText extends Model
     {
         $clon = $this->duplicate();
         if (is_null($curso_destino)) {
-            $clon->titulo = $clon->titulo . " (" . __("Copy") . ')';
+            $clon->titulo = $clon->titulo . ' (' . __('Copy') . ')';
         } else {
             $clon->curso_id = $curso_destino->id;
         }

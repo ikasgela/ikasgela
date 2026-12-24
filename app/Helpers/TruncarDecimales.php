@@ -4,10 +4,9 @@ if (!function_exists('truncar_decimales')) {
 
     /**
      * Formateador con 2 decimales, truncando en vez de redondear y en el idioma del usuario o en_US si exportamos a Excel
-     * @param $valor
-     * @param int $decimales
-     * @param false $exportar
-     * @return string
+     *
+     * @param  int  $decimales
+     * @param  false  $exportar
      */
     function truncar_decimales($valor, $decimales = 0, $exportar = false): string
     {

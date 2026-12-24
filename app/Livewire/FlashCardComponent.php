@@ -37,6 +37,7 @@ class FlashCardComponent extends Component
     public $is_editing = false;
 
     public $titulo;
+
     public $descripcion;
 
     public function mount()
@@ -57,6 +58,7 @@ class FlashCardComponent extends Component
         if (!$flash_card?->flash_deck) {
             return true;
         }
+
         // Primera en la serie `(orden, id)` del mazo (ADR-005).
         return !FlashCard::where('flash_deck_id', $flash_card->flash_deck_id)
             ->where(fn ($q) => $q->where('orden', '<', $flash_card->orden)
@@ -71,6 +73,7 @@ class FlashCardComponent extends Component
         if (!$flash_card?->flash_deck) {
             return true;
         }
+
         // Última en la serie `(orden, id)` del mazo (ADR-005).
         return !FlashCard::where('flash_deck_id', $flash_card->flash_deck_id)
             ->where(fn ($q) => $q->where('orden', '>', $flash_card->orden)
@@ -174,14 +177,13 @@ class FlashCardComponent extends Component
     }
 
     #[On('hideModal')]
-    public function refresh()
-    {
-    }
+    public function refresh() {}
 
     #[Computed]
     public function is_rubric_completed()
     {
         $flash_card = FlashCard::find($this->flash_card->id);
+
         return $flash_card?->rubric?->completada;
     }
 }

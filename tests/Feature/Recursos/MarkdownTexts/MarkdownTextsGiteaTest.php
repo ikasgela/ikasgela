@@ -4,6 +4,7 @@ namespace Tests\Feature\Recursos\MarkdownTexts;
 
 use App\Models\MarkdownText;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Http;
 use Override;
 use Tests\TestCase;
@@ -15,7 +16,7 @@ class MarkdownTextsGiteaTest extends TestCase
     private MarkdownText $markdownText;
 
     #[Override]
-    public function setUp(): void
+    protected function setUp(): void
     {
         parent::setUp();
         parent::crearUsuarios();
@@ -43,7 +44,7 @@ class MarkdownTextsGiteaTest extends TestCase
     // edit() — muestra el formulario con datos del repositorio Gitea
     // ---------------------------------------------------------------------------
 
-    public function testEditShowsRepositoryDataFromGitea(): void
+    public function test_edit_shows_repository_data_from_gitea(): void
     {
         Http::fake([
             '*/api/v1/repos/root/docs-repo' => Http::response($this->fakeRepoData(), 200),
@@ -66,7 +67,7 @@ class MarkdownTextsGiteaTest extends TestCase
         });
     }
 
-    public function testEditSetsRepositorioNullWhenGiteaReturnsError(): void
+    public function test_edit_sets_repositorio_null_when_gitea_returns_error(): void
     {
         Http::fake([
             '*/api/v1/repos/root/docs-repo' => Http::response([], 500),
@@ -80,7 +81,7 @@ class MarkdownTextsGiteaTest extends TestCase
         $response->assertViewHas('repositorio', null);
     }
 
-    public function testEditSetsRepositorioNullWhenGiteaReturns404(): void
+    public function test_edit_sets_repositorio_null_when_gitea_returns404(): void
     {
         Http::fake([
             '*/api/v1/repos/root/docs-repo' => Http::response([], 404),
@@ -94,11 +95,11 @@ class MarkdownTextsGiteaTest extends TestCase
         $response->assertViewHas('repositorio', null);
     }
 
-    public function testEditSetsRepositorioNullWhenGiteaIsUnreachable(): void
+    public function test_edit_sets_repositorio_null_when_gitea_is_unreachable(): void
     {
         Http::fake([
             '*/api/v1/repos/root/docs-repo' => function () {
-                throw new \Illuminate\Http\Client\ConnectionException('Connection refused');
+                throw new ConnectionException('Connection refused');
             },
         ]);
 

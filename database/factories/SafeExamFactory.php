@@ -21,7 +21,7 @@ class SafeExamFactory extends Factory
         return [
             'token' => SafeExam::new_token(),
             'quit_password' => SafeExam::new_quit_password(),
-            'curso_id' => Curso::factory()->create()
+            'curso_id' => Curso::factory()->create(),
         ];
     }
 }

@@ -15,13 +15,13 @@ class ControllersAndModelsCoverageTest extends TestCase
 {
     use DatabaseTransactions;
 
-    public function testCursoControllerPrivateClonarRepositorioRunsCommands()
+    public function test_curso_controller_private_clonar_repositorio_runs_commands()
     {
         Process::fake([
             '*' => Process::result(output: 'ok', exitCode: 0),
         ]);
 
-        $controller = new CursoController();
+        $controller = new CursoController;
         $repo = [
             'path_with_namespace' => 'owner/repo',
             'owner' => 'owner',
@@ -34,19 +34,19 @@ class ControllersAndModelsCoverageTest extends TestCase
         $method->setAccessible(true);
         $method->invoke($controller, $path, $repo);
 
-        Process::assertRan(fn($p) => str_contains($p->command, 'git clone http://root:') && str_contains($p->command, 'owner/repo.git owner@repo'));
-        Process::assertRan(fn($p) => $p->command === 'git remote remove origin');
+        Process::assertRan(fn ($p) => str_contains($p->command, 'git clone http://root:') && str_contains($p->command, 'owner/repo.git owner@repo'));
+        Process::assertRan(fn ($p) => $p->command === 'git remote remove origin');
 
         @rmdir($path);
     }
 
-    public function testIntellijProjectControllerPrivateClonarRepositorioRunsCommands()
+    public function test_intellij_project_controller_private_clonar_repositorio_runs_commands()
     {
         Process::fake([
             '*' => Process::result(output: 'ok', exitCode: 0),
         ]);
 
-        $controller = new IntellijProjectController();
+        $controller = new IntellijProjectController;
         $repo = [
             'path_with_namespace' => 'owner/repo',
             'owner' => 'owner',
@@ -59,26 +59,26 @@ class ControllersAndModelsCoverageTest extends TestCase
         $method->setAccessible(true);
         $method->invoke($controller, $path, $repo);
 
-        Process::assertRan(fn($p) => str_contains($p->command, 'git clone http://root:') && str_contains($p->command, 'owner/repo.git owner@repo'));
-        Process::assertRan(fn($p) => $p->command === 'git remote remove origin');
+        Process::assertRan(fn ($p) => str_contains($p->command, 'git clone http://root:') && str_contains($p->command, 'owner/repo.git owner@repo'));
+        Process::assertRan(fn ($p) => $p->command === 'git remote remove origin');
 
         @rmdir($path);
     }
 
-    public function testIntellijProjectControllerZipDirectoryWithSubdirsReturnsDownloadResponse()
+    public function test_intellij_project_controller_zip_directory_with_subdirs_returns_download_response()
     {
         Storage::fake('temp');
         Storage::disk('temp')->put('/zipdir/a.txt', 'A');
         Storage::disk('temp')->put('/zipdir/nested/b.txt', 'B');
 
-        $controller = new IntellijProjectController();
+        $controller = new IntellijProjectController;
         $response = $controller->zipDirectoryWithSubdirs('bundle.zip', '/zipdir');
 
         $this->assertInstanceOf(BinaryFileResponse::class, $response);
         $this->assertFileExists(Storage::disk('temp')->path('bundle.zip'));
     }
 
-    public function testMarkdownTextRawReturnsFallbackWithoutGitea()
+    public function test_markdown_text_raw_returns_fallback_without_gitea()
     {
         config(['ikasgela.gitea_enabled' => false]);
 
@@ -93,4 +93,3 @@ class ControllersAndModelsCoverageTest extends TestCase
         $this->assertStringContainsString('Error', $result);
     }
 }
-

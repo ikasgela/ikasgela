@@ -7,7 +7,7 @@ use Tests\DuskTestCase;
 
 class T1_PaginaPrincipalTest extends DuskTestCase
 {
-    public function testPaginaPrincipal()
+    public function test_pagina_principal()
     {
         $this->browse(function (Browser $browser) {
             $browser->visit(route('portada'));

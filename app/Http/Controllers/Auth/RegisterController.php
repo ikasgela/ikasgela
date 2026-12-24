@@ -52,7 +52,6 @@ class RegisterController extends Controller
     /**
      * Get a validator for an incoming registration request.
      *
-     * @param array $data
      * @return \Illuminate\Contracts\Validation\Validator
      */
     protected function validator(array $data)
@@ -72,26 +71,26 @@ class RegisterController extends Controller
                 break;
         }
 
-        if (config('app.debug'))
+        if (config('app.debug')) {
             return Validator::make($data, [
                 'name' => 'required|string|max:255',
                 'surname' => 'string|nullable|max:255',
-                'email' => "required|string|" . email_rule() . "|$validator:$dominios|max:255|unique:users|confirmed",
+                'email' => 'required|string|' . email_rule() . "|$validator:$dominios|max:255|unique:users|confirmed",
                 'password' => 'required|string|min:8|confirmed',
             ]);
-        else
+        } else {
             return Validator::make($data, [
                 'name' => 'required|string|max:255',
                 'surname' => 'string|nullable|max:255',
-                'email' => "required|string|" . email_rule() . "|$validator:$dominios|max:255|unique:users|confirmed",
+                'email' => 'required|string|' . email_rule() . "|$validator:$dominios|max:255|unique:users|confirmed",
                 'password' => 'required|string|min:8|confirmed',
             ]);
+        }
     }
 
     /**
      * Create a new user instance after a valid registration.
      *
-     * @param array $data
      * @return User
      */
     protected function create(array $data)
@@ -99,7 +98,7 @@ class RegisterController extends Controller
         $organization = Organization::where('slug', subdominio())->first();
 
         if (!$organization->isRegistrationOpen()) {
-            abort(403, __("Sorry, you are not authorized to access this page."));
+            abort(403, __('Sorry, you are not authorized to access this page.'));
         }
 
         $organization->decrement('seats', 1);
@@ -116,7 +115,7 @@ class RegisterController extends Controller
             } catch (Exception $e) {
                 Log::error('Gitea: Error al crear el usuario.', [
                     'username' => $nombre_usuario,
-                    'exception' => $e->getMessage()
+                    'exception' => $e->getMessage(),
                 ]);
             }
         }

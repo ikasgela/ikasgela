@@ -18,19 +18,19 @@ class OrganizationsTableSeeder extends Seeder
         $name = 'ikasgela';
         Organization::factory()->create([
             'name' => $name,
-            'slug' => Str::slug($name)
+            'slug' => Str::slug($name),
         ]);
 
         $name = 'Egibide';
         Organization::factory()->create([
             'name' => $name,
-            'slug' => Str::slug($name)
+            'slug' => Str::slug($name),
         ]);
 
         $name = 'Deusto';
         Organization::factory()->create([
             'name' => $name,
-            'slug' => Str::slug($name)
+            'slug' => Str::slug($name),
         ]);
     }
 }

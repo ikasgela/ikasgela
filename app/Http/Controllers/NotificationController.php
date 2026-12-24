@@ -30,7 +30,7 @@ class NotificationController extends Controller
 
     public function test()
     {
-        Mail::to(Auth::user())->queue(new NotificationTest());
+        Mail::to(Auth::user())->queue(new NotificationTest);
 
         return redirect(route('notifications.edit'));
     }

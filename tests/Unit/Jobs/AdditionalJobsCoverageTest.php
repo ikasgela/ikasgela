@@ -19,7 +19,7 @@ class AdditionalJobsCoverageTest extends TestCase
 {
     use DatabaseTransactions;
 
-    public function testRunJPlagConstructorAndHandle()
+    public function test_run_j_plag_constructor_and_handle()
     {
         Storage::fake('temp');
         config(['ikasgela.jplag_delete_temp' => false]);
@@ -28,7 +28,8 @@ class AdditionalJobsCoverageTest extends TestCase
         $job = new RunJPlag($tarea);
         $this->assertInstanceOf(RunJPlag::class, $job);
 
-        $stub = new class($tarea) extends RunJPlag {
+        $stub = new class($tarea) extends RunJPlag
+        {
             public bool $called = false;
 
             public function run_jplag(Tarea $tarea, string $ruta, string $directorio): void
@@ -41,7 +42,7 @@ class AdditionalJobsCoverageTest extends TestCase
         $this->assertTrue($stub->called);
     }
 
-    public function testForkGiteaRepoUniqueId()
+    public function test_fork_gitea_repo_unique_id()
     {
         $actividad = Actividad::factory()->create();
         $project = IntellijProject::factory()->create(['curso_id' => $actividad->unidad->curso_id]);
@@ -52,7 +53,7 @@ class AdditionalJobsCoverageTest extends TestCase
         $this->assertSame("{$user->id}-{$actividad->id}-{$project->id}", $job->uniqueId());
     }
 
-    public function testBorrarUsuarioHandleWithGiteaDisabled()
+    public function test_borrar_usuario_handle_with_gitea_disabled()
     {
         config(['ikasgela.gitea_enabled' => false]);
         $user = User::factory()->create();
@@ -63,7 +64,7 @@ class AdditionalJobsCoverageTest extends TestCase
         $this->assertDatabaseMissing('users', ['id' => $user->id]);
     }
 
-    public function testImportCursoPrivateHelpersViaReflection()
+    public function test_import_curso_private_helpers_via_reflection()
     {
         $job = new ImportCurso('1', 'unused', 'unused');
         $table = 'tmp_import_test';

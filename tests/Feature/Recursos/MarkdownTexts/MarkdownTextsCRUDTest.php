@@ -2,9 +2,9 @@
 
 namespace Tests\Feature\Recursos\MarkdownTexts;
 
-use Override;
 use App\Models\MarkdownText;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Override;
 use Tests\TestCase;
 
 class MarkdownTextsCRUDTest extends TestCase
@@ -12,17 +12,17 @@ class MarkdownTextsCRUDTest extends TestCase
     use DatabaseTransactions;
 
     private $required = [
-        'titulo', 'repositorio', 'archivo'
+        'titulo', 'repositorio', 'archivo',
     ];
 
     #[Override]
-    public function setUp(): void
+    protected function setUp(): void
     {
         parent::setUp();
         parent::crearUsuarios();
     }
 
-    public function testIndex()
+    public function test_index()
     {
         // Auth
         $this->actingAs($this->profesor);
@@ -37,7 +37,7 @@ class MarkdownTextsCRUDTest extends TestCase
         $response->assertSuccessful()->assertSee($markdown_text->titulo);
     }
 
-    public function testIndexAdminFiltro()
+    public function test_index_admin_filtro()
     {
         // Auth
         $this->actingAs($this->admin);
@@ -52,7 +52,7 @@ class MarkdownTextsCRUDTest extends TestCase
         $response->assertSuccessful()->assertSee($markdown_text->titulo);
     }
 
-    public function testNotAdminProfesorNotIndex()
+    public function test_not_admin_profesor_not_index()
     {
         // Auth
         $this->actingAs($this->not_admin_profesor);
@@ -65,7 +65,7 @@ class MarkdownTextsCRUDTest extends TestCase
         $response->assertForbidden();
     }
 
-    public function testNotAuthNotIndex()
+    public function test_not_auth_not_index()
     {
         // Auth
         // Given
@@ -76,7 +76,7 @@ class MarkdownTextsCRUDTest extends TestCase
         $response->assertRedirect(route('login'));
     }
 
-    public function testCreate()
+    public function test_create()
     {
         // Auth
         $this->actingAs($this->profesor);
@@ -89,7 +89,7 @@ class MarkdownTextsCRUDTest extends TestCase
         $response->assertSuccessful()->assertSeeInOrder([__('New markdown text'), __('Save')]);
     }
 
-    public function testNotAdminProfesorNotCreate()
+    public function test_not_admin_profesor_not_create()
     {
         // Auth
         $this->actingAs($this->not_admin_profesor);
@@ -102,7 +102,7 @@ class MarkdownTextsCRUDTest extends TestCase
         $response->assertForbidden();
     }
 
-    public function testNotAuthNotCreate()
+    public function test_not_auth_not_create()
     {
         // Auth
         // Given
@@ -113,7 +113,7 @@ class MarkdownTextsCRUDTest extends TestCase
         $response->assertRedirect(route('login'));
     }
 
-    public function testStore()
+    public function test_store()
     {
         // Auth
         $this->actingAs($this->profesor);
@@ -129,7 +129,7 @@ class MarkdownTextsCRUDTest extends TestCase
         $this->assertEquals($total + 1, MarkdownText::all()->count());
     }
 
-    public function testNotAdminProfesorNotStore()
+    public function test_not_admin_profesor_not_store()
     {
         // Auth
         $this->actingAs($this->not_admin_profesor);
@@ -144,7 +144,7 @@ class MarkdownTextsCRUDTest extends TestCase
         $response->assertForbidden();
     }
 
-    public function testNotAuthNotStore()
+    public function test_not_auth_not_store()
     {
         // Auth
         // Given
@@ -157,7 +157,7 @@ class MarkdownTextsCRUDTest extends TestCase
         $response->assertRedirect(route('login'));
     }
 
-    public function testStoreUntestedRequiredFields()
+    public function test_store_untested_required_fields()
     {
         // Auth
         $this->actingAs($this->profesor);
@@ -165,7 +165,7 @@ class MarkdownTextsCRUDTest extends TestCase
         // Given
         $total = MarkdownText::all()->count();
 
-        $empty = new MarkdownText();
+        $empty = new MarkdownText;
         foreach ($this->required as $field) {
             $empty->$field = '0';
         }
@@ -192,14 +192,14 @@ class MarkdownTextsCRUDTest extends TestCase
         $response->assertSessionHasErrors($field);
     }
 
-    public function testStoreTestingNotRequiredFields()
+    public function test_store_testing_not_required_fields()
     {
         foreach ($this->required as $field) {
             $this->storeRequires($field);
         }
     }
 
-    public function testShow()
+    public function test_show()
     {
         // Auth
         $this->actingAs($this->profesor);
@@ -214,7 +214,7 @@ class MarkdownTextsCRUDTest extends TestCase
         $response->assertSuccessful()->assertSeeInOrder([__('Markdown text'), $markdown_text->titulo]);
     }
 
-    public function testNotAdminProfesorNotShow()
+    public function test_not_admin_profesor_not_show()
     {
         // Auth
         $this->actingAs($this->not_admin_profesor);
@@ -229,7 +229,7 @@ class MarkdownTextsCRUDTest extends TestCase
         $response->assertForbidden();
     }
 
-    public function testNotAuthNotShow()
+    public function test_not_auth_not_show()
     {
         // Given
         $markdown_text = MarkdownText::factory()->create();
@@ -241,7 +241,7 @@ class MarkdownTextsCRUDTest extends TestCase
         $response->assertRedirect(route('login'));
     }
 
-    public function testEdit()
+    public function test_edit()
     {
         // Auth
         $this->actingAs($this->profesor);
@@ -256,7 +256,7 @@ class MarkdownTextsCRUDTest extends TestCase
         $response->assertSuccessful()->assertSeeInOrder([$markdown_text->titulo, __('Save')]);
     }
 
-    public function testNotAdminProfesorNotEdit()
+    public function test_not_admin_profesor_not_edit()
     {
         // Auth
         $this->actingAs($this->not_admin_profesor);
@@ -271,7 +271,7 @@ class MarkdownTextsCRUDTest extends TestCase
         $response->assertForbidden();
     }
 
-    public function testNotAuthNotEdit()
+    public function test_not_auth_not_edit()
     {
         // Auth
         // Given
@@ -284,14 +284,14 @@ class MarkdownTextsCRUDTest extends TestCase
         $response->assertRedirect(route('login'));
     }
 
-    public function testUpdate()
+    public function test_update()
     {
         // Auth
         $this->actingAs($this->profesor);
 
         // Given
         $markdown_text = MarkdownText::factory()->create();
-        $markdown_text->titulo = "Updated";
+        $markdown_text->titulo = 'Updated';
 
         // When
         $this->put(route('markdown_texts.update', $markdown_text), $markdown_text->toArray());
@@ -300,14 +300,14 @@ class MarkdownTextsCRUDTest extends TestCase
         $this->assertDatabaseHas('markdown_texts', ['id' => $markdown_text->id, 'titulo' => $markdown_text->titulo]);
     }
 
-    public function testNotAdminProfesorNotUpdate()
+    public function test_not_admin_profesor_not_update()
     {
         // Auth
         $this->actingAs($this->not_admin_profesor);
 
         // Given
         $markdown_text = MarkdownText::factory()->create();
-        $markdown_text->titulo = "Updated";
+        $markdown_text->titulo = 'Updated';
 
         // When
         $response = $this->put(route('markdown_texts.update', $markdown_text), $markdown_text->toArray());
@@ -316,12 +316,12 @@ class MarkdownTextsCRUDTest extends TestCase
         $response->assertForbidden();
     }
 
-    public function testNotAuthNotUpdate()
+    public function test_not_auth_not_update()
     {
         // Auth
         // Given
         $markdown_text = MarkdownText::factory()->create();
-        $markdown_text->titulo = "Updated";
+        $markdown_text->titulo = 'Updated';
 
         // When
         $response = $this->put(route('markdown_texts.update', $markdown_text), $markdown_text->toArray());
@@ -330,14 +330,14 @@ class MarkdownTextsCRUDTest extends TestCase
         $response->assertRedirect(route('login'));
     }
 
-    public function testUpdateUntestedRequiredFields()
+    public function test_update_untested_required_fields()
     {
         // Auth
         $this->actingAs($this->profesor);
 
         // Given
         $markdown_text = MarkdownText::factory()->create();
-        $empty = new MarkdownText();
+        $empty = new MarkdownText;
         foreach ($this->required as $field) {
             $empty->$field = '0';
         }
@@ -365,14 +365,14 @@ class MarkdownTextsCRUDTest extends TestCase
         $response->assertSessionHasErrors($field);
     }
 
-    public function testUpdateTestingNotRequiredFields()
+    public function test_update_testing_not_required_fields()
     {
         foreach ($this->required as $field) {
             $this->updateRequires($field);
         }
     }
 
-    public function testDelete()
+    public function test_delete()
     {
         // Auth
         $this->actingAs($this->profesor);
@@ -387,7 +387,7 @@ class MarkdownTextsCRUDTest extends TestCase
         $this->assertDatabaseMissing('markdown_texts', $markdown_text->toArray());
     }
 
-    public function testNotAdminProfesorNotDelete()
+    public function test_not_admin_profesor_not_delete()
     {
         // Auth
         $this->actingAs($this->not_admin_profesor);
@@ -402,7 +402,7 @@ class MarkdownTextsCRUDTest extends TestCase
         $response->assertForbidden();
     }
 
-    public function testNotAuthNotDelete()
+    public function test_not_auth_not_delete()
     {
         // Auth
         // Given

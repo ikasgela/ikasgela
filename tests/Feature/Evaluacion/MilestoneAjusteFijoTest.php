@@ -23,11 +23,13 @@ class MilestoneAjusteFijoTest extends TestCase
     use DatabaseTransactions;
 
     private Curso $curso;
+
     private Milestone $milestone;
+
     private Unidad $unidad;
 
     #[Override]
-    public function setUp(): void
+    protected function setUp(): void
     {
         parent::setUp();
         parent::crearUsuarios();
@@ -81,7 +83,7 @@ class MilestoneAjusteFijoTest extends TestCase
 
     // E9 — Ajuste fijo: solo cuentan las 'base' y se divide entre el valor fijo
 
-    public function testFijoCuentaSoloLasEtiquetasDelMilestoneYDivideEntreElFijo()
+    public function test_fijo_cuenta_solo_las_etiquetas_del_milestone_y_divide_entre_el_fijo()
     {
         // Given: 2 base (60/100) + 1 extra (0/100) hasta la fecha del milestone
         $this->crearActividadCompletada('base', 60);
@@ -103,7 +105,7 @@ class MilestoneAjusteFijoTest extends TestCase
 
     // E9 — E9 con varias etiquetas: cualquiera de ellas cuenta
 
-    public function testFijoConVariasEtiquetasCuentaCualquieraDeEllas()
+    public function test_fijo_con_varias_etiquetas_cuenta_cualquiera_de_ellas()
     {
         // Given: 2 base (60/100) + 1 extra (0/100)
         $this->crearActividadCompletada('base', 60);
@@ -126,7 +128,7 @@ class MilestoneAjusteFijoTest extends TestCase
 
     // E9 — Fijo con 0/null actividades: no computable (-1)
 
-    public function testFijoSinNumeroFijoNoComputable()
+    public function test_fijo_sin_numero_fijo_no_computable()
     {
         $this->crearActividadCompletada('base', 60);
 
@@ -142,7 +144,7 @@ class MilestoneAjusteFijoTest extends TestCase
 
     // Regresión: ajuste propio (default) — el denominador sigue siendo el de las plantillas base
 
-    public function testAjustePropioSinMilestone()
+    public function test_ajuste_propio_sin_milestone()
     {
         // Given: 2 plantillas base; 1 completada (60/100) y 1 solo enviada
         $this->crearActividadCompletada('base', 60, true);
@@ -158,7 +160,7 @@ class MilestoneAjusteFijoTest extends TestCase
 
     // Regresión: con milestone de ajuste null (hereda el curso, también null) → ajuste propio
 
-    public function testMilestoneSinAjusteMantieneElAjustePropio()
+    public function test_milestone_sin_ajuste_mantiene_el_ajuste_propio()
     {
         $this->crearActividadCompletada('base', 60, true);
         $this->crearActividadCompletada('base', 100, true, 30);
@@ -172,7 +174,7 @@ class MilestoneAjusteFijoTest extends TestCase
 
     // Media del grupo con milestone de etiquetas propias: la referencia usa las mismas etiquetas
 
-    public function testMediaConMilestoneEtiquetasPropiasUsaLasMismasEtiquetas()
+    public function test_media_con_milestone_etiquetas_propias_usa_las_mismas_etiquetas()
     {
         // Given: 2 base (60/100) + 1 extra (0/100)
         $this->crearActividadCompletada('base', 60);

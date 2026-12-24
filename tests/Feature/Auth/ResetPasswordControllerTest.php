@@ -14,7 +14,7 @@ class ResetPasswordControllerTest extends TestCase
 {
     use DatabaseTransactions;
 
-    public function testResetPassword()
+    public function test_reset_password()
     {
         config(['ikasgela.gitea_enabled' => false]);
 
@@ -48,7 +48,7 @@ class ResetPasswordControllerTest extends TestCase
         $this->assertTrue(Hash::check('newpassword123', $user->password));
     }
 
-    public function testResetPasswordConstructorMiddleware()
+    public function test_reset_password_constructor_middleware()
     {
         // Verify guest middleware is applied by checking that authenticated users are redirected
         $user = User::factory()->create();

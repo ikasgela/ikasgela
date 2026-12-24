@@ -41,7 +41,7 @@ abstract class DuskTestCase extends BaseTestCase
         $options = (new ChromeOptions)->addArguments(collect([
             $this->shouldStartMaximized() ? '--start-maximized' : '--window-size=1920,1920',
             '--disable-search-engine-choice-screen',
-        ])->unless($this->hasHeadlessDisabled(), fn(Collection $items) => $items->merge([
+        ])->unless($this->hasHeadlessDisabled(), fn (Collection $items) => $items->merge([
             '--disable-gpu',
             '--headless=new',
         ]))->all());
@@ -49,8 +49,8 @@ abstract class DuskTestCase extends BaseTestCase
         if (config('test.use_selenium')) {
             return RemoteWebDriver::create(
                 'http://selenium:4444/wd/hub', DesiredCapabilities::chrome()->setCapability(
-                ChromeOptions::CAPABILITY, $options
-            )->setCapability('acceptInsecureCerts', true));
+                    ChromeOptions::CAPABILITY, $options
+                )->setCapability('acceptInsecureCerts', true));
         }
 
         return RemoteWebDriver::create(

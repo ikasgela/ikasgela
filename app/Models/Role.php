@@ -7,18 +7,17 @@ use GeneaLabs\LaravelModelCaching\Traits\CachedPivotOperations;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
-
 /**
  * @mixin IdeHelperRole
  */
 class Role extends Model
 {
-    use HasFactory;
     use Cachable;
     use CachedPivotOperations;
+    use HasFactory;
 
     protected $fillable = [
-        'name', 'description'
+        'name', 'description',
     ];
 
     public function users()

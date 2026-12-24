@@ -28,8 +28,8 @@ use Maatwebsite\Excel\Facades\Excel;
 
 class ActividadController extends Controller
 {
-    use PaginarUltima;
     use InformeActividadesCurso;
+    use PaginarUltima;
 
     public function __construct()
     {
@@ -47,14 +47,14 @@ class ActividadController extends Controller
 
         if (request('curso_id') >= -1) {
             session(['filtrar_curso_actual' => request('curso_id')]);
-        } else if (empty(session('filtrar_curso_actual'))) {
+        } elseif (empty(session('filtrar_curso_actual'))) {
             session(['filtrar_curso_actual' => Auth::user()->curso_actual()?->id]);
         }
 
         if (session('filtrar_curso_actual') == -1) {
             $results = Actividad::query();
         } else {
-            $results = Actividad::whereHas('unidad', fn($query) => $query->where('curso_id', session('filtrar_curso_actual')));
+            $results = Actividad::whereHas('unidad', fn ($query) => $query->where('curso_id', session('filtrar_curso_actual')));
         }
 
         $actividades = $this->paginate_ultima($results, config('ikasgela.pagination_medium'));
@@ -241,7 +241,7 @@ class ActividadController extends Controller
 
             'siguiente_id' => $request->input('siguiente_id'),
 
-            'slug' => strlen((string)$request->input('slug')) > 0
+            'slug' => strlen((string) $request->input('slug')) > 0
                 ? Str::slug($request->input('slug'))
                 : Str::slug($request->input('nombre')),
 
@@ -309,13 +309,15 @@ class ActividadController extends Controller
                     ->where('user_id', $usuario_actual->id)
                     ->whereNull('deleted_at')
                     ->exists();
-                if (!$esDelEquipo) abort(403);
+                if (!$esDelEquipo) {
+                    abort(403);
+                }
             } else {
                 abort(403);
             }
         }
 
-        $nuevoestado = (int)$request->input('nuevoestado');
+        $nuevoestado = (int) $request->input('nuevoestado');
 
         $estado_anterior = $tarea->estado;
 
@@ -327,12 +329,12 @@ class ActividadController extends Controller
         // ejecutar el docente/administrador: el alumno únicamente puede usar el
         // avance automático (42, 64) de una actividad con auto_avance.
         $asignaPuntuacion = in_array($nuevoestado, [40, 41, 42, 64]);
-        $avanceAutomatico = in_array($nuevoestado, [42, 64]) && (bool)$actividad->auto_avance;
+        $avanceAutomatico = in_array($nuevoestado, [42, 64]) && (bool) $actividad->auto_avance;
         if ($asignaPuntuacion && !$override_allowed && !$avanceAutomatico) {
             abort(403);
         }
 
-        $registro = new Registro();
+        $registro = new Registro;
         $registro->user_id = $usuario->id;
         $registro->tarea_id = $tarea->id;
         $registro->timestamp = now();
@@ -400,7 +402,7 @@ class ActividadController extends Controller
                 $actividad->save();
                 break;
 
-            // Reiniciada (botón de reset, para cuando se confunden y envian sin querer)
+                // Reiniciada (botón de reset, para cuando se confunden y envian sin querer)
             case 31:
                 if (!in_array($estado_anterior, [30]) && !$override_allowed) {
                     abort(400, __('Invalid task state.'));
@@ -414,7 +416,7 @@ class ActividadController extends Controller
                 $actividad->save();
                 break;
 
-            // Reabierta (consume un intento y resta puntuación si no es una tarea de examen)
+                // Reabierta (consume un intento y resta puntuación si no es una tarea de examen)
             case 32:
                 if (!in_array($estado_anterior, [30]) && !$override_allowed) {
                     abort(400, __('Invalid task state.'));
@@ -425,10 +427,11 @@ class ActividadController extends Controller
                 $this->bloquearRepositorios($tarea, false);
 
                 if (!$actividad->hasEtiqueta('examen')) {
-                    if (is_null($tarea->puntuacion))
+                    if (is_null($tarea->puntuacion)) {
                         $tarea->puntuacion = $tarea->actividad->puntuacion - 5;
-                    else
+                    } else {
                         $tarea->decrement('puntuacion', 5);
+                    }
                 }
 
                 $tarea->feedback .= '<p>=== ' . __('Reopened activity') . ' (v' . ($tarea->intentos + 1) . ')' . ' ===</p>';
@@ -443,8 +446,8 @@ class ActividadController extends Controller
                 $actividad->save();
                 break;
 
-            // Revisada: ERROR
-            /** @noinspection PhpMissingBreakStatementInspection */
+                // Revisada: ERROR
+                /** @noinspection PhpMissingBreakStatementInspection */
             case 41:
                 if (!in_array($estado_anterior, [30, 31]) && !$override_allowed) {
                     abort(400, __('Invalid task state.'));
@@ -462,7 +465,7 @@ class ActividadController extends Controller
                 $actividad->fecha_finalizacion = null;
                 $actividad->save();
 
-            // Revisada: OK
+                // Revisada: OK
             case 40:
                 if (!in_array($estado_anterior, [30, 31]) && !$override_allowed) {
                     abort(400, __('Invalid task state.'));
@@ -476,9 +479,9 @@ class ActividadController extends Controller
                 $tarea->feedback = $request->input('feedback');
                 if (config('app.debug') && empty($tarea->feedback)) {
                     if ($nuevoestado == 40) {
-                        $tarea->feedback = "Revisada: OK";
+                        $tarea->feedback = 'Revisada: OK';
                     } else {
-                        $tarea->feedback = "Revisada: ERROR";
+                        $tarea->feedback = 'Revisada: ERROR';
                     }
                 }
                 $tarea->increment('intentos');
@@ -500,7 +503,7 @@ class ActividadController extends Controller
                 }
                 break;
 
-            // Avance automático
+                // Avance automático
             case 42:
                 if (!in_array($estado_anterior, [30, 31]) && !$override_allowed) {
                     abort(400, __('Invalid task state.'));
@@ -532,7 +535,7 @@ class ActividadController extends Controller
                 $this->archivarTarea($tarea, $actividad, $usuario);
                 break;
 
-            // Ampliar plazo
+                // Ampliar plazo
             case 63:
                 // Solo los profesores/administradores pueden ampliar plazos,
                 // salvo si la actividad ha caducado
@@ -541,8 +544,8 @@ class ActividadController extends Controller
                 }
 
                 $dias = $request->input('ampliacion_plazo', 7);
-                $maxDias = $override_allowed ? 365 : max(30, (int)($actividad->unidad->curso->plazo_actividad ?? 7));
-                if (!is_numeric($dias) || (int)$dias < 1 || (int)$dias > $maxDias) {
+                $maxDias = $override_allowed ? 365 : max(30, (int) ($actividad->unidad->curso->plazo_actividad ?? 7));
+                if (!is_numeric($dias) || (int) $dias < 1 || (int) $dias > $maxDias) {
                     abort(400, __('Invalid task state.'));
                 }
                 if ($dias > 0) {
@@ -556,7 +559,7 @@ class ActividadController extends Controller
                 }
                 break;
 
-            // Avance automático y archivada
+                // Avance automático y archivada
             case 64:
                 if (!in_array($estado_anterior, [20, 21]) && !$override_allowed) {
                     abort(400, __('Invalid task state.'));
@@ -585,6 +588,7 @@ class ActividadController extends Controller
 
                 $actividad->final = !$actividad->final;
                 $actividad->save();
+
                 return back();
                 break;
             case 71:
@@ -638,7 +642,7 @@ class ActividadController extends Controller
 
         if ($usuario_actual->hasRole('alumno')) {
             return redirect(route('users.home'));
-        } else if ($usuario_actual->hasRole('profesor')) {
+        } elseif ($usuario_actual->hasRole('profesor')) {
             $filtro_alumnos = session('profesor_filtro_alumnos');
 
             // La cadena de revisión trabaja por niveles: primero los exámenes
@@ -704,7 +708,7 @@ class ActividadController extends Controller
     {
         return redirect(route('profesor.revisar', [
             'user' => $alumno->id,
-            'tarea' => $actividad->tarea->id
+            'tarea' => $actividad->tarea->id,
         ]));
     }
 
@@ -737,7 +741,7 @@ class ActividadController extends Controller
         $clon->fecha_revision = null;
 
         if (is_null($unidad_id)) {
-            $clon->nombre = $clon->nombre . " (" . __("Copy") . ')';
+            $clon->nombre = $clon->nombre . ' (' . __('Copy') . ')';
             $clon->slug = Str::slug($clon->nombre);
         }
 
@@ -834,8 +838,8 @@ class ActividadController extends Controller
                 }
                 break;
             default:
-                $accion = explode('_', (string)request('action'))[0];
-                $id_destino = explode('_', (string)request('action'))[1];
+                $accion = explode('_', (string) request('action'))[0];
+                $id_destino = explode('_', (string) request('action'))[1];
                 if ($accion == 'mm' && is_numeric($id_destino)) {
                     $destino = Actividad::findOrFail($id_destino);
 
@@ -894,7 +898,7 @@ class ActividadController extends Controller
                 } else {
                     $clon = $this->clonarActividad($actividad->siguiente);
                 }
-            } else if (!is_null($siguiente_id)) {
+            } elseif (!is_null($siguiente_id)) {
                 $siguiente = Actividad::find($siguiente_id);
                 $clon = $this->clonarActividad($siguiente);
             }
@@ -922,7 +926,7 @@ class ActividadController extends Controller
 
                     // Notificar
                     if (!$actividad->unidad->curso->silence_notifications && setting_usuario('notificacion_actividad_asignada', $usuario)) {
-                        $asignada = "- " . $clon->unidad->nombre . " - " . $clon->nombre . ".\n";
+                        $asignada = '- ' . $clon->unidad->nombre . ' - ' . $clon->nombre . ".\n";
                         Mail::to($usuario)->queue(new ActividadAsignada($usuario->name, $asignada));
                     }
                 } else {
@@ -1000,10 +1004,10 @@ class ActividadController extends Controller
             return;
         }
 
-        $maximo = is_null($actividad->puntuacion) ? null : (float)$actividad->puntuacion;
+        $maximo = is_null($actividad->puntuacion) ? null : (float) $actividad->puntuacion;
 
-        if (!is_numeric($puntuacion) || (float)$puntuacion < 0
-            || (!is_null($maximo) && (float)$puntuacion > $maximo)) {
+        if (!is_numeric($puntuacion) || (float) $puntuacion < 0
+            || (!is_null($maximo) && (float) $puntuacion > $maximo)) {
             abort(400, __('Invalid score.'));
         }
     }
@@ -1075,6 +1079,7 @@ class ActividadController extends Controller
         $clon = $siguiente->duplicate();
         $clon->duplicar_recursos_consumibles();
         $clon->plantilla_id = $siguiente->id;
+
         return $clon;
     }
 
