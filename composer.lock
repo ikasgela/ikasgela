@@ -131,16 +131,16 @@
         },
         {
             "name": "aws/aws-sdk-php",
-            "version": "3.415.5",
+            "version": "3.415.6",
             "source": {
                 "type": "git",
                 "url": "https://github.com/aws/aws-sdk-php.git",
-                "reference": "4d2cc875d78f881835ee494b771e589105fce0a9"
+                "reference": "ab74d191e79ed3cd940025e3d79f16786dfd03be"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/aws/aws-sdk-php/zipball/4d2cc875d78f881835ee494b771e589105fce0a9",
-                "reference": "4d2cc875d78f881835ee494b771e589105fce0a9",
+                "url": "https://api.github.com/repos/aws/aws-sdk-php/zipball/ab74d191e79ed3cd940025e3d79f16786dfd03be",
+                "reference": "ab74d191e79ed3cd940025e3d79f16786dfd03be",
                 "shasum": ""
             },
             "require": {
@@ -222,10 +222,10 @@
             "support": {
                 "forum": "https://github.com/aws/aws-sdk-php/discussions",
                 "issues": "https://github.com/aws/aws-sdk-php/issues",
-                "source": "https://github.com/aws/aws-sdk-php/tree/3.415.5"
+                "source": "https://github.com/aws/aws-sdk-php/tree/3.415.6"
             },
-            "time": "2026-12-22T19:03:20+00:00",
-            "published-time": "2026-12-22T19:11:08+00:00"
+            "time": "2026-12-23T19:03:15+00:00",
+            "published-time": "2026-12-23T19:10:53+00:00"
         },
         {
             "name": "barryvdh/laravel-dompdf",
@@ -2327,16 +2327,16 @@
         },
         {
             "name": "ikasgela/laravel-gitea",
-            "version": "1.0.17",
+            "version": "1.0.18",
             "source": {
                 "type": "git",
                 "url": "https://github.com/ikasgela/laravel-gitea.git",
-                "reference": "0a7d9ef11b5c220665a2e2fcd5abf9cf565c5a2f"
+                "reference": "c91ea4bc34c751384ba9ca19471e3848661d2fc1"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/ikasgela/laravel-gitea/zipball/0a7d9ef11b5c220665a2e2fcd5abf9cf565c5a2f",
-                "reference": "0a7d9ef11b5c220665a2e2fcd5abf9cf565c5a2f",
+                "url": "https://api.github.com/repos/ikasgela/laravel-gitea/zipball/c91ea4bc34c751384ba9ca19471e3848661d2fc1",
+                "reference": "c91ea4bc34c751384ba9ca19471e3848661d2fc1",
                 "shasum": ""
             },
             "require": {
@@ -2344,6 +2344,9 @@
                 "illuminate/support": "^9.0|^10.0|^11.0|^12.0|^13.0",
                 "php": "^8.4",
                 "spatie/laravel-package-tools": "^1.4.3"
+            },
+            "require-dev": {
+                "laravel/pint": "^1.33"
             },
             "type": "library",
             "extra": {
@@ -2378,10 +2381,10 @@
             ],
             "support": {
                 "issues": "https://github.com/ikasgela/laravel-gitea/issues",
-                "source": "https://github.com/ikasgela/laravel-gitea/tree/1.0.17"
+                "source": "https://github.com/ikasgela/laravel-gitea/tree/1.0.18"
             },
-            "time": "2026-06-08T09:19:42+00:00",
-            "published-time": "2026-06-09T18:12:33+00:00"
+            "time": "2026-12-24T16:24:48+00:00",
+            "published-time": "2026-12-24T16:26:08+00:00"
         },
         {
             "name": "intervention/gif",
@@ -4006,16 +4009,16 @@
         },
         {
             "name": "league/commonmark",
-            "version": "2.11.1",
+            "version": "2.11.3",
             "source": {
                 "type": "git",
                 "url": "https://github.com/thephpleague/commonmark.git",
-                "reference": "8e4f42619bc20a38add5d6b901420d5fea19b98d"
+                "reference": "8d54a11cf9b4eb10e4a528937bc55a184a17ae2f"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/thephpleague/commonmark/zipball/8e4f42619bc20a38add5d6b901420d5fea19b98d",
-                "reference": "8e4f42619bc20a38add5d6b901420d5fea19b98d",
+                "url": "https://api.github.com/repos/thephpleague/commonmark/zipball/8d54a11cf9b4eb10e4a528937bc55a184a17ae2f",
+                "reference": "8d54a11cf9b4eb10e4a528937bc55a184a17ae2f",
                 "shasum": ""
             },
             "require": {
@@ -4105,8 +4108,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-12-22T01:44:06+00:00",
-            "published-time": "2026-12-22T01:50:10+00:00"
+            "time": "2026-12-24T13:22:45+00:00",
+            "published-time": "2026-12-24T13:23:12+00:00"
         },
         {
             "name": "league/config",
@@ -7713,16 +7716,16 @@
         },
         {
             "name": "spatie/laravel-activitylog",
-            "version": "5.1.8",
+            "version": "5.1.9",
             "source": {
                 "type": "git",
                 "url": "https://github.com/spatie/laravel-activitylog.git",
-                "reference": "03e6168036b4c39f501a3e26b94f94438f9087fc"
+                "reference": "aaf36af97dfc804a0c9f4a85969cee96faf28010"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/spatie/laravel-activitylog/zipball/03e6168036b4c39f501a3e26b94f94438f9087fc",
-                "reference": "03e6168036b4c39f501a3e26b94f94438f9087fc",
+                "url": "https://api.github.com/repos/spatie/laravel-activitylog/zipball/aaf36af97dfc804a0c9f4a85969cee96faf28010",
+                "reference": "aaf36af97dfc804a0c9f4a85969cee96faf28010",
                 "shasum": ""
             },
             "require": {
@@ -7790,7 +7793,7 @@
             ],
             "support": {
                 "issues": "https://github.com/spatie/laravel-activitylog/issues",
-                "source": "https://github.com/spatie/laravel-activitylog/tree/5.1.8"
+                "source": "https://github.com/spatie/laravel-activitylog/tree/5.1.9"
             },
             "funding": [
                 {
@@ -7802,8 +7805,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-12-16T11:04:33+00:00",
-            "published-time": "2026-12-16T11:07:04+00:00"
+            "time": "2026-12-24T12:35:49+00:00",
+            "published-time": "2026-12-24T12:42:48+00:00"
         },
         {
             "name": "spatie/laravel-html",
@@ -8057,16 +8060,16 @@
         },
         {
             "name": "stechstudio/laravel-zipstream",
-            "version": "5.15.1",
+            "version": "5.16.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/stechstudio/laravel-zipstream.git",
-                "reference": "789061c6507ed40383b226b1f3fe26236004d062"
+                "reference": "46ba9ee68d9b9673064486d1eb3ab86005856b84"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/stechstudio/laravel-zipstream/zipball/789061c6507ed40383b226b1f3fe26236004d062",
-                "reference": "789061c6507ed40383b226b1f3fe26236004d062",
+                "url": "https://api.github.com/repos/stechstudio/laravel-zipstream/zipball/46ba9ee68d9b9673064486d1eb3ab86005856b84",
+                "reference": "46ba9ee68d9b9673064486d1eb3ab86005856b84",
                 "shasum": ""
             },
             "require": {
@@ -8118,10 +8121,10 @@
             ],
             "support": {
                 "issues": "https://github.com/stechstudio/laravel-zipstream/issues",
-                "source": "https://github.com/stechstudio/laravel-zipstream/tree/5.15.1"
+                "source": "https://github.com/stechstudio/laravel-zipstream/tree/5.16.0"
             },
-            "time": "2026-12-19T17:00:55+00:00",
-            "published-time": "2026-12-19T17:01:12+00:00"
+            "time": "2026-12-23T23:13:56+00:00",
+            "published-time": "2026-12-23T23:14:10+00:00"
         },
         {
             "name": "symfony/clock",
