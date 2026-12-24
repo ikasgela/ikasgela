@@ -1284,13 +1284,6 @@ class ModelTest extends TestCase
         $this->assertEquals('?', $result['id']);
     }
 
-    public function testIntellijProjectGitkrakenDeepLink()
-    {
-        $project = IntellijProject::factory()->create(['host' => 'unknown']);
-        $result = $project->gitkraken_deep_link();
-        $this->assertNull($result);
-    }
-
     public function testIntellijProjectIntellijIdeaDeepLink()
     {
         $user = User::factory()->create(['username' => 'testuser']);

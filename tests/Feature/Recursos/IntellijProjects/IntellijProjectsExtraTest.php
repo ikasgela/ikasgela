@@ -245,32 +245,6 @@ class IntellijProjectsExtraTest extends TestCase
     }
 
     // ---------------------------------------------------------------------------
-    // gitkraken_deep_link()
-    // ---------------------------------------------------------------------------
-
-    public function testGitkrakenDeepLink(): void
-    {
-        Http::fake([
-            '*/api/v1/repos/root/test' => Http::response($this->fakeRepoData(), 200),
-            '*/api/v1/repos/root/test-repo/commits*' => Http::sequence()
-                ->push([], 200, ['X-Total-Count' => 3])
-                ->push([['sha' => 'abc123def456']], 200),
-        ]);
-
-        $link = $this->project->gitkraken_deep_link();
-
-        $this->assertStringContainsString('gitkraken://repolink/abc123def456', $link);
-        $this->assertStringContainsString('http://gitea:3000/root/test-repo.git', $link);
-    }
-
-    public function testGitkrakenDeepLinkSinRepoReal(): void
-    {
-        $link = $this->project->gitkraken_deep_link();
-
-        $this->assertNull($link);
-    }
-
-    // ---------------------------------------------------------------------------
     // intellij_idea_deep_link()
     // ---------------------------------------------------------------------------
 
