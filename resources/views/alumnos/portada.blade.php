@@ -4,7 +4,7 @@
 
     @include('partials.titular', ['titular' => __('Courses'), 'subtitulo' => $organization->name])
 
-    @if(Auth::user()->hasRole('profesor'))
+    @if(Auth::user()->hasAnyRole(['profesor', 'admin']))
         <div class="d-flex justify-content-end mb-3">
             <div class="btn-toolbar" role="toolbar">
                 {{ html()->form('POST', route('users.portada.filtro'))->open() }}
